@@ -13,7 +13,8 @@ A static web app. There is no server: GitHub Pages hosts the files, and everythi
 | MP4 files | **Mediabunny** (MPL-2.0) | Writes encoded video into a real `.mp4` file in the browser |
 | Storage | **IndexedDB** (browser built-in) | Stores clip files and their details on the phone |
 | Offline / install | Web app manifest + service worker (**vite-plugin-pwa**, MIT) | "Add to Home Screen" and offline use |
-| Icons | Phosphor SVGs copied into `src/icons/` (MIT) | No icon dependency at runtime |
+| Icons | Heroicons SVGs copied into `src/icons/` (MIT) | No icon dependency at runtime |
+| Font | Plus Jakarta Sans woff2 in `src/fonts/` (OFL) | Self-hosted: no font CDN, works offline |
 | Unit tests | **Vitest** | Tests the logic, such as the ring buffer and clip store |
 | Browser tests | **Playwright** with Chromium's fake camera | Tests the app flow without a phone |
 | Hosting | **GitHub Pages** via GitHub Actions | Free, and lives in the same repo |
@@ -63,7 +64,8 @@ Why encoded chunks? Raw frames would use gigabytes. The encoded stream at about 
 | `lib/device/` | `wakeLock.ts` (request and re-request on visibility change), `keys.ts` (Space/Enter/arrows/PageDown → Save), `health.ts` (dropped frames, encoder queue → auto lower resolution) |
 | `routes/` or `screens/` | `Setup.svelte`, `Live.svelte`, `Replay.svelte`, `Clips.svelte`, `TabBar.svelte` |
 | `styles/` | `tokens.css` (4 colors, type scale, spacing), `glass.css` |
-| `icons/` | Phosphor SVGs + LICENSE |
+| `icons/` | Heroicons SVGs + LICENSE |
+| `fonts/` | Plus Jakarta Sans woff2 (latin, latin-ext) + OFL.txt |
 
 Keep `lib/` free of Svelte code, so the core logic can be tested without a UI.
 

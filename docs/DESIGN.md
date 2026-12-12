@@ -2,11 +2,11 @@
 
 Goal: a web app that **feels native** on an iPhone, and still looks right on Android. Video is the hero. Keep the palette minimal.
 
-A web app can get most of the way to native, but not all of it. Copy Apple's *feel*, meaning the layout, spacing, type, motion and glass. Do **not** copy Apple's assets: no SF Symbols, no bundled SF Pro font files and no Apple images.
+A web app can get most of the way to native, but not all of it. Copy Apple's *feel*, meaning the layout, spacing, type, motion and glass. Do **not** copy Apple's assets: no SF Symbols, no bundled SF Pro font files and no Apple images. Our own brand type (Plus Jakarta Sans) and icons (Heroicons) sit on top of iOS layout, sizes and spacing.
 
 ## Principles
 
-1. **Feels native.** Use a bottom tab bar, large titles, standard spacing, safe areas and system font. No web-looking UI: no hover-only states, underlined links or default form styles.
+1. **Feels native.** Use a bottom tab bar, large titles, iOS type sizes, standard spacing and safe areas. No web-looking UI: no hover-only states, underlined links or default form styles.
 2. **Video first.** Controls float over or below the video on glass. Nothing competes with the replay.
 3. **One accent.** Ball yellow marks the one thing to tap next. Everything else is off-white on off-black.
 4. **Readable from a few feet away.** Use large targets and text. The Save button is huge.
@@ -16,7 +16,8 @@ A web app can get most of the way to native, but not all of it. Copy Apple's *fe
 
 - Apple Human Interface Guidelines (patterns, spacing, behavior): https://developer.apple.com/design/human-interface-guidelines/
 - Apple iOS 27 Figma kit, for **mockups only** (don't export Apple assets into the app): https://developer.apple.com/design/resources/
-- Phosphor icons (MIT): https://phosphoricons.com
+- Heroicons (MIT): https://heroicons.com
+- Plus Jakarta Sans (OFL): https://github.com/tokotype/PlusJakartaSans
 - Concept prototype: `docs/concept/index.html`
 
 ## Color
@@ -44,52 +45,76 @@ Contrast (WCAG):
 
 ## Typography
 
-Use the system font stack. Do **not** bundle font files.
+Typeface: **Plus Jakarta Sans** (SIL OFL 1.1), chosen by Alan on December 12, 2026.
+
+- Self-hosted: the woff2 files (latin + latin-ext, variable weight 200–800, ~49 KB) and `OFL.txt` live in `src/fonts/`. Never load it from Google Fonts or any CDN.
+- `font-display: swap`, with the system font as the fallback:
 
 ```css
-font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
 ```
 
-On iPhone this shows SF Pro, and on Android it shows Roboto.
+- Letter-spacing is tuned for Plus Jakarta Sans (titles slightly tighter, body at 0). Apple's SF tracking values don't apply to it.
 
-| Use | Size / weight |
+**Why not bundle SF Pro:** Apple's font license only covers making mockups for apps on Apple platforms. It doesn't allow embedding the font on a website. (Checked December 12, 2026: https://developer.apple.com/fonts/, https://developer.apple.com/forums/thread/733267)
+
+We use **Apple's iOS text styles** (HIG typography, default "Large" Dynamic Type size). The tokens are in `tokens.css`.
+
+| iOS style | Size / line height / weight | Use in Linecall |
+|---|---|---|
+| Large Title | 34 / 41 / 700 | Screen titles |
+| Title 1 | 28 / 34 | (reserved) |
+| Title 2 | 22 / 28 / 700 | Save button label |
+| Title 3 | 20 / 25 | (reserved) |
+| Headline | 17 / 22 / 600 | Section and card titles |
+| Body | 17 / 22 / 400 | Body text |
+| Callout | 16 / 21 | (reserved) |
+| Subheadline | 15 / 20 | Row subtitles |
+| Footnote | 13 / 18, Paper 60% | Metadata (time, fps) |
+| Caption 1 / 2 | 12 / 16 · 11 / 13 | Small labels |
+| Tab bar label | 10 / 500 | Tab bar |
+
+- Frame counters and timers use Body with `font-variant-numeric: tabular-nums`.
+- **Dynamic Type:** `1rem` = 17pt Body. On iPhone, `html { font: -apple-system-body }` makes every `rem` follow the iOS Text Size setting. Elsewhere, the base is 17px and follows the browser text size. Always use `rem` for text.
+
+## Spacing and sizes (iOS)
+
+- **8pt grid** with 4pt half-steps: 4, 8, 12, 16, 20, 24, 32.
+- **Layout margin:** 16pt on the left and right of phone screens, plus safe areas.
+- **Large-title screens:** an empty 44pt nav bar area, then the 34pt title.
+- **Tab bar:** 49pt tall plus the home-indicator safe area, with a hairline (0.5px) separator on top. Icons are 26pt.
+- **Touch targets:** at least 44×44pt. List rows are at least 44pt tall.
+- **Corner radius:** 8 (small), 12 (cards, grouped rows), 20 (sheets), pill (glass capsules).
+- **Pressed state:** controls dim to 60% opacity while pressed, like iOS.
+- **Native touch behavior:** `touch-action: manipulation` (no double-tap zoom delay), no text selection or long-press callout on controls.
+
+## Icons (Heroicons)
+
+Use **Heroicons** (MIT), 24px set:
+- **Outline** (1.5px stroke) by default
+- **Solid** for selected or active states
+
+Copy only the needed SVGs into `src/icons/`, with Heroicons' LICENSE file. Don't load an icon font or a CDN. Verify each name at heroicons.com and pick the closest match if a name differs.
+
+| Action / meaning | Heroicon |
 |---|---|
-| Screen title (large) | 34px / 700 |
-| Section and card titles | 17px / 600 |
-| Body | 17px / 400 |
-| Metadata (time, fps) | 13px / 400, Paper 60% |
-| Frame counter, timers | 17px with `font-variant-numeric: tabular-nums` |
-| Save button label | 22px / 700 |
-
-Use `rem` units so text follows browser text-size settings.
-
-## Icons (Phosphor)
-
-Use **Phosphor** (MIT):
-- **Regular** weight by default
-- **Fill** weight for selected or active states
-
-Copy only the needed SVGs into `src/icons/`, with Phosphor's LICENSE file. Don't load an icon font from a CDN. Verify each name at phosphoricons.com and pick the closest match if a name differs.
-
-| Action / meaning | Phosphor icon |
-|---|---|
-| Setup tab | `crosshair` |
+| Setup tab | `viewfinder-circle` |
 | Live tab | `video-camera` |
 | Replay tab | `play-circle` |
-| Clips tab | `film-strip` |
-| Save replay | `arrow-counter-clockwise` |
+| Clips tab | `film` |
+| Save replay | `backward` |
 | Play / pause | `play` / `pause` |
-| Frame back / forward | `skip-back` / `skip-forward` |
+| Frame back / forward | `chevron-left` / `chevron-right` |
 | Mark bounce | `map-pin` |
-| Zoom / reset | `magnifying-glass-plus` / `arrows-in` |
+| Zoom / reset | `magnifying-glass-plus` / `arrows-pointing-in` |
 | In | `check-circle` |
 | Out | `x-circle` |
-| Replay the point | `arrow-u-up-left` |
-| Share | `export` (iOS-style share icon) |
+| Replay the point | `arrow-uturn-left` |
+| Share | `arrow-up-on-square` (iOS-style share icon) |
 | Delete | `trash` |
-| Remote trigger | `bluetooth` |
-| Heat / battery | `thermometer-hot` / `battery-medium` |
-| Install | `device-mobile` |
+| Remote trigger | `signal` (Heroicons has no Bluetooth icon) |
+| Heat / battery | `fire` / `battery-50` |
+| Install | `device-phone-mobile` |
 
 ## Glass (Liquid Glass–style controls)
 
@@ -163,4 +188,4 @@ This is an approximation with CSS. It is not Apple's real material.
 
 ## Android
 
-The same design works on Android: the system font shows Roboto there, and Phosphor and the 4 colors work the same. No separate design is needed for v1.
+The same design works on Android: Plus Jakarta Sans, Heroicons and the 4 colors look the same there. No separate design is needed for v1.

@@ -18,9 +18,11 @@ Success = Alan's group uses it in real sessions. GitHub stars are a bonus.
 | Save trigger | Walk over and tap the phone; Bluetooth page-turner remote (to test) | Apple Watch isn't possible from a web app |
 | Platform | ~~Native iPhone app~~ → **Web app (PWA)**, iPhone + Android | Changed Dec 11: Alan develops on Windows (see "Pivot to web app") |
 | Distribution | ~~TestFlight~~ → **a link** (GitHub Pages); code on GitHub (MIT) | No Mac, no $99, friends just open a link |
-| Design | Native *feel*: system font, iOS patterns, glass-style controls; Phosphor icons (SF Symbols aren't licensed for web) | Alan wants it to look as iOS as possible |
+| Design | Native *feel*: iOS patterns, glass-style controls; ~~system font, Phosphor icons~~ → Plus Jakarta Sans + Heroicons (Dec 12) (SF Symbols aren't licensed for web) | Alan wants it to look as iOS as possible |
 | Colors | 4 colors, dark-only: #121314, #F4F3EF, #D4F03C, #FF453A | Alan wants 3–4 colors; yellow fails on light backgrounds, so dark-only |
 | Working name | Linecall | Descriptive; not trademark-checked |
+| Design system (Dec 12) | **Apple iOS HIG** type styles, spacing and sizes on the system font. **Material Design considered and rejected.** | Main users are on iPhone, and Material feels like Android there. Roboto would need a bundled font or a Google Fonts request (breaks privacy). Google's Material Web library is in maintenance mode since June 2024 (https://github.com/material-components/material-web/discussions/5642). SF Pro can't be embedded on the web (license), so we use the system font. |
+| Font and icons (Dec 12) | **Plus Jakarta Sans** (self-hosted) + **Heroicons** | Alan picked them from a side-by-side preview (https://claude.ai/artifact/XoqEhbqCwsd63gVsZR2wYU) over the system font, Inter, Phosphor, Lucide and Tabler. Trade-off: less iOS-native than SF, but the same brand look on every phone and on the PC. Font costs ~49 KB (latin + latin-ext), cached for offline. Heroicons has no Bluetooth or thermometer icon, so we use `signal` and `fire`. |
 
 ## Pivot to web app (December 11, 2026)
 
@@ -58,7 +60,9 @@ Alan develops on a **Windows PC**, and native iOS apps need Xcode, which only ru
 | iPhone browser camera may be capped at 60 fps (user reports, not official) | https://www2.webkit.org/show_bug.cgi?id=272393 |
 | Storage: persist() granted by heuristics such as Home Screen use (Safari 17+); Safari may delete script data for sites unused for 7 days | https://webkit.org/?p=14403, https://developer.mozilla.org/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria |
 | Mediabunny: MPL-2.0, writes MP4 in the browser; mp4-muxer is deprecated in its favor | https://github.com/Vanilagy/mediabunny, https://github.com/Vanilagy/mp4-muxer |
-| Phosphor icons: MIT | https://raw.githubusercontent.com/phosphor-icons/core/main/README.md |
+| Phosphor icons: MIT (no longer used) | https://raw.githubusercontent.com/phosphor-icons/core/main/README.md |
+| Heroicons: MIT | https://github.com/tailwindlabs/heroicons/blob/master/LICENSE |
+| Plus Jakarta Sans: SIL OFL 1.1 | https://github.com/tokotype/PlusJakartaSans/blob/master/OFL.txt |
 | Claude Code on Windows 10 1809+; Git for Windows recommended | https://code.claude.com/docs/en/setup |
 | Cloudflare Quick Tunnels: free, no account, testing only | https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/ |
 | Vite GitHub Pages deploy: set `base` to `'/<REPO>/'` | https://vite.dev/guide/static-deploy |

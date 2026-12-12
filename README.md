@@ -57,4 +57,5 @@ Ideas and bug reports are welcome as GitHub issues. See `CONTRIBUTING.md`.
 
 MIT. See `LICENSE`. Third-party:
 - Mediabunny (MPL-2.0)
-- Phosphor Icons (MIT)
+- Heroicons (MIT)
+- Plus Jakarta Sans font (SIL Open Font License 1.1)

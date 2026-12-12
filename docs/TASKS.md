@@ -6,8 +6,8 @@ Work one phase at a time. Tick a box only after it's done **and checked**. Phone
 - [ ] Windows tools checked: Node.js LTS, Git, GitHub CLI logged in as `alantoleu`, git name/email set
 - [ ] GitHub repo `alantoleu/linecall` created (public, MIT), **with Alan's approval**
 - [ ] Vite + Svelte 5 + TypeScript app scaffolded without overwriting docs
-- [ ] `tokens.css` with the 4 colors, system font, dark-only; viewport + safe areas
-- [ ] Tab bar with 4 placeholder screens (Setup · Live · Replay · Clips) and Phosphor icons (+ LICENSE)
+- [ ] `tokens.css` with the 4 colors, Plus Jakarta Sans (self-hosted), iOS type scale, dark-only; viewport + safe areas
+- [ ] Tab bar with 4 placeholder screens (Setup · Live · Replay · Clips) and Heroicons (+ LICENSE)
 - [ ] Vitest set up with one passing test; `npm run build` passes
 - [ ] GitHub Actions: CI (typecheck, test, build) + deploy to GitHub Pages (`base: '/linecall/'`)
 - [ ] CLAUDE.md "Commands" section filled in with real commands

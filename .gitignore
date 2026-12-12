@@ -38,3 +38,8 @@ npm-debug.log*
 # Personal notes (keep off GitHub)
 FIRST_PROMPT.md
 PROJECT_SETUP.md
+
+# Vite extras
+dist-ssr/
+*.local
+.idea/

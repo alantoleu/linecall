@@ -109,8 +109,8 @@ See `docs/RESEARCH.md`.
 
 See `docs/DESIGN.md`. In short:
 - native-feeling mobile web UI
-- system font (shows as SF on iPhone and Roboto on Android)
-- Phosphor icons
+- Plus Jakarta Sans typeface (self-hosted) with iOS type sizes
+- Heroicons
 - dark-only, with four colors
 - glass-style controls over video
 - bottom tab bar: Setup · Live · Replay · Clips
@@ -124,7 +124,7 @@ Reference prototype: `docs/concept/index.html` (open it in a browser; the replay
 - [ ] Saved clips contain the ~20 s before the tap, play in the app, and save to Photos through the share sheet
 - [ ] Works on at least one Android phone in Chrome
 - [ ] Frame stepping and zoom are clear enough to judge a ball on the line
-- [ ] Only the four colors are used; icons come from Phosphor only; the UI is dark-only
+- [ ] Only the four colors are used; icons come from Heroicons only; the UI is dark-only
 - [ ] VoiceOver can operate Save, playback controls and call buttons
 - [ ] Installable to the Home Screen and opens offline
 - [ ] 5+ friends open the link and use it in a real session
@@ -152,4 +152,5 @@ MIT license. "Linecall" is a working name and has not been checked for trademark
 
 Dependencies:
 - **Mediabunny** (MP4 writing) uses MPL-2.0. That license is fine to use in an MIT app. Only changes made to Mediabunny's own files would have to be shared.
-- **Phosphor icons** use MIT.
+- **Heroicons** use MIT.
+- **Plus Jakarta Sans** uses the SIL Open Font License 1.1. Bundling it in an MIT app is allowed; the font itself can't be sold on its own.
