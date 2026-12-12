@@ -19,7 +19,7 @@ It targets iPhone (Safari) first and Android (Chrome) at the same time. It is ho
 
 1. **Feels native on iPhone.** Use native patterns: bottom tab bar, safe areas, iOS type sizes and spacing. No UI kits, component libraries or CSS frameworks.
 2. **Icons: Heroicons only** (MIT): outline by default, solid for selected. Copy SVGs into `src/icons/` with the LICENSE. Do not use SF Symbols or Apple assets; they are not licensed for the web.
-3. **Font: Plus Jakarta Sans** (SIL OFL 1.1), self-hosted from `src/fonts/` with its OFL.txt. Never load fonts from a CDN or Google Fonts. Fallback: `-apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif`. Never bundle SF Pro (Apple's license forbids it).
+3. **Font: Plus Jakarta Sans** (SIL OFL 1.1), self-hosted from `src/fonts/` with its OFL.txt. Never load fonts from a CDN or Google Fonts. The fallback stack lives in `tokens.css` (`--font-sans`). Never bundle SF Pro (Apple's license forbids it).
 4. **Colors: four only, dark-only.** Use the CSS variables in `tokens.css` and never hard-code other colors.
    - `--ink` `#121314`: backgrounds; surfaces are Paper at 6–12% opacity.
    - `--paper` `#F4F3EF`: text and icons; secondary text is Paper at 60%.

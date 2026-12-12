@@ -12,11 +12,11 @@
 
   let { active, onselect }: { active: TabId; onselect: (id: TabId) => void } = $props()
 
-  const icons: Record<TabId, { regular: string; fill: string }> = {
-    setup: { regular: viewfinder, fill: viewfinderSolid },
-    live: { regular: videoCamera, fill: videoCameraSolid },
-    replay: { regular: playCircle, fill: playCircleSolid },
-    clips: { regular: film, fill: filmSolid },
+  const icons: Record<TabId, { outline: string; solid: string }> = {
+    setup: { outline: viewfinder, solid: viewfinderSolid },
+    live: { outline: videoCamera, solid: videoCameraSolid },
+    replay: { outline: playCircle, solid: playCircleSolid },
+    clips: { outline: film, solid: filmSolid },
   }
 </script>
 
@@ -33,7 +33,7 @@
         class:selected
         onclick={() => onselect(tab.id)}
       >
-        <span class="icon" aria-hidden="true">{@html selected ? icons[tab.id].fill : icons[tab.id].regular}</span>
+        <span class="icon" aria-hidden="true">{@html selected ? icons[tab.id].solid : icons[tab.id].outline}</span>
         <span class="label">{tab.label}</span>
       </button>
     {/each}

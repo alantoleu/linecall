@@ -2,13 +2,13 @@
 
 There's no App Store and no TestFlight. You just send a link.
 
-**Link:** https://alantoleu.github.io/linecall/ (live after Phase 0)
+**Link:** https://alantoleu.github.io/linecall/
 
 ## iPhone (Safari)
 
 1. Open the link in **Safari**.
 2. Tap **Share** (the square with an arrow), then **Add to Home Screen**, then **Add**.
-3. Open Linecall from the Home Screen icon. It runs full-screen, works offline, and keeps clips more reliably than a normal browser tab.
+3. Open Linecall from the Home Screen icon. It runs full-screen and keeps clips more reliably than a normal browser tab. (Offline use comes in a later version.)
 4. The first time, tap **Allow** for the camera.
 
 ## Android (Chrome)

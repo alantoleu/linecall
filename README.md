@@ -4,7 +4,7 @@
 
 Put your phone on the fence and open Linecall. It keeps only the last 20 seconds of video. Close call? Tap Save, then watch the bounce in slow motion, frame by frame, zoomed in on the line. Call it In, Out, or replay the point.
 
-> Status: in development. Live link coming soon: https://alantoleu.github.io/linecall/
+> Status: in development. Early version (tab bar only) is live: https://alantoleu.github.io/linecall/
 
 <!-- Add a "Try it now" button and a short demo GIF here once recording works. -->
 
