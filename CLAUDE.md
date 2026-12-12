@@ -69,20 +69,26 @@ It targets iPhone (Safari) first and Android (Chrome) at the same time. It is ho
 
 ## Commands
 
-Fill in after Phase 0 with the real scripts. Expected:
+Real scripts (from `package.json`, Phase 0):
 
 ```powershell
 npm install            # install dependencies
-npm run dev            # local dev server (PC browser)
-npm run dev -- --host  # dev server reachable from the phone on the same Wi-Fi (HTTPS via basic-ssl)
-npm run check          # typecheck (svelte-check)
+npm run dev            # local dev server: http://localhost:5173/linecall/
+npm run check          # typecheck (svelte-check + tsc)
 npm test               # unit tests (Vitest)
-npm run test:e2e       # browser tests (Playwright, fake camera)
 npm run build          # production build into dist/
+npm run preview        # serve the built dist/ locally
 gh auth status         # GitHub login check
+gh run list -R alantoleu/linecall --limit 5   # recent CI / deploy runs
 ```
 
-Live site (after Phase 0): https://alantoleu.github.io/linecall/
+Not set up yet (Phase 1):
+- `npm run dev -- --host` with HTTPS via @vitejs/plugin-basic-ssl, for phone testing on Wi-Fi
+- `npm run test:e2e` (Playwright with a fake camera)
+
+**Deploy:** every push to `main` runs `.github/workflows/deploy.yml` and publishes to GitHub Pages. `.github/workflows/ci.yml` runs check, test and build on every push and pull request.
+
+Live site: https://alantoleu.github.io/linecall/
 
 ## Definition of done (for any task)
 

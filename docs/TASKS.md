@@ -3,16 +3,18 @@
 Work one phase at a time. Tick a box only after it's done **and checked**. Phone checks must be done on a real phone by Alan.
 
 ## Phase 0: Setup and empty app online
-- [ ] Windows tools checked: Node.js LTS, Git, GitHub CLI logged in as `alantoleu`, git name/email set
-- [ ] GitHub repo `alantoleu/linecall` created (public, MIT), **with Alan's approval**
-- [ ] Vite + Svelte 5 + TypeScript app scaffolded without overwriting docs
-- [ ] `tokens.css` with the 4 colors, Plus Jakarta Sans (self-hosted), iOS type scale, dark-only; viewport + safe areas
-- [ ] Tab bar with 4 placeholder screens (Setup · Live · Replay · Clips) and Heroicons (+ LICENSE)
-- [ ] Vitest set up with one passing test; `npm run build` passes
-- [ ] GitHub Actions: CI (typecheck, test, build) + deploy to GitHub Pages (`base: '/linecall/'`)
-- [ ] CLAUDE.md "Commands" section filled in with real commands
+- [x] Windows tools checked: Node.js LTS, Git, GitHub CLI logged in as `alantoleu`, git name/email set
+- [x] GitHub repo `alantoleu/linecall` created (public, MIT), **with Alan's approval**
+- [x] Vite + Svelte 5 + TypeScript app scaffolded without overwriting docs
+- [x] `tokens.css` with the 4 colors, Plus Jakarta Sans (self-hosted), iOS type scale, dark-only; viewport + safe areas
+- [x] Tab bar with 4 placeholder screens (Setup · Live · Replay · Clips) and Heroicons (+ LICENSE)
+- [x] Vitest set up with one passing test; `npm run build` passes
+- [x] GitHub Actions: CI (typecheck, test, build) + deploy to GitHub Pages (`base: '/linecall/'`)
+- [x] CLAUDE.md "Commands" section filled in with real commands
 
 **Done when:** `https://alantoleu.github.io/linecall/` opens on Alan's iPhone and one Android phone and shows the tab bar in the right colors.
+
+**Status (Dec 12, 2026):** ✅ iPhone (Safari) checked by Alan: all 4 tabs, font and icons OK. ⏳ Android not tested yet.
 
 ## Phase 1: Camera spike (GO / NO-GO)
 Build the smallest possible test. It doesn't need to look good.
