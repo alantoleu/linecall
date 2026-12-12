@@ -1,0 +1,181 @@
+// Opens the back camera (video only, never the microphone) and starts the capture worker.
+import type { CaptureStats, FrameInput, FromWorker, ToWorker } from './protocol'
+
+export interface Resolution {
+  label: string
+  width: number
+  height: number
+}
+
+export const RESOLUTIONS: readonly Resolution[] = [
+  { label: '720p', width: 1280, height: 720 },
+  { label: '1080p', width: 1920, height: 1080 },
+]
+
+export const TARGET_FPS = 60
+
+export interface CameraInfo {
+  requested: string
+  /** What the camera says it delivers (track.getSettings) */
+  actualWidth: number
+  actualHeight: number
+  actualFps: number
+  /** How frames get into the worker */
+  frameSource: 'track processor (worker)' | 'track processor (main)' | 'video frame callback'
+}
+
+export interface SavedClip {
+  url: string
+  bytes: number
+  durationSeconds: number
+  frames: number
+  width: number
+  height: number
+  muxMs: number
+}
+
+export interface CaptureCallbacks {
+  onStats: (s: CaptureStats) => void
+  onSaved: (clip: SavedClip) => void
+  onError: (message: string) => void
+}
+
+interface TrackProcessorCtor {
+  new (init: { track: MediaStreamTrack; maxBufferSize?: number }): { readable: ReadableStream<VideoFrame> }
+}
+
+export class Capture {
+  private worker: Worker
+  private stream: MediaStream | null = null
+  private workerTrack: MediaStreamTrack | null = null
+  private frameCallbackId = 0
+  private video: HTMLVideoElement | null = null
+  private caps: Promise<{ trackProcessor: boolean; videoEncoder: boolean }>
+
+  constructor(private readonly cb: CaptureCallbacks) {
+    this.worker = new Worker(new URL('./capture.worker.ts', import.meta.url), { type: 'module' })
+    let resolveCaps!: (c: { trackProcessor: boolean; videoEncoder: boolean }) => void
+    this.caps = new Promise((r) => (resolveCaps = r))
+    this.worker.onmessage = (e: MessageEvent<FromWorker>) => {
+      const msg = e.data
+      if (msg.type === 'caps') resolveCaps(msg)
+      else if (msg.type === 'stats') cb.onStats(msg.stats)
+      else if (msg.type === 'error') cb.onError(msg.message)
+      else if (msg.type === 'saved') {
+        const blob = new Blob([msg.mp4], { type: 'video/mp4' })
+        cb.onSaved({
+          url: URL.createObjectURL(blob),
+          bytes: blob.size,
+          durationSeconds: msg.durationSeconds,
+          frames: msg.frames,
+          width: msg.width,
+          height: msg.height,
+          muxMs: msg.muxMs,
+        })
+      }
+    }
+    this.worker.onerror = (e) => cb.onError(e.message || 'Capture worker failed to load')
+    this.send({ type: 'hello' })
+  }
+
+  private send(msg: ToWorker, transfer: Transferable[] = []) {
+    this.worker.postMessage(msg, transfer)
+  }
+
+  /** Opens the camera, shows it in `video`, and starts recording into the buffer. */
+  async start(video: HTMLVideoElement, res: Resolution, keepSeconds: number): Promise<CameraInfo> {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera needs HTTPS (no getUserMedia here)')
+    if (typeof VideoEncoder === 'undefined') throw new Error('This browser has no WebCodecs VideoEncoder')
+
+    this.stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: 'environment',
+        width: { ideal: res.width },
+        height: { ideal: res.height },
+        frameRate: { ideal: TARGET_FPS },
+      },
+      audio: false,
+    })
+    const track = this.stream.getVideoTracks()[0]
+    const settings = track.getSettings()
+    video.srcObject = this.stream
+    video.muted = true
+    video.playsInline = true
+    await video.play()
+    this.video = video
+
+    const fps = Math.round(settings.frameRate ?? TARGET_FPS)
+    const caps = await this.caps
+    const MainProcessor = (globalThis as unknown as { MediaStreamTrackProcessor?: TrackProcessorCtor })
+      .MediaStreamTrackProcessor
+
+    let frameSource: CameraInfo['frameSource']
+    let input: FrameInput
+    const transfer: Transferable[] = []
+    // A copy of the track goes to the encoder, so the preview keeps its own.
+    const encodeTrack = track.clone()
+    this.workerTrack = encodeTrack
+
+    if (MainProcessor) {
+      // Chrome: read frames here, move the stream to the worker.
+      const readable = new MainProcessor({ track: encodeTrack, maxBufferSize: 2 }).readable
+      input = { kind: 'stream', readable }
+      transfer.push(readable as unknown as Transferable)
+      frameSource = 'track processor (main)'
+    } else if (caps.trackProcessor) {
+      // Safari: move the track itself into the worker.
+      input = { kind: 'track', track: encodeTrack }
+      transfer.push(encodeTrack as unknown as Transferable)
+      frameSource = 'track processor (worker)'
+    } else {
+      encodeTrack.stop()
+      this.workerTrack = null
+      input = { kind: 'frames' }
+      frameSource = 'video frame callback'
+    }
+    this.send({ type: 'start', input, fps, keepSeconds }, transfer)
+    if (input.kind === 'frames') this.pumpFrames(video)
+
+    return {
+      requested: `${res.width}×${res.height} @ ${TARGET_FPS} fps`,
+      actualWidth: settings.width ?? 0,
+      actualHeight: settings.height ?? 0,
+      actualFps: settings.frameRate ?? 0,
+      frameSource,
+    }
+  }
+
+  /** Fallback: copy each shown video frame and send it to the worker. */
+  private pumpFrames(video: HTMLVideoElement) {
+    const step = (_now: number, meta: VideoFrameCallbackMetadata) => {
+      try {
+        const frame = new VideoFrame(video, { timestamp: Math.round(meta.mediaTime * 1e6) })
+        this.send({ type: 'frame', frame }, [frame])
+      } catch (e) {
+        this.cb.onError(e instanceof Error ? e.message : String(e))
+      }
+      this.frameCallbackId = video.requestVideoFrameCallback(step)
+    }
+    this.frameCallbackId = video.requestVideoFrameCallback(step)
+  }
+
+  save(seconds: number) {
+    this.send({ type: 'save', seconds })
+  }
+
+  stop() {
+    this.send({ type: 'stop' })
+    if (this.video && this.frameCallbackId) this.video.cancelVideoFrameCallback(this.frameCallbackId)
+    this.frameCallbackId = 0
+    this.stream?.getTracks().forEach((t) => t.stop())
+    this.workerTrack?.stop() // no-op in Safari, where the worker owns it now
+    this.stream = null
+    this.workerTrack = null
+    if (this.video) this.video.srcObject = null
+  }
+
+  dispose() {
+    this.stop()
+    this.worker.terminate()
+  }
+}

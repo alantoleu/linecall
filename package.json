@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
+    "dev:phone": "vite --host --mode phone",
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
@@ -15,10 +16,14 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^26.6.6",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "svelte": "^5.59.1",
     "svelte-check": "^4.7.8",
     "typescript": "~6.0.3",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "mediabunny": "1.66.7"
   }
 }

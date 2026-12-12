@@ -8,7 +8,7 @@ Put your phone on the fence and open Linecall. It keeps only the last 20 seconds
 
 <!-- Add a "Try it now" button and a short demo GIF here once recording works. -->
 
-## Features (v1)
+## Planned for v1
 
 - **No install:** open a link on iPhone (Safari) or Android (Chrome). You can add it to your Home Screen.
 - **Rolling 20-second buffer:** records nonstop without filling your phone.

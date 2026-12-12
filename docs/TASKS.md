@@ -22,9 +22,11 @@ Build the smallest possible test. It doesn't need to look good.
 - [ ] Live preview from the back camera, no audio
 - [ ] On-screen readout: requested vs. actual fps and resolution, frames encoded, frames dropped, encoder queue, buffer seconds, memory estimate
 - [ ] Frame source (MediaStreamTrackProcessor, fallback rVFC) → VideoEncoder (H.264)
-- [ ] Ring buffer (unit-tested) keeping ~24 s
+- [x] Ring buffer (unit-tested) keeping ~24 s
 - [ ] Save → MP4 via Mediabunny → plays in a `<video>` at 0.25x
 - [ ] Try 1280×720 and 1920×1080; record results in `docs/RESEARCH.md`
+
+**Status (Dec 12, 2026):** Test screen built on the Live tab (`npm run dev:phone`). Checked on the PC only: unit tests pass, and a fake camera in desktop Chromium recorded, saved a 20 s MP4 and played it at 0.25x. ⏳ Not tested on a phone yet.
 
 **GO if all of these are true on Alan's iPhone:**
 - 10 minutes of recording
