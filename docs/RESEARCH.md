@@ -1,0 +1,112 @@
+# Research and Decision Log
+
+How we got here, so future sessions don't repeat work. Research done December 4–11, 2026.
+
+## Why this project
+
+Alan wanted a first open-source project he personally cares about, simple enough to build with Claude Code, mobile-first, that his pickleball friends will actually use. After exploring ~25 ideas, he chose instant replay for line calls:
+
+> "Even though others have done it, I feel like we can do it better. I don't care if it has been done; I want to do it for myself and my friends."
+
+Success = Alan's group uses it in real sessions. GitHub stars are a bonus.
+
+## Key decisions (December 11, 2026)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Main job | Line calls first (not highlights) | Clear, frequent moment; strongest "better" angle |
+| Save trigger | Walk over and tap the phone; Bluetooth page-turner remote (to test) | Apple Watch isn't possible from a web app |
+| Platform | ~~Native iPhone app~~ → **Web app (PWA)**, iPhone + Android | Changed Dec 11: Alan develops on Windows (see "Pivot to web app") |
+| Distribution | ~~TestFlight~~ → **a link** (GitHub Pages); code on GitHub (MIT) | No Mac, no $99, friends just open a link |
+| Design | Native *feel*: system font, iOS patterns, glass-style controls; Phosphor icons (SF Symbols aren't licensed for web) | Alan wants it to look as iOS as possible |
+| Colors | 4 colors, dark-only: #121314, #F4F3EF, #D4F03C, #FF453A | Alan wants 3–4 colors; yellow fails on light backgrounds, so dark-only |
+| Working name | Linecall | Descriptive; not trademark-checked |
+
+## Pivot to web app (December 11, 2026)
+
+Alan develops on a **Windows PC**, and native iOS apps need Xcode, which only runs on a Mac. We compared:
+- buying a Mac
+- renting a cloud Mac
+- building on GitHub's Mac servers
+- React Native/Expo with cloud builds
+- a web app
+
+**Chosen: web app.** Why:
+- Alan can build and test it fully on Windows.
+- It works on iPhone and Android from day one.
+- It's free, with no $99 and no TestFlight.
+- Friends just open a link.
+- A "Try it now" link is better for GitHub.
+
+**What we give up:**
+- the Apple Watch trigger
+- probably 120 fps
+- SF Symbols
+
+**Fallback:** if the Phase 1 camera test fails (see TASKS.md), reconsider Expo/React Native or a Mac.
+
+### Browser facts checked (December 11, 2026)
+
+| Fact | Source |
+|---|---|
+| WebCodecs fully supported in Safari iOS 26+; VideoEncoder on iOS 16.4+ (16.4–18.7 marked partial on the WebCodecs page) | https://caniuse.com/webcodecs, https://caniuse.com/mdn-api_videoencoder |
+| VideoFrame on Safari iOS 16.4+ | https://caniuse.com/mdn-api_videoframe |
+| MediaStreamTrackProcessor on Safari iOS 18+ | https://caniuse.com/mdn-api_mediastreamtrackprocessor |
+| requestVideoFrameCallback on Safari iOS 15.4+ | https://caniuse.com/mdn-api_htmlvideoelement_requestvideoframecallback |
+| Screen Wake Lock works in Home Screen web apps from iOS 18.4 | https://bugs.webkit.org/show_bug.cgi?id=254545 |
+| Sharing files via navigator.share on Safari iOS 14+ | https://caniuse.com/mdn-api_navigator_canshare_data_files_parameter |
+| iPhone browser camera may be capped at 60 fps (user reports, not official) | https://www2.webkit.org/show_bug.cgi?id=272393 |
+| Storage: persist() granted by heuristics such as Home Screen use (Safari 17+); Safari may delete script data for sites unused for 7 days | https://webkit.org/?p=14403, https://developer.mozilla.org/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria |
+| Mediabunny: MPL-2.0, writes MP4 in the browser; mp4-muxer is deprecated in its favor | https://github.com/Vanilagy/mediabunny, https://github.com/Vanilagy/mp4-muxer |
+| Phosphor icons: MIT | https://raw.githubusercontent.com/phosphor-icons/core/main/README.md |
+| Claude Code on Windows 10 1809+; Git for Windows recommended | https://code.claude.com/docs/en/setup |
+| Cloudflare Quick Tunnels: free, no account, testing only | https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/ |
+| Vite GitHub Pages deploy: set `base` to `'/<REPO>/'` | https://vite.dev/guide/static-deploy |
+
+### Phase 1 results (fill in)
+
+| Phone | iOS/Android | Requested | Actual fps | Resolution | Dropped % | Heat after 10 min | Go? |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
+
+## Competitors (App Store / Play listings, December 2026)
+
+| App | What it does | Price | Traction |
+|---|---|---|---|
+| SwingVision | AI scoring, line calling, Watch challenges with slow-mo | Free tier; paid $95.99–$299.99/yr | 4.7, 5.1K ratings; complaints about AI accuracy and trial billing |
+| Pickleball Eye | 45-s rapid replay, AI kitchen alerts | Free; alerts $29.99/yr | Too few ratings to show |
+| ReplayNow | Generic "record the last 30 s" | 3 clips free, then $19.99/yr | Too few ratings |
+| NetSnap (Android) | Background buffer, clicker/watch trigger, highlights | Pro $4.99/mo | 100+ downloads |
+| Capture Pickleball Highlights | Watch-triggered highlights | $4.99 | 5 ratings; last update Feb 2025 |
+| Padel X | Record whole game, flag highlights | $9.99 | New; padel only |
+| SEND-IT Replays | Club camera clips | Free | Club installs only |
+
+Our angle:
+- free and open
+- built for line calls: frame step, bounce mark, zoom, call buttons
+- **open a link instead of installing an app**
+- works on iPhone and Android
+- video never leaves the phone
+- native-feeling design
+
+## Earlier platform facts (from the native-app plan)
+
+- iOS 27 released September 14, 2026; Liquid Glass updated (MacRumors, June 10, 2026)
+- Apple design kits for iOS 27 (Figma, Sketch) released June 23, 2026 (developer.apple.com/news/?id=e2lxw9l1)
+- iOS 27 app icons use multiple Liquid Glass layers; Icon Composer supports this (MacRumors, June 16, 2026)
+
+## Ideas explored and rejected (don't revisit without new evidence)
+
+Accessibility statement checker (engineering-heavy, no personal connection) · Cutscene demo-video tool (too hard to build) · Visa-aware career kit (career-ops already has an H-1B plugin) · Tennis match charting (too much tapping per point) · Pickleball session board, rating explainer, newcomer guide (crowded/meh) · Daily strategy puzzle (Alan doesn't want a game) · Rules lookup (people just ask ChatGPT) · Weather/playability (exists).
+
+## Sources
+
+- SwingVision: https://apps.apple.com/US/app/id989461317
+- Pickleball Eye: https://apps.apple.com/us/app/pickleball-eye/id6737577281
+- ReplayNow: https://apps.apple.com/us/app/-/id6752911426
+- NetSnap: https://play.google.com/store/apps/details?id=com.netsnap.app
+- Capture Pickleball Highlights: https://apps.apple.com/us/app/id6742061673
+- Padel X: https://apps.apple.com/app/id6764628509
+- SEND-IT Replays: https://apps.apple.com/us/app/id6749706283
+- Pickleball pain points research doc: https://claude.ai/artifact/Bg214ABnuxDVmKu1jhWKMR
+- Concept prototype: https://claude.ai/artifact/5mqTJdS6huZZoogZEchWEU (copy in docs/concept/)

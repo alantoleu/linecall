@@ -1,0 +1,93 @@
+# CLAUDE.md
+
+Instructions for Claude Code in this repository. Read this first, every session.
+
+## What this is
+
+**Linecall** (working name) is a free, open-source **web app** that settles pickleball line calls.
+- The phone sits on the fence with the app open in the browser. It keeps only the last ~20 seconds of video.
+- After a close call, a player taps Save (or presses a Bluetooth remote).
+- Everyone reviews the bounce in slow motion, frame by frame, zoomed in on the line, then calls it In, Out or Replay the point.
+
+It targets iPhone (Safari) first and Android (Chrome) at the same time. It is hosted on GitHub Pages.
+
+**Owner:** Alan (product designer, GitHub `alantoleu`). He is not a professional engineer and works on a **Windows PC**. Explain decisions in plain English.
+
+**Full context:** `docs/PRD.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md`, `docs/TASKS.md`, `docs/RESEARCH.md`.
+
+## Non-negotiables
+
+1. **Feels native on iPhone.** Use native patterns: bottom tab bar, safe areas, system font, iOS spacing. No UI kits, component libraries or CSS frameworks.
+2. **Icons: Phosphor only.** Copy SVGs into `src/icons/` with the LICENSE. Do not use SF Symbols or Apple assets; they are not licensed for the web.
+3. **Font: system stack only:** `-apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif`. Never bundle font files.
+4. **Colors: four only, dark-only.** Use the CSS variables in `tokens.css` and never hard-code other colors.
+   - `--ink` `#121314`: backgrounds; surfaces are Paper at 6–12% opacity.
+   - `--paper` `#F4F3EF`: text and icons; secondary text is Paper at 60%.
+   - `--accent` `#D4F03C`: the one accent, for primary actions, selection and "In".
+   - `--signal` `#FF453A`: only the recording dot and "Out".
+   - There is no light mode, because yellow on a light background is unreadable (1.16:1).
+5. **Glass-style controls over video**, using the `.glass` class from DESIGN.md.
+6. **Privacy:**
+   - Video never leaves the phone.
+   - No accounts, analytics, ads, trackers, uploads, third-party requests or CDNs at runtime.
+   - No microphone (`audio: false`).
+7. **Free and open source (MIT).** No paywalls.
+8. **Approved dependencies only:** Svelte, Vite, TypeScript, Mediabunny, vite-plugin-pwa, @vitejs/plugin-basic-ssl, Vitest, Playwright. Anything else needs Alan's OK.
+
+## Tech stack
+
+- **App:** Svelte 5 + TypeScript + Vite. Static build deployed to GitHub Pages (`base: '/linecall/'`).
+- **Browser APIs:** getUserMedia, WebCodecs, IndexedDB, Web Share, Screen Wake Lock.
+- **MP4:** Mediabunny (MPL-2.0; don't modify its files).
+- **Tests:** Vitest (logic) and Playwright with Chromium's fake camera (flows).
+- **Supported:** Safari on iOS 18.4+ (main testing on iOS 26+) and current Chrome on Android.
+
+## How to work
+
+- **Inspect before changing.** Read the relevant files and `docs/TASKS.md` before editing.
+- **Small steps.** Do one task from `docs/TASKS.md` at a time, and tick it only when its "Done when" is met.
+- **Preserve working behavior.** Don't refactor unrelated code.
+- **Check after each step:** run typecheck, unit tests and build.
+- **Camera, encoding speed, heat and frame rate can only be judged on a real phone.**
+  - Say clearly when something needs Alan to test it on his iPhone.
+  - Give him the exact link and the steps to test.
+- **Windows:**
+  - Alan uses PowerShell. Give commands that work in PowerShell.
+  - Use paths with forward slashes in code.
+  - Watch for Windows Firewall prompts when the dev server runs.
+- **Never claim** something works, passes tests or was deployed unless you verified it in this session.
+- **Ask Alan before:**
+  - creating, renaming or deleting GitHub repos
+  - pushing
+  - changing GitHub settings (like Pages)
+  - adding dependencies
+  - changing the design rules above
+  - installing software on his PC
+  - anything that costs money
+- **Commit messages:** short, present tense, describing the user-visible change.
+- Explain trade-offs in plain language. Alan decides product and design questions.
+
+## Commands
+
+Fill in after Phase 0 with the real scripts. Expected:
+
+```powershell
+npm install            # install dependencies
+npm run dev            # local dev server (PC browser)
+npm run dev -- --host  # dev server reachable from the phone on the same Wi-Fi (HTTPS via basic-ssl)
+npm run check          # typecheck (svelte-check)
+npm test               # unit tests (Vitest)
+npm run test:e2e       # browser tests (Playwright, fake camera)
+npm run build          # production build into dist/
+gh auth status         # GitHub login check
+```
+
+Live site (after Phase 0): https://alantoleu.github.io/linecall/
+
+## Definition of done (for any task)
+
+- Typecheck, unit tests and build pass. New logic has tests.
+- Follows the non-negotiables above.
+- Every control has an accessible label. The layout works at large text sizes and on a 375px-wide screen.
+- Anything involving the camera was tested on a real phone by Alan, or is clearly marked "needs phone test".
+- `docs/TASKS.md` is updated.

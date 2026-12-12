@@ -1,0 +1,30 @@
+# Getting Linecall onto friends' phones
+
+There's no App Store and no TestFlight. You just send a link.
+
+**Link:** https://alantoleu.github.io/linecall/ (live after Phase 0)
+
+## iPhone (Safari)
+
+1. Open the link in **Safari**.
+2. Tap **Share** (the square with an arrow), then **Add to Home Screen**, then **Add**.
+3. Open Linecall from the Home Screen icon. It runs full-screen, works offline, and keeps clips more reliably than a normal browser tab.
+4. The first time, tap **Allow** for the camera.
+
+## Android (Chrome)
+
+1. Open the link in **Chrome**.
+2. Tap the menu (⋮), then **Install app** (or **Add to Home screen**).
+3. Open it from the Home screen and allow the camera.
+
+## Message to send friends
+
+> Trying a free replay app I'm building for close line calls. Open this on your phone: https://alantoleu.github.io/linecall/
+> On iPhone: Share → Add to Home Screen. Video stays on your phone, and there's no account.
+
+## Good to know
+
+- **Updates are automatic.** When Alan pushes a new version, the app updates the next time it's opened. Sometimes it needs to be closed and reopened.
+- **Keep the app open while recording.** Locking the phone or switching apps pauses recording.
+- **Save important clips to Photos:** in Clips, tap Share, then Save Video. Browsers can clear stored data, especially for sites that haven't been opened in a while.
+- **Clips are private.** They live only on the phone that recorded them.

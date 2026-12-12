@@ -1,0 +1,40 @@
+# Dependencies and builds
+node_modules/
+dist/
+dev-dist/
+.vite/
+coverage/
+
+# Test output
+test-results/
+playwright-report/
+playwright/.cache/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+
+# Large test footage (keep small fixtures in tests/fixtures/ only)
+*.mp4
+*.mov
+*.y4m
+!tests/fixtures/*.mjpeg
+
+# Personal notes (keep off GitHub)
+FIRST_PROMPT.md
+PROJECT_SETUP.md
