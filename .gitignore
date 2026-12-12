@@ -33,7 +33,6 @@ npm-debug.log*
 *.mp4
 *.mov
 *.y4m
-!tests/fixtures/*.mjpeg
 
 # Personal notes (keep off GitHub)
 FIRST_PROMPT.md

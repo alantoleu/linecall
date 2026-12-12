@@ -76,8 +76,8 @@ Build the smallest possible test. It doesn't need to look good.
 - [ ] Log issues with the label `friend-test`; fix the top 3
 
 ## Backlog (not v1)
-- Automatic bounce detection
-- Second phone/angle
-- Highlight reel
-- Tennis/padel presets
-- Native app for 120 fps + Apple Watch
+- Automatic bounce detection (vision)
+- Second phone for another angle
+- Session highlight reel
+- Tennis and padel line presets
+- Native iOS app (if a Mac becomes available) for 120 fps and Apple Watch

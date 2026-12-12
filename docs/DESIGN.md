@@ -18,7 +18,6 @@ A web app can get most of the way to native, but not all of it. Copy Apple's *fe
 - Apple iOS 27 Figma kit, for **mockups only** (don't export Apple assets into the app): https://developer.apple.com/design/resources/
 - Heroicons (MIT): https://heroicons.com
 - Plus Jakarta Sans (OFL): https://github.com/tokotype/PlusJakartaSans
-- Concept prototype: `docs/concept/index.html`
 
 ## Color
 

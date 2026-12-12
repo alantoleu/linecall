@@ -25,5 +25,4 @@ Post once in each place, and follow each community's rules.
 
 ## Later
 
-- Native iOS app (if a Mac becomes available) for 120 fps and Apple Watch
-- Tennis and padel presets
+See the Backlog in `docs/TASKS.md`.

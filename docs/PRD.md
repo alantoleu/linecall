@@ -1,7 +1,8 @@
 # Product Requirements: Linecall (working name)
 
-Status: draft v2 (web app), December 11, 2026. Owner: Alan.
+Status: draft v2.1 (web app), December 12, 2026. Owner: Alan.
 Changed from v1: native iOS app → **web app (PWA)** because development happens on a Windows PC. See `docs/RESEARCH.md` → "Pivot to web app".
+Changed Dec 12: Plus Jakarta Sans (self-hosted) and Heroicons replace the system font and Phosphor icons. See `docs/RESEARCH.md` → "Key decisions".
 
 ## 1. Overview
 
@@ -53,11 +54,7 @@ See `docs/RESEARCH.md`.
 8. **Privacy:** all processing happens on the device. No accounts, analytics or uploads. The only network use is loading the app itself.
 
 ### Later (post-launch)
-- Automatic bounce detection (vision)
-- Second phone for another angle
-- Session highlight reel
-- Tennis and padel line presets
-- Native iOS app (if a Mac becomes available) for 120 fps and Apple Watch
+See the Backlog in `docs/TASKS.md`. New ideas go there.
 
 ### Out of scope
 - Official or automatic line calling, AI judging
@@ -115,7 +112,6 @@ See `docs/DESIGN.md`. In short:
 - glass-style controls over video
 - bottom tab bar: Setup · Live · Replay · Clips
 
-Reference prototype: `docs/concept/index.html` (open it in a browser; the replay there is a drawing, not real video).
 
 ## 10. Acceptance criteria for v1
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { DEFAULT_TAB, TABS, type TabId } from './lib/tabs'
-  import TabBar from './screens/TabBar.svelte'
+  import TabBar from './components/TabBar.svelte'
   import Placeholder from './screens/Placeholder.svelte'
 
   let active: TabId = $state(DEFAULT_TAB)

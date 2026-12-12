@@ -21,7 +21,7 @@ Success = Alan's group uses it in real sessions. GitHub stars are a bonus.
 | Design | Native *feel*: iOS patterns, glass-style controls; ~~system font, Phosphor icons~~ → Plus Jakarta Sans + Heroicons (Dec 12) (SF Symbols aren't licensed for web) | Alan wants it to look as iOS as possible |
 | Colors | 4 colors, dark-only: #121314, #F4F3EF, #D4F03C, #FF453A | Alan wants 3–4 colors; yellow fails on light backgrounds, so dark-only |
 | Working name | Linecall | Descriptive; not trademark-checked |
-| Design system (Dec 12) | **Apple iOS HIG** type styles, spacing and sizes on the system font. **Material Design considered and rejected.** | Main users are on iPhone, and Material feels like Android there. Roboto would need a bundled font or a Google Fonts request (breaks privacy). Google's Material Web library is in maintenance mode since June 2024 (https://github.com/material-components/material-web/discussions/5642). SF Pro can't be embedded on the web (license), so we use the system font. |
+| Design system (Dec 12) | **Apple iOS HIG** type styles, spacing and sizes. **Material Design considered and rejected.** | Main users are on iPhone, and Material feels like Android there. Roboto would need a bundled font or a Google Fonts request (breaks privacy). Google's Material Web library is in maintenance mode since June 2024 (https://github.com/material-components/material-web/discussions/5642). SF Pro can't be embedded on the web (license). |
 | Font and icons (Dec 12) | **Plus Jakarta Sans** (self-hosted) + **Heroicons** | Alan picked them from a side-by-side preview (https://claude.ai/artifact/XoqEhbqCwsd63gVsZR2wYU) over the system font, Inter, Phosphor, Lucide and Tabler. Trade-off: less iOS-native than SF, but the same brand look on every phone and on the PC. Font costs ~49 KB (latin + latin-ext), cached for offline. Heroicons has no Bluetooth or thermometer icon, so we use `signal` and `fire`. |
 
 ## Pivot to web app (December 11, 2026)
@@ -93,12 +93,6 @@ Our angle:
 - video never leaves the phone
 - native-feeling design
 
-## Earlier platform facts (from the native-app plan)
-
-- iOS 27 released September 14, 2026; Liquid Glass updated (MacRumors, June 10, 2026)
-- Apple design kits for iOS 27 (Figma, Sketch) released June 23, 2026 (developer.apple.com/news/?id=e2lxw9l1)
-- iOS 27 app icons use multiple Liquid Glass layers; Icon Composer supports this (MacRumors, June 16, 2026)
-
 ## Ideas explored and rejected (don't revisit without new evidence)
 
 Accessibility statement checker (engineering-heavy, no personal connection) · Cutscene demo-video tool (too hard to build) · Visa-aware career kit (career-ops already has an H-1B plugin) · Tennis match charting (too much tapping per point) · Pickleball session board, rating explainer, newcomer guide (crowded/meh) · Daily strategy puzzle (Alan doesn't want a game) · Rules lookup (people just ask ChatGPT) · Weather/playability (exists).
@@ -113,4 +107,4 @@ Accessibility statement checker (engineering-heavy, no personal connection) · C
 - Padel X: https://apps.apple.com/app/id6764628509
 - SEND-IT Replays: https://apps.apple.com/us/app/id6749706283
 - Pickleball pain points research doc: https://claude.ai/artifact/Bg214ABnuxDVmKu1jhWKMR
-- Concept prototype: https://claude.ai/artifact/5mqTJdS6huZZoogZEchWEU (copy in docs/concept/)
+- Concept prototype: https://claude.ai/artifact/5mqTJdS6huZZoogZEchWEU (made for the earlier native plan; shows Apple Watch and TestFlight)
