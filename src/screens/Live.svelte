@@ -1,6 +1,6 @@
 <script lang="ts">
   // Live: the phone on the fence. Keeps the last 20 seconds; one big Save button.
-  import { onDestroy } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import { Capture, type CameraInfo, type SavedClip } from '../lib/capture/camera'
   import { startBestQuality } from '../lib/capture/quality'
   import type { CaptureStats } from '../lib/capture/protocol'
@@ -29,19 +29,17 @@
   let saveMs = $state(0)
   let error = $state('')
   let saveStartedAt = 0
-  /** Camera picture shape (width / height) as shown in the preview, or 0 before the camera starts */
-  let aspect = $state(0)
-
-  // Coming back to Live: make sure the preview is playing (Safari may pause video it can't see).
-  $effect(() => {
-    if (visible && recording && preview?.paused) void preview.play().catch(() => {})
-  })
-
-  function onPreviewSize() {
-    aspect = preview?.videoWidth && preview.videoHeight ? preview.videoWidth / preview.videoHeight : 0
-  }
 
   const fps = $derived(Math.round(stats?.fps || info?.actualFps || 0))
+
+  // Coming back to Live: rebuild the preview. iPhone Safari can draw a camera preview
+  // too small after it was off screen (Alan's screenshots, Dec 12), and may pause it.
+  $effect(() => {
+    const shown = visible // only re-run when Live is shown or hidden
+    untrack(() => {
+      if (shown && recording && preview) capture?.refreshPreview(preview)
+    })
+  })
 
   function ensureCapture(): Capture {
     capture ??= new Capture({
@@ -95,7 +93,6 @@
   function stop() {
     capture?.stop()
     recording = false
-    aspect = 0
     allowScreenOff()
   }
 
@@ -124,7 +121,7 @@
 
 <div class="screen" class:debug id="screen-live" role="tabpanel" aria-labelledby="tab-live">
   <div class="video-area">
-  <div class="video-frame" class:fill={!aspect} style:--ar={aspect || null}>
+  <div class="video-frame">
     <!-- svelte-ignore a11y_media_has_caption -->
     <video
       bind:this={preview}
@@ -132,15 +129,15 @@
       playsinline
       autoplay
       aria-label="Camera preview"
-      onloadedmetadata={onPreviewSize}
-      onresize={onPreviewSize}
     ></video>
 
     {#if recording}
-      <p class="status glass" role="status">
-        <span class="dot" aria-hidden="true"></span>
-        Keeping last {SAVE_SECONDS} s{fps ? ` · ${fps} fps` : ''}
-      </p>
+      <div class="pills">
+        <p class="pill glass" role="status">
+          <span class="dot" aria-hidden="true"></span>
+          Keeping last {SAVE_SECONDS} s{fps ? ` · ${fps} fps` : ''}
+        </p>
+      </div>
     {:else if !starting}
       <div class="hint">
         {#if leftApp}
@@ -197,23 +194,6 @@
     height: 50dvh;
   }
 
-  .status {
-    position: absolute;
-    top: var(--space-3);
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin: 0;
-    padding: var(--space-1) var(--space-3);
-    font-size: var(--subhead-size);
-    line-height: var(--subhead-leading);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
   .dot {
     width: 10px;
     height: 10px;
@@ -261,18 +241,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-3);
-    min-height: 72px;
+    gap: var(--space-2);
+    min-height: 50px;
     border: 0;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     background: var(--accent);
     color: var(--ink);
-    font-size: var(--save-label-size);
     font-weight: 700;
   }
 
   .secondary-btn {
-    min-height: var(--touch-min);
+    min-height: 50px;
     border: 0;
     border-radius: var(--radius-md);
     background: var(--fill);
@@ -281,8 +260,8 @@
 
   .icon {
     display: block;
-    width: 28px;
-    height: 28px;
+    width: 22px;
+    height: 22px;
   }
 
   .icon :global(svg) {

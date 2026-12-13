@@ -166,6 +166,14 @@ export class Capture {
     this.send({ type: 'save', seconds, rotationHint: rotationHint(this.video, encodedWidth, encodedHeight) })
   }
 
+  /** Re-attaches the camera to the preview so Safari draws it again at full size. Recording is not touched. */
+  refreshPreview(video: HTMLVideoElement) {
+    if (!this.stream) return
+    video.srcObject = null
+    video.srcObject = this.stream
+    void video.play().catch(() => {})
+  }
+
   stop() {
     this.send({ type: 'stop' })
     if (this.video && this.frameCallbackId) this.video.cancelVideoFrameCallback(this.frameCallbackId)

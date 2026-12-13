@@ -144,20 +144,19 @@ This is an approximation with CSS. It is not Apple's real material.
   - Order: Setup · Live · Replay · Clips.
   - Each tab shows an icon above a 10–11px label.
   - The active tab uses Accent and the fill icon.
-- **Video frame (Live and Replay, the same):** the video sits in one frame that takes the space above the controls and keeps the video's shape. Rounded corners (12), a hairline edge (Paper 18%), 8px from the screen sides. Shared CSS: `src/styles/video.css`. Alan, Dec 12.
+- **Video frame (Live and Replay, the same):** one frame fills the space above the controls (it does not hug the video); the video sits inside at its own shape. Rounded corners (12), a hairline edge (Paper 18%), 8px from the screen sides. Badges over the video are pills in the top-left corner, all the same size (36px, Subhead semibold). Shared CSS: `src/styles/video.css`. Alan, Dec 12.
 - **Live:**
   - Camera preview at full width.
-  - A glass capsule at the top shows the recording dot and "Keeping last 20 s · 60 fps".
-  - A huge Save button at the bottom: Accent fill, Ink label, 72px minimum height.
-  - Stop sits under Save, stacked, as a smaller secondary button (44px, Paper 12% fill). Alan, Dec 12.
+  - A glass pill in the top-left corner shows the recording dot and "Keeping last 20 s · 60 fps".
+  - Save at the bottom: Accent fill, Ink label, 50px tall. Stop sits under it, stacked, the same size (Paper 12% fill). Start camera is the same size as Save. Alan, Dec 12.
   - No resolution picker: the app picks 1080p, or 720p if the phone can't. No test numbers for players; they show only when the link ends in `?debug`. Alan, Dec 12.
 - **Replay:**
   - The video fills the width.
   - Below it, a glass control bar: frame back, play/pause, frame forward, speed (1x / 0.5x / 0.25x), zoom reset.
   - A scrubber with a bounce marker sits below the control bar.
   - Call buttons are three equal outlined buttons. When selected, they fill with Accent (In), Signal (Out) or Paper (Replay).
-  - The chosen call also shows big on the video (IN / OUT / REPLAY THE POINT, same fill) so everyone around the phone can read it.
-  - A glass "‹ Live" button at the top left of the video goes back to Live (recording never stopped).
+  - A glass "‹ Live" pill at the top left of the video goes back to Live (recording never stopped).
+  - The chosen call shows as a pill next to it (In / Out / Replay, same pill size, filled Accent / Signal / Paper).
 - **Clips:**
   - An iOS-style grouped list. Each row shows a thumbnail, line label, time and call tag.
   - Actions per row: Share and Delete (Delete asks for confirmation).

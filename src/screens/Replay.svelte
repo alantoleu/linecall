@@ -27,13 +27,6 @@
   const clip = $derived(replay.clip)
   const times = $derived(clip?.frameTimes ?? new Float64Array())
   const lastFrame = $derived(Math.max(0, times.length - 1))
-  /** The clip's shape on screen, from its own size and rotation (not from the <video>, which can report it late or unrotated). */
-  const aspect = $derived.by(() => {
-    if (!clip?.width || !clip.height) return 16 / 9
-    const turned = clip.rotation === 90 || clip.rotation === 270
-    return turned ? clip.height / clip.width : clip.width / clip.height
-  })
-
   let video = $state<HTMLVideoElement>()
   let stage = $state<HTMLDivElement>()
   let width = $state(0)
@@ -209,7 +202,7 @@
     { id: 'replay', label: 'Replay', icon: replayIcon, solid: replayIcon },
   ]
 
-  const verdicts: Record<Exclude<Call, 'none'>, string> = { in: 'In', out: 'Out', replay: 'Replay the point' }
+  const verdicts: Record<Exclude<Call, 'none'>, string> = { in: 'In', out: 'Out', replay: 'Replay' }
 
   const secs = (i: number) => (times.length ? times[clampFrame(times, i)] : 0).toFixed(2)
 </script>
@@ -224,7 +217,7 @@
   {:else}
     <div class="video-area">
     {#key clip.url}
-      <div class="video-frame" style:--ar={aspect}>
+      <div class="video-frame">
       <div
         class="stage"
         bind:this={stage}
@@ -254,14 +247,16 @@
           ></video>
         </div>
       </div>
-        <button type="button" class="back glass" onclick={onback} aria-label="Back to Live">
+        <div class="pills">
+        <button type="button" class="pill glass back" onclick={onback} aria-label="Back to Live">
           <span class="icon sm" aria-hidden="true">{@html backIcon}</span>Live
         </button>
-        {#if view.scale > 1.01}
-          <span class="zoom-badge glass" aria-hidden="true">{view.scale.toFixed(1)}x</span>
-        {/if}
         {#if clip.call !== 'none'}
-          <p class="verdict {clip.call}" role="status">{verdicts[clip.call]}</p>
+          <p class="pill verdict {clip.call}" role="status">{verdicts[clip.call]}</p>
+        {/if}
+        </div>
+        {#if view.scale > 1.01}
+          <span class="pill glass zoom-badge" aria-hidden="true">{view.scale.toFixed(1)}x</span>
         {/if}
       </div>
     {/key}
@@ -379,16 +374,7 @@
   }
 
   .back {
-    position: absolute;
-    top: var(--space-2);
-    left: var(--space-2);
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    min-height: 36px;
-    padding: 0 var(--space-3) 0 var(--space-2);
-    font-size: var(--subhead-size);
-    font-weight: 600;
+    padding-left: var(--space-2);
   }
 
   /* The touch target is 44pt even though the capsule looks smaller. */
@@ -398,23 +384,8 @@
     inset: -4px;
   }
 
-  /* The call, big enough for everyone around the phone to read. */
   .verdict {
-    position: absolute;
-    left: 50%;
-    bottom: var(--space-3);
-    transform: translateX(-50%);
-    margin: 0;
-    padding: var(--space-1) var(--space-5);
-    border-radius: var(--radius-pill);
     color: var(--ink);
-    font-size: var(--title2-size);
-    line-height: var(--title2-leading);
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-    pointer-events: none;
   }
 
   .verdict.in {
@@ -427,17 +398,12 @@
 
   .verdict.replay {
     background: var(--paper);
-    font-size: var(--headline-size);
   }
 
   .zoom-badge {
     position: absolute;
     top: var(--space-2);
     right: var(--space-2);
-    padding: 2px var(--space-2);
-    font-size: var(--footnote-size);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
     pointer-events: none;
   }
 
