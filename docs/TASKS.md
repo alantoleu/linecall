@@ -57,11 +57,11 @@ Build the smallest possible test. It doesn't need to look good.
 
 ## Phase 3: Clips and sharing
 - [x] ClipStore in IndexedDB (save, list, get, delete) with tests
-- [ ] Replay: Keep button stores the clip; only kept clips are saved (Alan chose Keep, Dec 12). Built Dec 12, needs phone test.
-- [ ] Replay: Share / Save to Photos button for the clip on screen (Alan, Dec 12). Built Dec 12, needs phone test.
-- [ ] Clips list: thumbnail, time, line label, call tag; delete with confirmation. Built Dec 12 (grouped by day; line label waits for Setup). Needs phone test, mainly thumbnails.
-- [ ] Share via share sheet (iPhone: "Save Video" to Photos); download fallback. Built Dec 12, needs phone test.
-- [ ] Live shows the camera before recording; Start begins keeping 20 s; Stop keeps the preview (Alan, Dec 12). Built Dec 12, ✅ Alan checked on iPhone, Dec 12, incl. Live filling the box and the shrink-then-snap fix (preview hidden until its size settles).
+- [x] Replay: Keep button stores the clip; only kept clips are saved (Alan chose Keep, Dec 12). ✅ iPhone, Dec 12–13.
+- [x] Replay: Share / Save to Photos button for the clip on screen (Alan, Dec 12). ✅ iPhone, Dec 12.
+- [x] Clips list: thumbnail, time, call tag; delete with confirmation. Grouped by day. ✅ iPhone, Dec 12. Line label moves to Phase 4 (needs the Setup line picker).
+- [x] Share via share sheet (iPhone: "Save Video" to Photos); download fallback. ✅ iPhone, Dec 12–13 (download fallback not phone-tested).
+- [x] Live shows the camera before recording; Start begins keeping 20 s; Stop keeps the preview (Alan, Dec 12). Built Dec 12, ✅ Alan checked on iPhone, Dec 12, incl. Live filling the box and the shrink-then-snap fix (preview hidden until its size settles).
 - [ ] Replay: double-tap fills the box (fit by default); dragging stops at the picture edge. Live fills the box (Alan, Dec 12). Built Dec 12, needs phone test.
 - [ ] The page never zooms with a pinch or double-tap, like a native app; only the Replay video zooms (Alan, Dec 12). Built Dec 12, needs phone test.
 - [ ] Deleting a clip in Clips also clears it from Replay (Alan, Dec 12). Built Dec 12.
@@ -69,8 +69,11 @@ Build the smallest possible test. It doesn't need to look good.
 
 **Done when:** a clip saved yesterday is still there today, and Alan can save it to Photos.
 
+✅ **Phase 3 done, Dec 13.** On the live site, Alan kept a clip, closed Safari, locked the phone, reopened the app: the clip was in Clips and saved to Photos. Not covered yet: Safari can clear site data after 7 days without a visit; Home Screen install (Phase 4) is the protection. Unticked items above are built and shipped but not yet confirmed on iPhone.
+
 ## Phase 4: Court-ready
 - [ ] Setup screen: line picker, framing guide, checklist
+- [ ] Clips rows show the line label once the line picker exists (moved from Phase 3)
 - [ ] Landscape (phone sideways): Live and Replay get a side-by-side layout, and clips record the right way up. Many players film sideways (Alan, Dec 12)
   - Layout built early on branch `live-screen-redesign`. ✅ Alan: looks right on iPhone, Dec 12. Not ticked: test a sideways clip with the phone turned both ways (left and right).
 - [ ] Wake lock (screen stays on); re-request on return
