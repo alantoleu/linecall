@@ -20,6 +20,24 @@
   let preview = $state<HTMLVideoElement>()
   /** Changing this throws away the preview <video> and makes a new one. */
   let previewKey = $state(0)
+  /**
+   * A new preview stays hidden until it draws at its real size. iPhone Safari first paints a camera
+   * preview small (before it knows the video's size) and then snaps it to fill the box (Alan, Dec 12).
+   */
+  let previewReady = $state(false)
+
+  /** Swaps in a new, hidden preview <video>. Shows it anyway after 1.5 s, in case "playing" never fires. */
+  function newPreview() {
+    previewReady = false
+    previewKey++
+    const key = previewKey
+    setTimeout(() => key === previewKey && (previewReady = true), 1500)
+  }
+
+  function onPreviewPlaying() {
+    // Two frames later the layout has caught up with the video's real size.
+    requestAnimationFrame(() => requestAnimationFrame(() => (previewReady = true)))
+  }
   let capture: Capture | null = null
 
   let cameraOn = $state(false)
@@ -50,7 +68,7 @@
   })
 
   async function freshPreview() {
-    previewKey++
+    newPreview()
     await tick() // the new <video> is in the page now
     if (preview) capture?.attachPreview(preview)
   }
@@ -77,7 +95,7 @@
     opening = true
     try {
       const cap = ensureCapture()
-      previewKey++ // a fresh <video> every time the camera opens
+      newPreview() // a fresh <video> every time the camera opens
       await tick()
       // Auto quality: 1080p, or 720p if this phone can't open 1080p.
       const { result } = await startBestQuality(async (res) => {
@@ -176,6 +194,8 @@
       playsinline
       autoplay
       aria-label="Camera preview"
+      class:ready={previewReady}
+      onplaying={onPreviewPlaying}
     ></video>
     {/key}
 
@@ -247,6 +267,12 @@
   /* Live fills the whole box (Alan, Dec 12). The edges are cropped on screen only: the clip keeps the full frame. */
   .video-frame video {
     object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.15s var(--ease);
+  }
+
+  .video-frame video.ready {
+    opacity: 1;
   }
 
   .dot {
