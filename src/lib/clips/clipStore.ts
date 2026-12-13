@@ -1,6 +1,7 @@
 // Saves clips on the phone in IndexedDB. Video never leaves the device.
 // Details (small) and video files (large) live in separate stores, so the Clips list loads fast.
 import type { Rotation } from '../capture/protocol'
+import type { LineId } from '../setup/line'
 
 export type Call = 'none' | 'in' | 'out' | 'replay'
 
@@ -11,6 +12,8 @@ export interface ClipMeta {
   call: Call
   /** Start time of the marked bounce frame, in seconds, or null */
   bounceTime: number | null
+  /** The line picked in Setup when the clip was saved. Missing on clips from before Phase 4. */
+  line?: LineId | null
   bytes: number
   durationSeconds: number
   frames: number

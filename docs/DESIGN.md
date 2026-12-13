@@ -168,9 +168,9 @@ This is an approximation with CSS. It is not Apple's real material.
   - Tap a row to watch it in Replay. A footnote shows how much space Linecall uses.
   - Actions per row: Share and Delete (Delete asks for confirmation). A deleted clip also leaves Replay (Alan, Dec 12). Stop on Live does not clear Replay: a saved clip stays until the next Save.
 - **Setup:**
-  - Camera preview with a thin Paper guide line to align with the court line.
-  - Line picker (segmented control).
-  - Checklist rows with icons.
+  - Line picker (segmented control; the picked line uses Accent). The pick is remembered and names new clips.
+  - "Line up the shot" (secondary button) opens Live with the framing guide: a thin dashed Paper line down the middle and a glass tip "Put the court line on the guide". The guide shows only while not recording. It lives on Live because the phone gives the camera to one view at a time (Dec 13, pending Alan's OK).
+  - Checklist rows with icons (grouped list): Camera, Screen stays on, Battery, Mount low, Add to Home Screen. A done row shows a solid Accent check.
 - **Install tip:** a small card that explains Share → "Add to Home Screen" on iPhone, or Install on Android. Hide it once the app is installed (`display-mode: standalone`).
 
 ## Motion and feedback

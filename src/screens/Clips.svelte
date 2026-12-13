@@ -8,6 +8,7 @@
   // Heroicons (MIT)
   import shareIcon from '../icons/arrow-up-on-square.svg?raw'
   import trashIcon from '../icons/trash.svg?raw'
+  import { lineLabel } from '../lib/setup/line'
 
   let { onopen }: { onopen: () => void } = $props()
 
@@ -87,7 +88,7 @@
                 {#if c.call !== 'none'}
                   <span class="tag {c.call}">{callLabel[c.call]}</span>
                 {/if}
-                {Math.round(c.durationSeconds)} s · {formatBytes(c.bytes)}
+                {#if c.line}{lineLabel(c.line)} · {/if}{Math.round(c.durationSeconds)} s · {formatBytes(c.bytes)}
               </span>
             </span>
           </button>

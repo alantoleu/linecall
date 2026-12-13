@@ -7,6 +7,8 @@
   import type { CaptureStats } from '../lib/capture/protocol'
   import { allowScreenOff, keepScreenOn } from '../lib/device/wakeLock'
   import DebugStats from '../components/DebugStats.svelte'
+  import { setup } from '../lib/setup/setup.svelte'
+  import { lineLabel } from '../lib/setup/line'
   // Heroicons (MIT)
   import saveIcon from '../icons/backward-solid.svg?raw'
 
@@ -224,9 +226,13 @@
         </p>
       </div>
     {:else if cameraOn}
+      <!-- Framing guide: put the court line on it. Hidden while recording, so nothing covers the view. -->
+      <div class="guide" aria-hidden="true"></div>
       <div class="pills">
         <p class="pill glass" role="status">{leftApp ? 'Stopped when you left the app' : 'Not recording'}</p>
+        {#if setup.line}<p class="pill glass">{lineLabel(setup.line)}</p>{/if}
       </div>
+      <p class="guide-tip pill glass">Put the court line on the guide</p>
     {:else if !opening}
       <div class="hint">
         <p class="headline">Point the phone at the line</p>
@@ -290,6 +296,29 @@
 
   .video-frame video.ready {
     opacity: 1;
+  }
+
+  /* A thin dashed Paper line down the middle (DESIGN.md: framing guide). */
+  .guide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    margin-left: -1px;
+    background: repeating-linear-gradient(to bottom, var(--paper) 0 12px, transparent 12px 20px);
+    opacity: 0.8;
+    pointer-events: none;
+  }
+
+  .guide-tip {
+    position: absolute;
+    bottom: var(--space-2);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    white-space: nowrap;
+    pointer-events: none;
   }
 
   .dot {

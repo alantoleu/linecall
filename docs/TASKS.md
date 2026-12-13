@@ -76,10 +76,12 @@ Build the smallest possible test. It doesn't need to look good.
 
 ## Phase 4: Court-ready
 - [ ] Setup screen: line picker, framing guide, checklist
-- [ ] Clips rows show the line label once the line picker exists (moved from Phase 3)
+  - Built Dec 13 on branch `phase-4-setup`: line picker (Sideline / Baseline / Kitchen line, remembered), "Line up the shot" opens Live with a dashed guide line (shown only while not recording), checklist (camera, screen on, battery, mount tip, Add to Home Screen). PC-checked with a fake camera. Needs phone test.
+  - The guide is on Live, not on Setup: iPhone gives one camera to one page, and Live already holds it. Needs Alan's OK (DESIGN.md said "camera preview" on Setup).
+- [ ] Clips rows show the line label once the line picker exists (moved from Phase 3). Built Dec 13 (new clips only). Needs phone test.
 - [ ] Landscape (phone sideways): Live and Replay get a side-by-side layout, and clips record the right way up. Many players film sideways (Alan, Dec 12)
   - Layout built early on branch `live-screen-redesign`. ✅ Alan: looks right on iPhone, Dec 12. Not ticked: test a sideways clip with the phone turned both ways (left and right).
-- [ ] Wake lock (screen stays on); re-request on return
+- [ ] Wake lock (screen stays on); re-request on return. Already built in Phase 2 (`src/lib/device/wakeLock.ts`, on while recording). Needs the 45-minute phone test.
 - [ ] Interruptions: lock screen / app switch → "Recording paused. Tap to resume."
 - [ ] Pause instead of Stop: pausing keeps the last 20 s so you can still Save; Save never stops recording (Alan's feedback, Dec 12)
 - [ ] Live screen for players: no test stats, no resolution picker (auto 1080p, drop to 720p if frames drop); test stats move to a hidden debug view
