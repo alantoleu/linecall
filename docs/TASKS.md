@@ -56,11 +56,12 @@ Build the smallest possible test. It doesn't need to look good.
 - Call and mark live in memory until Phase 3 saves clips to IndexedDB.
 
 ## Phase 3: Clips and sharing
-- [ ] ClipStore in IndexedDB (save, list, get, delete) with tests
-- [ ] Replay: Share / Save to Photos button for the clip on screen (Alan, Dec 12)
-- [ ] Clips list: thumbnail, time, line label, call tag; delete with confirmation
-- [ ] Share via share sheet (iPhone: "Save Video" to Photos); download fallback
-- [ ] `navigator.storage.persist()` request + storage used/free display
+- [x] ClipStore in IndexedDB (save, list, get, delete) with tests
+- [ ] Replay: Keep button stores the clip; only kept clips are saved (Alan chose Keep, Dec 12). Built Dec 12, needs phone test.
+- [ ] Replay: Share / Save to Photos button for the clip on screen (Alan, Dec 12). Built Dec 12, needs phone test.
+- [ ] Clips list: thumbnail, time, line label, call tag; delete with confirmation. Built Dec 12 (grouped by day; line label waits for Setup). Needs phone test, mainly thumbnails.
+- [ ] Share via share sheet (iPhone: "Save Video" to Photos); download fallback. Built Dec 12, needs phone test.
+- [ ] `navigator.storage.persist()` request + storage used/free display. Built Dec 12 (asks on first Keep; shows space used). Needs phone test.
 
 **Done when:** a clip saved yesterday is still there today, and Alan can save it to Photos.
 

@@ -112,6 +112,7 @@ Copy only the needed SVGs into `src/icons/`, with Heroicons' LICENSE file. Don't
 | Out | `x-circle` |
 | Replay the point | `arrow-uturn-left` |
 | Share | `arrow-up-on-square` (iOS-style share icon) |
+| Keep (save to Clips) | `bookmark` (solid when kept) |
 | Delete | `trash` |
 | Remote trigger | `signal` (Heroicons has no Bluetooth icon) |
 | Heat / battery | `fire` / `battery-50` |
@@ -154,13 +155,15 @@ This is an approximation with CSS. It is not Apple's real material.
 - **Replay:**
   - The video fills the width.
   - Below it, a control bar: frame back, play/pause, frame forward, speed (1x / 0.5x / 0.25x), zoom in (`magnifying-glass-plus`: 2x → 4x → 6x → 1x).
-  - When zoomed, a glass pill at the top right shows "2.0x · Reset"; tap it (or double-tap the video) to go back to 1x. Alan found a greyed-out reset icon confusing, Dec 12.
+  - When zoomed, a glass pill at the bottom right of the video shows "2.0x · Reset"; tap it (or double-tap the video) to go back to 1x. Alan found a greyed-out reset icon confusing, Dec 12. Moved from top right to make room for Keep and Share (Phase 3, waiting for Alan's OK).
   - A scrubber with a bounce marker sits below the control bar.
   - Call buttons are three equal outlined buttons. When selected, they fill with Accent (In), Signal (Out) or Paper (Replay).
   - A glass "‹ Live" pill at the top left of the video goes back to Live (recording never stopped).
   - The chosen call shows as a pill next to it (In / Out / Replay, same pill size, filled Accent / Signal / Paper).
+  - Top right of the video: a glass "Keep" pill (`bookmark`) and a square glass Share pill, same 36px size. Kept clips show "Kept" with a solid Accent bookmark; tap again to take it out of Clips. Only kept clips are stored; the next Save replaces an unkept clip. Alan chose Keep, Dec 12.
 - **Clips:**
-  - An iOS-style grouped list. Each row shows a thumbnail, line label, time and call tag.
+  - An iOS-style grouped list, one group per day ("Today", "Yesterday", "Dec 10" headers). Each row shows a thumbnail, time, call tag, length and size. Line label comes with the Setup line picker (Phase 4).
+  - Tap a row to watch it in Replay. A footnote shows how much space Linecall uses.
   - Actions per row: Share and Delete (Delete asks for confirmation).
 - **Setup:**
   - Camera preview with a thin Paper guide line to align with the court line.

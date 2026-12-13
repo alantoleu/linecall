@@ -1,7 +1,8 @@
 <script lang="ts">
   // Replay: slow motion, exact frame steps, pinch zoom, bounce mark and the call.
   import { onDestroy } from 'svelte'
-  import { replay, type Call } from '../lib/clips/current.svelte'
+  import { keepClip, replay, syncKept, unkeepClip, type Call } from '../lib/clips/current.svelte'
+  import { shareClip } from '../lib/clips/share'
   import { clampFrame, frameAt, seekTime } from '../lib/replay/frames'
   import { distance, midpoint, pan, pinch, RESET, zoomAt, type Point, type View } from '../lib/replay/zoom'
   // Heroicons (MIT)
@@ -17,6 +18,9 @@
   import outIcon from '../icons/x-circle.svg?raw'
   import outSolidIcon from '../icons/x-circle-solid.svg?raw'
   import replayIcon from '../icons/arrow-uturn-left.svg?raw'
+  import keepIcon from '../icons/bookmark.svg?raw'
+  import keptIcon from '../icons/bookmark-solid.svg?raw'
+  import shareIcon from '../icons/arrow-up-on-square.svg?raw'
 
   let { onback }: { onback: () => void } = $props()
 
@@ -103,6 +107,7 @@
   function markBounce() {
     if (!clip) return
     clip.bounceTime = onMark ? null : times[frame] // tapping again on the marked frame removes the mark
+    void syncKept()
   }
 
   function jumpToMark() {
@@ -120,7 +125,39 @@
   }
 
   function setCall(c: Call) {
-    if (clip) clip.call = clip.call === c ? 'none' : c
+    if (!clip) return
+    clip.call = clip.call === c ? 'none' : c
+    void syncKept()
+  }
+
+  // ---------- keep and share ----------
+
+  let busy = $state(false)
+  let note = $state('')
+
+  async function toggleKeep() {
+    if (!clip || busy) return
+    busy = true
+    note = ''
+    try {
+      if (clip.keptId) await unkeepClip()
+      else await keepClip()
+    } catch (e) {
+      note = 'Could not keep this clip. ' + (e instanceof Error ? e.message : '')
+    } finally {
+      busy = false
+    }
+  }
+
+  async function share() {
+    if (!clip) return
+    note = ''
+    try {
+      const r = await shareClip(clip.video, clip.createdAt)
+      if (r === 'downloaded') note = 'Downloaded the clip.'
+    } catch (e) {
+      note = 'Could not share. ' + (e instanceof Error ? e.message : '')
+    }
   }
 
   // ---------- pinch zoom and pan ----------
@@ -263,6 +300,27 @@
           <p class="pill verdict {clip.call}" role="status">{verdicts[clip.call]}</p>
         {/if}
         </div>
+        <div class="actions">
+          <button
+            type="button"
+            class="pill glass keep"
+            class:kept={clip.keptId}
+            aria-pressed={!!clip.keptId}
+            aria-label={clip.keptId ? 'Kept in Clips. Tap to remove.' : 'Keep this clip in Clips'}
+            disabled={busy}
+            onclick={toggleKeep}
+          >
+            <span class="icon sm" aria-hidden="true">{@html clip.keptId ? keptIcon : keepIcon}</span>{clip.keptId
+              ? 'Kept'
+              : 'Keep'}
+          </button>
+          <button type="button" class="pill glass square" aria-label="Share or save to Photos" onclick={share}>
+            <span class="icon sm" aria-hidden="true">{@html shareIcon}</span>
+          </button>
+        </div>
+        {#if note}
+          <p class="pill glass note" role="status">{note}</p>
+        {/if}
         {#if view.scale > 1.01}
           <button type="button" class="pill glass zoom-badge" onclick={() => (view = RESET)} aria-label="Reset zoom"
             >{view.scale.toFixed(1)}x · Reset</button
@@ -426,11 +484,54 @@
     background: var(--paper);
   }
 
-  .zoom-badge {
+  /* Keep and Share sit top-right, the same size as the pills on the left. */
+  .actions {
     position: absolute;
     top: var(--space-2);
     right: var(--space-2);
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .actions .pill {
+    position: relative;
     border-radius: var(--radius-pill);
+  }
+
+  /* 44pt touch target around the 36px pill. */
+  .actions .pill::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+
+  .square {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .keep {
+    padding-left: var(--space-2);
+  }
+
+  .keep.kept {
+    color: var(--accent);
+  }
+
+  .zoom-badge {
+    position: absolute;
+    right: var(--space-2);
+    bottom: var(--space-2);
+    border-radius: var(--radius-pill);
+  }
+
+  .note {
+    position: absolute;
+    left: var(--space-2);
+    bottom: var(--space-2);
+    max-width: calc(100% - 2 * var(--space-2));
+    white-space: normal;
   }
 
   .icon-btn.on {

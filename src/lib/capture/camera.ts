@@ -27,6 +27,8 @@ export interface SavedClip {
   width: number
   height: number
   muxMs: number
+  /** The MP4 file itself, for keeping and sharing. */
+  video: Blob
   rotation: Rotation
   /** Start time of every frame, in seconds from 0. Used for exact frame stepping. */
   frameTimes: Float64Array
@@ -63,6 +65,7 @@ export class Capture {
         const blob = new Blob([msg.mp4], { type: 'video/mp4' })
         cb.onSaved({
           url: URL.createObjectURL(blob),
+          video: blob,
           bytes: blob.size,
           durationSeconds: msg.durationSeconds,
           frames: msg.frames,
