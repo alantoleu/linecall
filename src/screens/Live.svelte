@@ -26,17 +26,28 @@
    */
   let previewReady = $state(false)
 
-  /** Swaps in a new, hidden preview <video>. Shows it anyway after 1.5 s, in case "playing" never fires. */
+  let settleTimer = 0
+
+  /** Swaps in a new, hidden preview <video>. Shows it anyway after 2 s, in case it never settles. */
   function newPreview() {
     previewReady = false
+    clearTimeout(settleTimer)
     previewKey++
     const key = previewKey
-    setTimeout(() => key === previewKey && (previewReady = true), 1500)
+    setTimeout(() => key === previewKey && (previewReady = true), 2000)
   }
 
-  function onPreviewPlaying() {
-    // Two frames later the layout has caught up with the video's real size.
-    requestAnimationFrame(() => requestAnimationFrame(() => (previewReady = true)))
+  /**
+   * Waits until the preview stops changing size. The camera can start small and switch to its
+   * real size (and turn upright) a moment after it starts playing; each change resets the wait.
+   */
+  function settlePreview() {
+    if (previewReady) return
+    clearTimeout(settleTimer)
+    settleTimer = window.setTimeout(() => {
+      if (preview?.videoWidth) previewReady = true
+      else settlePreview()
+    }, 300)
   }
   let capture: Capture | null = null
 
@@ -195,7 +206,8 @@
       autoplay
       aria-label="Camera preview"
       class:ready={previewReady}
-      onplaying={onPreviewPlaying}
+      onplaying={settlePreview}
+      onresize={settlePreview}
     ></video>
     {/key}
 
