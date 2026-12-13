@@ -81,6 +81,8 @@ Notes from run 1 (indoors, room scene, from Alan's screenshots):
 - **Bug:** the saved clip played sideways when the phone was upright. The fix writes a 90° rotation into the MP4. Needs a phone test.
 - 720p is not tested yet.
 
+Run 2 (Dec 12, 1:05 at 1080p60, with the rotation fix): 2 frames missing (0.05%), 58 lowest fps, encoder queue 0. The saved clip was **upright** ("turned 90°"): 20.1 s, 1208 frames (about 60 fps), 28.8 MB, saved in 0.08 s. `getSettings()` now reports 1080×1920 (portrait), while the frames are still 1920×1080. The frame loss after Save from run 1 didn't happen in this short run.
+
 ## Competitors (App Store / Play listings, December 2026)
 
 | App | What it does | Price | Traction |
