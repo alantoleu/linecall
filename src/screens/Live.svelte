@@ -1,5 +1,6 @@
 <script lang="ts">
-  // Live: the phone on the fence. Keeps the last 20 seconds; one big Save button.
+  // Live: the phone on the fence. Shows the camera as soon as it opens (like the Camera app),
+  // then Start keeps the last 20 seconds and one big button saves them.
   import { onDestroy, tick, untrack } from 'svelte'
   import { Capture, type CameraInfo, type SavedClip } from '../lib/capture/camera'
   import { startBestQuality } from '../lib/capture/quality'
@@ -21,6 +22,8 @@
   let previewKey = $state(0)
   let capture: Capture | null = null
 
+  let cameraOn = $state(false)
+  let opening = $state(false)
   let recording = $state(false)
   let starting = $state(false)
   let saving = $state(false)
@@ -36,10 +39,13 @@
 
   // Coming back to Live: rebuild the preview. iPhone Safari can draw a camera preview
   // too small after it was off screen (Alan's screenshots, Dec 12), and may pause it.
+  // Not recording: the camera is on only while Live is on screen, to save battery.
   $effect(() => {
     const shown = visible // only re-run when Live is shown or hidden
     untrack(() => {
-      if (shown && recording && capture?.canSwapPreview) void freshPreview()
+      if (shown && cameraOn && capture?.canSwapPreview) void freshPreview()
+      else if (shown && !cameraOn && !opening && !error) void openCamera()
+      else if (!shown && cameraOn && !recording) closeCamera()
     })
   })
 
@@ -66,22 +72,48 @@
     return capture
   }
 
-  async function start() {
+  async function openCamera() {
     error = ''
-    leftApp = false
-    starting = true
+    opening = true
     try {
       const cap = ensureCapture()
+      previewKey++ // a fresh <video> every time the camera opens
+      await tick()
       // Auto quality: 1080p, or 720p if this phone can't open 1080p.
       const { result } = await startBestQuality(async (res) => {
         try {
-          return await cap.start(preview!, res, KEEP_SECONDS)
+          return await cap.openCamera(preview!, res)
         } catch (e) {
           cap.stop()
           throw e
         }
       })
-      info = result
+      info = { ...result, frameSource: info?.frameSource ?? 'track processor (worker)' }
+      cameraOn = true
+      // The person may have left Live while the camera was opening.
+      if (!visible && !recording) closeCamera()
+    } catch (e) {
+      error = friendlyError(e)
+    } finally {
+      opening = false
+    }
+  }
+
+  function closeCamera() {
+    capture?.stop()
+    cameraOn = false
+    recording = false
+    allowScreenOff()
+  }
+
+  async function start() {
+    if (!capture || !cameraOn) return
+    error = ''
+    leftApp = false
+    starting = true
+    try {
+      const frameSource = await capture.startRecording(KEEP_SECONDS)
+      if (info) info = { ...info, frameSource }
       recording = true
       keepScreenOn()
     } catch (e) {
@@ -98,10 +130,11 @@
     return `The camera didn't start. ${e instanceof Error ? e.message : String(e)}`
   }
 
+  /** Stops recording. The preview stays on so you can still aim. */
   function stop() {
-    capture?.stop()
+    capture?.stopRecording()
     recording = false
-    previewKey++ // the next recording gets a fresh preview too
+    stats = null
     allowScreenOff()
   }
 
@@ -112,11 +145,15 @@
     capture.save(SAVE_SECONDS, stats?.width ?? 0, stats?.height ?? 0)
   }
 
-  // Leaving the app stops the camera (the browser would anyway). Say so instead of failing quietly.
+  // Leaving the app turns the camera off (the browser would anyway). Say so instead of failing quietly.
+  // Coming back turns the preview on again, but recording waits for Start.
   function onVisibility() {
-    if (document.visibilityState === 'hidden' && recording) {
-      stop()
-      leftApp = true
+    if (document.visibilityState === 'hidden') {
+      if (recording) leftApp = true
+      if (cameraOn) closeCamera()
+    } else if (visible && !cameraOn && !opening) {
+      error = ''
+      void openCamera()
     }
   }
   document.addEventListener('visibilitychange', onVisibility)
@@ -149,15 +186,14 @@
           Keeping last {SAVE_SECONDS} s{fps ? ` · ${fps} fps` : ''}
         </p>
       </div>
-    {:else if !starting}
+    {:else if cameraOn}
+      <div class="pills">
+        <p class="pill glass" role="status">{leftApp ? 'Stopped when you left the app' : 'Not recording'}</p>
+      </div>
+    {:else if !opening}
       <div class="hint">
-        {#if leftApp}
-          <p class="headline">Recording stopped</p>
-          <p class="secondary">It stops when you leave the app. Tap Start to record again.</p>
-        {:else}
-          <p class="headline">Point the phone at the line</p>
-          <p class="secondary">Linecall keeps the last {SAVE_SECONDS} seconds. Video never leaves your phone.</p>
-        {/if}
+        <p class="headline">Point the phone at the line</p>
+        <p class="secondary">Linecall keeps the last {SAVE_SECONDS} seconds. Video never leaves your phone.</p>
       </div>
     {/if}
   </div>
@@ -171,9 +207,13 @@
         {saving ? 'Saving…' : `Save last ${SAVE_SECONDS} s`}
       </button>
       <button type="button" class="secondary-btn" onclick={stop}>Stop</button>
-    {:else}
+    {:else if cameraOn}
       <button type="button" class="save" onclick={start} disabled={starting}>
-        {starting ? 'Starting…' : 'Start camera'}
+        {starting ? 'Starting…' : 'Start recording'}
+      </button>
+    {:else}
+      <button type="button" class="save" onclick={openCamera} disabled={opening}>
+        {opening ? 'Opening camera…' : 'Turn on camera'}
       </button>
     {/if}
   </div>

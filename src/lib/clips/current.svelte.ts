@@ -122,6 +122,10 @@ export async function getKeptVideo(id: string): Promise<Blob | undefined> {
 
 export async function deleteKept(id: string) {
   await clipStore().delete(id)
-  if (replay.clip?.keptId === id) replay.clip.keptId = null
+  // A deleted clip is gone everywhere, Replay included.
+  if (replay.clip?.keptId === id) {
+    URL.revokeObjectURL(replay.clip.url)
+    replay.clip = null
+  }
   await refreshLibrary()
 }
