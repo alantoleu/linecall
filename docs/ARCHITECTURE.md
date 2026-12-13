@@ -51,6 +51,13 @@ Back camera (getUserMedia, 60 fps target, no audio)
         decoding the current 1-second group with VideoDecoder and drawing to <canvas>.
 ```
 
+Where frames are read (checked Dec 2026, [caniuse](https://caniuse.com/mdn-api_mediastreamtrackprocessor), [MDN](https://developer.mozilla.org/en-US/docs/Web/API/MediaStreamTrackProcessor)):
+- **Safari** has `MediaStreamTrackProcessor` only inside a worker. We clone the camera track and move it into `capture.worker.ts`.
+- **Chrome** has it on the main page. We read there and move the frame stream into the worker.
+- Otherwise we copy frames from the `<video>` with `requestVideoFrameCallback`.
+
+The encoder, ring buffer and MP4 step all run in the worker.
+
 Why encoded chunks? Raw frames would use gigabytes. The encoded stream at about 8 Mbps × 24 s is around **24 MB**.
 
 ## Modules (`src/`)
@@ -108,7 +115,7 @@ Keep `lib/` free of Svelte code, so the core logic can be tested without a UI.
 The camera, encoder speed and heat can **only** be judged on a real phone. Three ways to get the app onto the phone:
 
 1. **Local network (fastest loop):**
-   - Run `npm run dev -- --host` with `@vitejs/plugin-basic-ssl`.
+   - Run `npm run dev:phone` (Vite `--host` with `@vitejs/plugin-basic-ssl`).
    - On the phone, open `https://<PC-IP>:5173` and tap through the certificate warning.
    - If Windows Firewall asks about Node, allow it on **private** networks.
 2. **Cloudflare Quick Tunnel** (if option 1 fails):

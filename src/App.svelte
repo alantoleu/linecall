@@ -2,6 +2,7 @@
   import { DEFAULT_TAB, TABS, type TabId } from './lib/tabs'
   import TabBar from './components/TabBar.svelte'
   import Placeholder from './screens/Placeholder.svelte'
+  import CameraTest from './screens/CameraTest.svelte'
 
   let active: TabId = $state(DEFAULT_TAB)
   const current = $derived(TABS.find((t) => t.id === active) ?? TABS[0])
@@ -9,7 +10,11 @@
 
 <main>
   {#key current.id}
-    <Placeholder tab={current} />
+    {#if current.id === 'live'}
+      <CameraTest />
+    {:else}
+      <Placeholder tab={current} />
+    {/if}
   {/key}
 </main>
 

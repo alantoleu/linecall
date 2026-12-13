@@ -74,6 +74,7 @@ Real scripts (from `package.json`, Phase 0):
 ```powershell
 npm install            # install dependencies
 npm run dev            # local dev server: http://localhost:5173/linecall/
+npm run dev:phone      # HTTPS dev server on Wi-Fi for phone testing: https://<PC-IP>:5173/linecall/
 npm run check          # typecheck (svelte-check + tsc)
 npm test               # unit tests (Vitest)
 npm run build          # production build into dist/
@@ -83,7 +84,6 @@ gh run list -R alantoleu/linecall --limit 5   # recent CI / deploy runs
 ```
 
 Not set up yet (Phase 1):
-- `npm run dev -- --host` with HTTPS via @vitejs/plugin-basic-ssl, for phone testing on Wi-Fi
 - `npm run test:e2e` (Playwright with a fake camera)
 
 **Deploy:** every push to `main` runs `.github/workflows/deploy.yml` and publishes to GitHub Pages. `.github/workflows/ci.yml` runs check, test and build on every push and pull request.
