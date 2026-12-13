@@ -144,6 +144,7 @@ This is an approximation with CSS. It is not Apple's real material.
   - Order: Setup · Live · Replay · Clips.
   - Each tab shows an icon above a 10–11px label.
   - The active tab uses Accent and the fill icon.
+- **Video frame (Live and Replay, the same):** the video sits in one frame that takes the space above the controls and keeps the video's shape. Rounded corners (12), a hairline edge (Paper 18%), 8px from the screen sides. Shared CSS: `src/styles/video.css`. Alan, Dec 12.
 - **Live:**
   - Camera preview at full width.
   - A glass capsule at the top shows the recording dot and "Keeping last 20 s · 60 fps".
@@ -155,6 +156,8 @@ This is an approximation with CSS. It is not Apple's real material.
   - Below it, a glass control bar: frame back, play/pause, frame forward, speed (1x / 0.5x / 0.25x), zoom reset.
   - A scrubber with a bounce marker sits below the control bar.
   - Call buttons are three equal outlined buttons. When selected, they fill with Accent (In), Signal (Out) or Paper (Replay).
+  - The chosen call also shows big on the video (IN / OUT / REPLAY THE POINT, same fill) so everyone around the phone can read it.
+  - A glass "‹ Live" button at the top left of the video goes back to Live (recording never stopped).
 - **Clips:**
   - An iOS-style grouped list. Each row shows a thumbnail, line label, time and call tag.
   - Actions per row: Share and Delete (Delete asks for confirmation).

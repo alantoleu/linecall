@@ -57,6 +57,7 @@ Build the smallest possible test. It doesn't need to look good.
 
 ## Phase 3: Clips and sharing
 - [ ] ClipStore in IndexedDB (save, list, get, delete) with tests
+- [ ] Replay: Share / Save to Photos button for the clip on screen (Alan, Dec 12)
 - [ ] Clips list: thumbnail, time, line label, call tag; delete with confirmation
 - [ ] Share via share sheet (iPhone: "Save Video" to Photos); download fallback
 - [ ] `navigator.storage.persist()` request + storage used/free display

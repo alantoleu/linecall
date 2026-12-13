@@ -29,6 +29,12 @@
   let saveMs = $state(0)
   let error = $state('')
   let saveStartedAt = 0
+  /** Camera picture shape (width / height) as shown in the preview, or 0 before the camera starts */
+  let aspect = $state(0)
+
+  function onPreviewSize() {
+    aspect = preview?.videoWidth && preview.videoHeight ? preview.videoWidth / preview.videoHeight : 0
+  }
 
   const fps = $derived(Math.round(stats?.fps || info?.actualFps || 0))
 
@@ -84,6 +90,7 @@
   function stop() {
     capture?.stop()
     recording = false
+    aspect = 0
     allowScreenOff()
   }
 
@@ -111,9 +118,18 @@
 </script>
 
 <div class="screen" class:debug id="screen-live" role="tabpanel" aria-labelledby="tab-live">
-  <div class="preview">
+  <div class="video-area">
+  <div class="video-frame" class:fill={!aspect} style:--ar={aspect || null}>
     <!-- svelte-ignore a11y_media_has_caption -->
-    <video bind:this={preview} muted playsinline autoplay aria-label="Camera preview"></video>
+    <video
+      bind:this={preview}
+      muted
+      playsinline
+      autoplay
+      aria-label="Camera preview"
+      onloadedmetadata={onPreviewSize}
+      onresize={onPreviewSize}
+    ></video>
 
     {#if recording}
       <p class="status glass" role="status">
@@ -131,6 +147,7 @@
         {/if}
       </div>
     {/if}
+  </div>
   </div>
 
   {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -158,7 +175,8 @@
     display: flex;
     flex-direction: column;
     height: calc(100dvh - var(--tab-bar-height) - env(safe-area-inset-bottom));
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) var(--space-4) env(safe-area-inset-left);
+    padding: calc(env(safe-area-inset-top) + var(--space-2)) env(safe-area-inset-right) var(--space-4)
+      env(safe-area-inset-left);
     overflow: hidden;
   }
 
@@ -169,40 +187,9 @@
     overflow: visible;
   }
 
-  .preview {
-    position: relative;
-    flex: 1 1 0;
-    min-height: 200px;
-    background: var(--surface-1);
-    overflow: hidden;
-  }
-
-  .debug .preview {
+  .debug .video-area {
     flex: none;
     height: 50dvh;
-  }
-
-  video {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  .glass {
-    background: rgb(244 243 239 / 0.1);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    backdrop-filter: blur(20px) saturate(160%);
-    border: 1px solid rgb(244 243 239 / 0.18);
-    border-radius: var(--radius-pill);
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .glass {
-      background: rgb(18 19 20 / 0.92);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
   }
 
   .status {

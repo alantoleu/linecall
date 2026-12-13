@@ -18,6 +18,8 @@
   import outSolidIcon from '../icons/x-circle-solid.svg?raw'
   import replayIcon from '../icons/arrow-uturn-left.svg?raw'
 
+  let { onback }: { onback: () => void } = $props()
+
   const SPEEDS = [0.25, 0.5, 1]
   /** The bounce usually happens a few seconds before Save, so playback starts here (seconds before the end). */
   const START_BEFORE_END = 5
@@ -25,12 +27,17 @@
   const clip = $derived(replay.clip)
   const times = $derived(clip?.frameTimes ?? new Float64Array())
   const lastFrame = $derived(Math.max(0, times.length - 1))
+  /** The clip's shape on screen, from its own size and rotation (not from the <video>, which can report it late or unrotated). */
+  const aspect = $derived.by(() => {
+    if (!clip?.width || !clip.height) return 16 / 9
+    const turned = clip.rotation === 90 || clip.rotation === 270
+    return turned ? clip.height / clip.width : clip.width / clip.height
+  })
 
   let video = $state<HTMLVideoElement>()
   let stage = $state<HTMLDivElement>()
   let width = $state(0)
   let height = $state(0)
-  let aspect = $state(16 / 9)
   let paused = $state(true)
   let speed = $state(0.25)
   let frame = $state(0)
@@ -55,7 +62,6 @@
 
   function onLoaded() {
     if (!video || !clip) return
-    if (video.videoWidth && video.videoHeight) aspect = video.videoWidth / video.videoHeight
     setSpeed(speed)
     video.currentTime = Math.max(0, clip.durationSeconds - START_BEFORE_END)
     void video.play().catch(() => {}) // muted inline video may autoplay; if not, the play button works
@@ -203,6 +209,8 @@
     { id: 'replay', label: 'Replay', icon: replayIcon, solid: replayIcon },
   ]
 
+  const verdicts: Record<Exclude<Call, 'none'>, string> = { in: 'In', out: 'Out', replay: 'Replay the point' }
+
   const secs = (i: number) => (times.length ? times[clampFrame(times, i)] : 0).toFixed(2)
 </script>
 
@@ -214,14 +222,14 @@
       <p class="body secondary">Open Live, start the camera, and tap Save after a close call. The replay opens here.</p>
     </div>
   {:else}
-    <div class="stage-area">
+    <div class="video-area">
     {#key clip.url}
+      <div class="video-frame" style:--ar={aspect}>
       <div
         class="stage"
         bind:this={stage}
         bind:clientWidth={width}
         bind:clientHeight={height}
-        style:--ar={aspect}
         role="img"
         aria-label="Replay video. Pinch to zoom, drag to move, double-tap to reset."
         onpointerdown={onDown}
@@ -245,8 +253,15 @@
             onseeked={() => video?.paused && (frame = frameAt(times, video.currentTime))}
           ></video>
         </div>
+      </div>
+        <button type="button" class="back glass" onclick={onback} aria-label="Back to Live">
+          <span class="icon sm" aria-hidden="true">{@html backIcon}</span>Live
+        </button>
         {#if view.scale > 1.01}
           <span class="zoom-badge glass" aria-hidden="true">{view.scale.toFixed(1)}x</span>
+        {/if}
+        {#if clip.call !== 'none'}
+          <p class="verdict {clip.call}" role="status">{verdicts[clip.call]}</p>
         {/if}
       </div>
     {/key}
@@ -339,38 +354,13 @@
       env(safe-area-inset-left);
   }
 
-  .screen > :global(*) {
+  .screen > :global(*:not(.video-area)) {
     flex: none;
   }
 
-  /* The video takes the space left over by the controls, at its own shape. */
-  .stage-area {
-    flex: 1 1 0 !important;
-    min-height: 120px;
-    display: grid;
-    place-items: center;
-    container-type: size;
-  }
-
-  .empty {
-    padding: calc(var(--nav-bar-height) - var(--space-2)) var(--margin) 0;
-  }
-
-  .empty h1 {
-    margin: 0 0 var(--space-2);
-  }
-
-  .empty p {
-    margin: 0 0 var(--space-3);
-    max-width: 34em;
-  }
-
   .stage {
-    position: relative;
-    width: min(100cqw, 100cqh * var(--ar));
-    height: min(100cqh, 100cqw / var(--ar));
-    overflow: hidden;
-    background: var(--ink);
+    position: absolute;
+    inset: 0;
     touch-action: none;
     -webkit-user-select: none;
     user-select: none;
@@ -385,27 +375,59 @@
   }
 
   video {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
     pointer-events: none;
   }
 
-  .glass {
-    background: rgb(244 243 239 / 0.1);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    backdrop-filter: blur(20px) saturate(160%);
-    border: 1px solid rgb(244 243 239 / 0.18);
-    border-radius: var(--radius-pill);
+  .back {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 36px;
+    padding: 0 var(--space-3) 0 var(--space-2);
+    font-size: var(--subhead-size);
+    font-weight: 600;
   }
 
-  @media (prefers-reduced-transparency: reduce) {
-    .glass {
-      background: rgb(18 19 20 / 0.92);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
+  /* The touch target is 44pt even though the capsule looks smaller. */
+  .back::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+
+  /* The call, big enough for everyone around the phone to read. */
+  .verdict {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-3);
+    transform: translateX(-50%);
+    margin: 0;
+    padding: var(--space-1) var(--space-5);
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    font-size: var(--title2-size);
+    line-height: var(--title2-leading);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .verdict.in {
+    background: var(--accent);
+  }
+
+  .verdict.out {
+    background: var(--signal);
+  }
+
+  .verdict.replay {
+    background: var(--paper);
+    font-size: var(--headline-size);
   }
 
   .zoom-badge {

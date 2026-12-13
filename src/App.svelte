@@ -24,7 +24,7 @@
   {#if active !== 'live'}
     {#key current.id}
       {#if current.id === 'replay'}
-        <Replay />
+        <Replay onback={() => (active = 'live')} />
       {:else}
         <Placeholder tab={current} />
       {/if}
