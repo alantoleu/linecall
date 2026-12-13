@@ -39,16 +39,16 @@ Build the smallest possible test. It doesn't need to look good.
 **NO-GO →** stop and discuss: lower resolution/fps, or move to a native app (Expo/React Native or a Mac).
 
 ## Phase 2: Replay tools
-- [ ] Replay screen opens the newest clip automatically after Save
-- [ ] Speeds 1x / 0.5x / 0.25x; play/pause; scrubber
-- [ ] Frame step back/forward (accurate on iPhone; WebCodecs fallback if needed)
-- [ ] Pinch zoom and pan 1–6x; double-tap reset
-- [ ] Mark bounce + Jump to mark (seek + 2x zoom)
-- [ ] Call buttons In / Out / Replay, saved with the clip
+- [x] Replay screen opens the newest clip automatically after Save
+- [x] Speeds 1x / 0.5x / 0.25x; play/pause; scrubber
+- [x] Frame step back/forward (accurate on iPhone; WebCodecs fallback if needed)
+- [x] Pinch zoom and pan 1–6x; double-tap reset
+- [x] Mark bounce + Jump to mark (seek + 2x zoom)
+- [x] Call buttons In / Out / Replay, saved with the clip
 
 **Done when:** Alan can find the exact bounce frame of a real ball and zoom in on it, on his iPhone.
 
-**Status (Dec 12, 2026):** all 6 items built on branch `phase-2-replay-tools` and checked on a PC with a fake camera (auto-open, frame steps, pinch/pan, double-tap reset, mark + jump, calls). ⏳ Not ticked until the iPhone test. Notes:
+**Status (Dec 12, 2026): ✅ Done on Alan's iPhone.** All steps worked: auto-open, exact frame steps, pinch zoom, mark + jump, calls, Live keeps recording, heat OK. Alan's feedback, fixed after: the Replay screen now fits above the tab bar (no scrolling to reach In / Out), and the page never bounces on scroll or drag (⏳ recheck on iPhone). Notes:
 - Frame steps use each frame's real timestamp (sent from the capture worker), not 1/fps, so they don't drift. WebCodecs fallback only if the iPhone steps wrong.
 - Live stays running while you watch a replay (Save never stops recording).
 - Playback opens 5 s before the end, at 0.25x.
