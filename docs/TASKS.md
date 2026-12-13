@@ -63,6 +63,7 @@ Build the smallest possible test. It doesn't need to look good.
 - [ ] Share via share sheet (iPhone: "Save Video" to Photos); download fallback. Built Dec 12, needs phone test.
 - [ ] Live shows the camera before recording; Start begins keeping 20 s; Stop keeps the preview (Alan, Dec 12). Built Dec 12, needs phone test.
 - [ ] Replay: double-tap fills the box (fit by default); dragging stops at the picture edge. Live fills the box (Alan, Dec 12). Built Dec 12, needs phone test.
+- [ ] The page never zooms with a pinch or double-tap, like a native app; only the Replay video zooms (Alan, Dec 12). Built Dec 12, needs phone test.
 - [ ] Deleting a clip in Clips also clears it from Replay (Alan, Dec 12). Built Dec 12.
 - [ ] `navigator.storage.persist()` request + storage used/free display. Built Dec 12 (asks on first Keep; shows space used). Needs phone test.
 
