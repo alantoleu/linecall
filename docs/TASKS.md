@@ -66,6 +66,7 @@ Build the smallest possible test. It doesn't need to look good.
 
 ## Phase 4: Court-ready
 - [ ] Setup screen: line picker, framing guide, checklist
+- [ ] Landscape (phone sideways): Live and Replay get a side-by-side layout, and clips record the right way up. Many players film sideways (Alan, Dec 12)
 - [ ] Wake lock (screen stays on); re-request on return
 - [ ] Interruptions: lock screen / app switch → "Recording paused. Tap to resume."
 - [ ] Pause instead of Stop: pausing keeps the last 20 s so you can still Save; Save never stops recording (Alan's feedback, Dec 12)
