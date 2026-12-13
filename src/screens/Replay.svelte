@@ -435,7 +435,7 @@
     flex-direction: column;
     height: calc(100dvh - var(--tab-bar-height) - env(safe-area-inset-bottom));
     overflow: hidden;
-    padding: calc(env(safe-area-inset-top) + var(--space-2)) env(safe-area-inset-right) var(--space-3)
+    padding: calc(env(safe-area-inset-top) + var(--top-bar-height) + var(--space-2)) env(safe-area-inset-right) var(--space-3)
       env(safe-area-inset-left);
   }
 
@@ -445,7 +445,9 @@
 
   /* No clip yet: same layout as the other large-title screens (Setup, Clips). */
   .empty {
-    padding: calc(var(--nav-bar-height) - var(--space-2)) var(--margin) 0;
+    /* The screen already leaves room for the top bar: line the title up with Setup and Clips. */
+    padding: 0 var(--margin);
+    margin-top: calc(-1 * var(--space-2));
   }
 
   .empty h1 {

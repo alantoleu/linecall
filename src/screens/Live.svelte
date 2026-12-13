@@ -264,7 +264,7 @@
     display: flex;
     flex-direction: column;
     height: calc(100dvh - var(--tab-bar-height) - env(safe-area-inset-bottom));
-    padding: calc(env(safe-area-inset-top) + var(--space-2)) env(safe-area-inset-right) var(--space-4)
+    padding: calc(env(safe-area-inset-top) + var(--top-bar-height) + var(--space-2)) env(safe-area-inset-right) var(--space-4)
       env(safe-area-inset-left);
     overflow: hidden;
   }

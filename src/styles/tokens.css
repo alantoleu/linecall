@@ -86,6 +86,8 @@
 
   /* iOS component sizes */
   --nav-bar-height: 44px;
+  /* The "Linecall" top bar. Same height as an iOS nav bar; 0 when the phone is sideways (bar hidden). */
+  --top-bar-height: 44px;
   --tab-bar-height: 49px;
   --tab-icon-size: 26px;
   --touch-min: 44px;
@@ -195,5 +197,12 @@ button {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* Phone sideways: no top bar, so the video keeps its full height. */
+@media (orientation: landscape) and (max-height: 540px) {
+  :root {
+    --top-bar-height: 0px;
   }
 }
