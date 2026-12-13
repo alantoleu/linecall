@@ -8,7 +8,21 @@
     stats,
     clip,
     saveMs,
-  }: { info: CameraInfo | null; stats: CaptureStats | null; clip: SavedClip | null; saveMs: number } = $props()
+    preview,
+  }: {
+    info: CameraInfo | null
+    stats: CaptureStats | null
+    clip: SavedClip | null
+    saveMs: number
+    preview?: HTMLVideoElement
+  } = $props()
+
+  // Preview size, to debug the iPhone "small preview" problem. Refreshed with every stats update.
+  const previewSize = $derived.by(() => {
+    void stats
+    if (!preview) return '–'
+    return `video ${preview.videoWidth}×${preview.videoHeight} · box ${preview.clientWidth}×${preview.clientHeight}`
+  })
 
   const fmt = (n: number, d = 1) => n.toFixed(d)
   const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
@@ -32,6 +46,7 @@
       <dt>Dropped total</dt><dd>{fmt(stats.dropPercent, 2)}%</dd>
       <dt>Encoder queue</dt><dd>{stats.encodeQueue} now · {stats.maxEncodeQueue} max</dd>
       <dt>Buffer</dt><dd>{fmt(stats.bufferSeconds)} s · {mb(stats.bufferBytes)}</dd>
+      <dt>Preview</dt><dd>{previewSize}</dd>
       <dt>Recording time</dt><dd>{mmss(stats.elapsedSeconds)}</dd>
     {/if}
     {#if clip}

@@ -1,6 +1,6 @@
 <script lang="ts">
   // Live: the phone on the fence. Keeps the last 20 seconds; one big Save button.
-  import { onDestroy, untrack } from 'svelte'
+  import { onDestroy, tick, untrack } from 'svelte'
   import { Capture, type CameraInfo, type SavedClip } from '../lib/capture/camera'
   import { startBestQuality } from '../lib/capture/quality'
   import type { CaptureStats } from '../lib/capture/protocol'
@@ -16,7 +16,9 @@
 
   let { onsaved, visible = true }: { onsaved: (clip: SavedClip) => void; visible?: boolean } = $props()
 
-  let preview: HTMLVideoElement
+  let preview = $state<HTMLVideoElement>()
+  /** Changing this throws away the preview <video> and makes a new one. */
+  let previewKey = $state(0)
   let capture: Capture | null = null
 
   let recording = $state(false)
@@ -37,9 +39,15 @@
   $effect(() => {
     const shown = visible // only re-run when Live is shown or hidden
     untrack(() => {
-      if (shown && recording && preview) capture?.refreshPreview(preview)
+      if (shown && recording && capture?.canSwapPreview) void freshPreview()
     })
   })
+
+  async function freshPreview() {
+    previewKey++
+    await tick() // the new <video> is in the page now
+    if (preview) capture?.attachPreview(preview)
+  }
 
   function ensureCapture(): Capture {
     capture ??= new Capture({
@@ -67,7 +75,7 @@
       // Auto quality: 1080p, or 720p if this phone can't open 1080p.
       const { result } = await startBestQuality(async (res) => {
         try {
-          return await cap.start(preview, res, KEEP_SECONDS)
+          return await cap.start(preview!, res, KEEP_SECONDS)
         } catch (e) {
           cap.stop()
           throw e
@@ -93,6 +101,7 @@
   function stop() {
     capture?.stop()
     recording = false
+    previewKey++ // the next recording gets a fresh preview too
     allowScreenOff()
   }
 
@@ -122,6 +131,7 @@
 <div class="screen" class:debug id="screen-live" role="tabpanel" aria-labelledby="tab-live">
   <div class="video-area">
   <div class="video-frame">
+    {#key previewKey}
     <!-- svelte-ignore a11y_media_has_caption -->
     <video
       bind:this={preview}
@@ -130,6 +140,7 @@
       autoplay
       aria-label="Camera preview"
     ></video>
+    {/key}
 
     {#if recording}
       <div class="pills">
@@ -168,7 +179,7 @@
     {/if}
   </div>
 
-  {#if debug}<DebugStats {info} {stats} {clip} {saveMs} />{/if}
+  {#if debug}<DebugStats {info} {stats} {clip} {saveMs} {preview} />{/if}
 </div>
 
 <style>

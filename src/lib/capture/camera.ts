@@ -166,12 +166,23 @@ export class Capture {
     this.send({ type: 'save', seconds, rotationHint: rotationHint(this.video, encodedWidth, encodedHeight) })
   }
 
-  /** Re-attaches the camera to the preview so Safari draws it again at full size. Recording is not touched. */
-  refreshPreview(video: HTMLVideoElement) {
-    if (!this.stream) return
-    video.srcObject = null
+  /** True when the preview can be swapped for a new <video> (not in the fallback that reads frames from it). */
+  get canSwapPreview(): boolean {
+    return !!this.stream && !this.frameCallbackId
+  }
+
+  /**
+   * Shows the camera in a new <video> element. Recording is not touched.
+   * iPhone Safari can draw the old preview too small after a replay played (Alan's screenshots, Dec 12),
+   * so the screen makes a fresh element and hands it over here.
+   */
+  attachPreview(video: HTMLVideoElement) {
+    if (!this.canSwapPreview) return
+    video.muted = true
+    video.playsInline = true
     video.srcObject = this.stream
     void video.play().catch(() => {})
+    this.video = video
   }
 
   stop() {
