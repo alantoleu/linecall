@@ -435,7 +435,7 @@
     flex-direction: column;
     height: calc(100dvh - var(--tab-bar-height) - env(safe-area-inset-bottom));
     overflow: hidden;
-    padding: calc(env(safe-area-inset-top) + var(--space-2)) env(safe-area-inset-right) var(--space-3)
+    padding: calc(env(safe-area-inset-top) + var(--top-bar-height) + var(--space-2)) env(safe-area-inset-right) var(--space-3)
       env(safe-area-inset-left);
   }
 
@@ -445,7 +445,8 @@
 
   /* No clip yet: same layout as the other large-title screens (Setup, Clips). */
   .empty {
-    padding: calc(var(--nav-bar-height) - var(--space-2)) var(--margin) 0;
+    /* The screen already leaves room for the top bar: add 8pt more so the title lines up with Setup and Clips (16pt gap). */
+    padding: var(--space-2) var(--margin) 0;
   }
 
   .empty h1 {
@@ -728,7 +729,7 @@
     }
 
     .empty {
-      padding-top: var(--space-4);
+      padding-top: var(--space-2);
     }
 
     .panel {

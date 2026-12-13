@@ -1,6 +1,7 @@
 <script lang="ts">
   import { DEFAULT_TAB, TABS, type TabId } from './lib/tabs'
   import TabBar from './components/TabBar.svelte'
+  import TopBar from './components/TopBar.svelte'
   import Placeholder from './screens/Placeholder.svelte'
   import Live from './screens/Live.svelte'
   import Replay from './screens/Replay.svelte'
@@ -16,6 +17,8 @@
     active = 'replay'
   }
 </script>
+
+<TopBar />
 
 <main>
   <!--
