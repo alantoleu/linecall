@@ -127,9 +127,11 @@ html {
   }
 }
 
+/* No rubber-band bounce when scrolling or dragging, anywhere in the app (Alan, Dec 12). */
 html,
 body {
   margin: 0;
+  overscroll-behavior: none;
   background: var(--ink);
   color: var(--paper);
   -webkit-font-smoothing: antialiased;
@@ -143,7 +145,6 @@ body {
   font-size: var(--body-size);
   line-height: var(--body-leading);
   letter-spacing: var(--body-tracking);
-  overscroll-behavior-y: none;
 }
 
 button {

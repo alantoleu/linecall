@@ -1,0 +1,86 @@
+/*
+  The video frame, shared by Live and Replay so both look the same:
+  it fills the space above the controls. The video sits inside at its own shape (letterboxed),
+  with rounded corners and a hairline edge so a dark video still reads as a frame.
+  Pills (status, back, call) sit in the top-left corner.
+*/
+.video-area {
+  flex: 1 1 0;
+  min-height: 120px;
+  padding: 0 var(--space-2);
+}
+
+.video-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+
+.video-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* The hairline sits on top of the video, not under it. */
+.video-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--separator);
+  pointer-events: none;
+}
+
+.pills {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  right: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.pills > * {
+  pointer-events: auto;
+}
+
+/* One badge style for everything over the video. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 36px;
+  margin: 0;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--subhead-size);
+  line-height: var(--subhead-leading);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Liquid Glass–style controls over video (see DESIGN.md). Only use over video. */
+.glass {
+  background: rgb(244 243 239 / 0.1);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgb(244 243 239 / 0.18);
+  border-radius: var(--radius-pill);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: rgb(18 19 20 / 0.92);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

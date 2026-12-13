@@ -39,17 +39,25 @@ Build the smallest possible test. It doesn't need to look good.
 **NO-GO →** stop and discuss: lower resolution/fps, or move to a native app (Expo/React Native or a Mac).
 
 ## Phase 2: Replay tools
-- [ ] Replay screen opens the newest clip automatically after Save
-- [ ] Speeds 1x / 0.5x / 0.25x; play/pause; scrubber
-- [ ] Frame step back/forward (accurate on iPhone; WebCodecs fallback if needed)
-- [ ] Pinch zoom and pan 1–6x; double-tap reset
-- [ ] Mark bounce + Jump to mark (seek + 2x zoom)
-- [ ] Call buttons In / Out / Replay, saved with the clip
+- [x] Replay screen opens the newest clip automatically after Save
+- [x] Speeds 1x / 0.5x / 0.25x; play/pause; scrubber
+- [x] Frame step back/forward (accurate on iPhone; WebCodecs fallback if needed)
+- [x] Pinch zoom and pan 1–6x; double-tap reset
+- [x] Mark bounce + Jump to mark (seek + 2x zoom)
+- [x] Call buttons In / Out / Replay, saved with the clip
 
 **Done when:** Alan can find the exact bounce frame of a real ball and zoom in on it, on his iPhone.
 
+**Status (Dec 12, 2026): ✅ Done on Alan's iPhone.** All steps worked: auto-open, exact frame steps, pinch zoom, mark + jump, calls, Live keeps recording, heat OK. Alan's feedback, fixed after: the Replay screen now fits above the tab bar (no scrolling to reach In / Out), and the page never bounces on scroll or drag (✅ rechecked on iPhone). Notes:
+- Frame steps use each frame's real timestamp (sent from the capture worker), not 1/fps, so they don't drift. WebCodecs fallback only if the iPhone steps wrong.
+- Live stays running while you watch a replay (Save never stops recording).
+- Playback opens 5 s before the end, at 0.25x.
+- The control bar sits below the video on a solid fill, not glass (glass is only for over video). Only the zoom badge is glass.
+- Call and mark live in memory until Phase 3 saves clips to IndexedDB.
+
 ## Phase 3: Clips and sharing
 - [ ] ClipStore in IndexedDB (save, list, get, delete) with tests
+- [ ] Replay: Share / Save to Photos button for the clip on screen (Alan, Dec 12)
 - [ ] Clips list: thumbnail, time, line label, call tag; delete with confirmation
 - [ ] Share via share sheet (iPhone: "Save Video" to Photos); download fallback
 - [ ] `navigator.storage.persist()` request + storage used/free display
@@ -58,10 +66,13 @@ Build the smallest possible test. It doesn't need to look good.
 
 ## Phase 4: Court-ready
 - [ ] Setup screen: line picker, framing guide, checklist
+- [ ] Landscape (phone sideways): Live and Replay get a side-by-side layout, and clips record the right way up. Many players film sideways (Alan, Dec 12)
+  - Layout built early on branch `live-screen-redesign`. ✅ Alan: looks right on iPhone, Dec 12. Not ticked: test a sideways clip with the phone turned both ways (left and right).
 - [ ] Wake lock (screen stays on); re-request on return
 - [ ] Interruptions: lock screen / app switch → "Recording paused. Tap to resume."
 - [ ] Pause instead of Stop: pausing keeps the last 20 s so you can still Save; Save never stops recording (Alan's feedback, Dec 12)
 - [ ] Live screen for players: no test stats, no resolution picker (auto 1080p, drop to 720p if frames drop); test stats move to a hidden debug view
+  - Built early, Dec 12 (Alan's call-outs), branch `live-screen-redesign`: big Save with Stop stacked under it, glass "Keeping last 20 s" label, auto 1080p with 720p fallback at start, test numbers only with `?debug`. ✅ Alan checked on iPhone, Dec 12 (incl. the preview-shrink fix). Dropping to 720p while recording stays with the health monitor task.
 - [ ] Health monitor: auto-lower resolution if frames drop; heat/battery tips
 - [ ] Keyboard Save trigger; **test with a real Bluetooth page-turner remote** and record the result
 - [ ] PWA: manifest, icons, service worker, offline; install tip card

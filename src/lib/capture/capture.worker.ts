@@ -194,6 +194,7 @@ async function save(seconds: number, rotationHint: Rotation) {
     const rotation = frameRotation || rotationHint
     const mp4 = await muxToMp4(chunks, decoderConfig, fps, rotation)
     const last = chunks.at(-1)!
+    const frameTimes = Float64Array.from(chunks, (c) => (c.timestamp - chunks[0].timestamp) / 1e6).sort()
     post(
       {
         type: 'saved',
@@ -204,8 +205,9 @@ async function save(seconds: number, rotationHint: Rotation) {
         height,
         muxMs: performance.now() - t0,
         rotation,
+        frameTimes,
       },
-      [mp4],
+      [mp4, frameTimes.buffer],
     )
   } catch (e) {
     fail(e)

@@ -1,0 +1,649 @@
+<script lang="ts">
+  // Replay: slow motion, exact frame steps, pinch zoom, bounce mark and the call.
+  import { onDestroy } from 'svelte'
+  import { replay, type Call } from '../lib/clips/current.svelte'
+  import { clampFrame, frameAt, seekTime } from '../lib/replay/frames'
+  import { distance, midpoint, pan, pinch, RESET, zoomAt, type Point, type View } from '../lib/replay/zoom'
+  // Heroicons (MIT)
+  import playIcon from '../icons/play-solid.svg?raw'
+  import pauseIcon from '../icons/pause-solid.svg?raw'
+  import backIcon from '../icons/chevron-left.svg?raw'
+  import forwardIcon from '../icons/chevron-right.svg?raw'
+  import zoomIcon from '../icons/magnifying-glass-plus.svg?raw'
+  import pinIcon from '../icons/map-pin.svg?raw'
+  import pinSolidIcon from '../icons/map-pin-solid.svg?raw'
+  import inIcon from '../icons/check-circle.svg?raw'
+  import inSolidIcon from '../icons/check-circle-solid.svg?raw'
+  import outIcon from '../icons/x-circle.svg?raw'
+  import outSolidIcon from '../icons/x-circle-solid.svg?raw'
+  import replayIcon from '../icons/arrow-uturn-left.svg?raw'
+
+  let { onback }: { onback: () => void } = $props()
+
+  const SPEEDS = [0.25, 0.5, 1]
+  /** The bounce usually happens a few seconds before Save, so playback starts here (seconds before the end). */
+  const START_BEFORE_END = 5
+
+  const clip = $derived(replay.clip)
+  const times = $derived(clip?.frameTimes ?? new Float64Array())
+  const lastFrame = $derived(Math.max(0, times.length - 1))
+  let video = $state<HTMLVideoElement>()
+  let stage = $state<HTMLDivElement>()
+  let width = $state(0)
+  let height = $state(0)
+  let paused = $state(true)
+  let speed = $state(0.25)
+  let frame = $state(0)
+  let view = $state<View>(RESET)
+
+  const bounceFrame = $derived(clip?.bounceTime == null ? null : frameAt(times, clip.bounceTime))
+  const onMark = $derived(bounceFrame !== null && bounceFrame === frame)
+
+  // ---------- playback ----------
+
+  function setSpeed(s: number) {
+    speed = s
+    if (video) {
+      video.defaultPlaybackRate = s
+      video.playbackRate = s
+    }
+  }
+
+  function nextSpeed() {
+    setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])
+  }
+
+  function onLoaded() {
+    if (!video || !clip) return
+    setSpeed(speed)
+    video.currentTime = Math.max(0, clip.durationSeconds - START_BEFORE_END)
+    void video.play().catch(() => {}) // muted inline video may autoplay; if not, the play button works
+    watchFrames()
+  }
+
+  function togglePlay() {
+    if (!video) return
+    if (video.paused) void video.play().catch(() => {})
+    else video.pause()
+  }
+
+  /** Shows frame i exactly: pauses, then seeks to the middle of that frame. */
+  function showFrame(i: number) {
+    if (!video || !clip) return
+    video.pause()
+    frame = clampFrame(times, i)
+    video.currentTime = seekTime(times, frame, clip.durationSeconds)
+  }
+
+  const step = (delta: number) => showFrame(frame + delta)
+
+  // Keep the frame number in step with what's on screen.
+  let frameHandle = 0
+  function watchFrames() {
+    const v = video
+    if (!v || typeof v.requestVideoFrameCallback !== 'function') return
+    v.cancelVideoFrameCallback(frameHandle)
+    const onFrame: VideoFrameRequestCallback = (_now, meta) => {
+      if (!v.paused) frame = frameAt(times, meta.mediaTime)
+      frameHandle = v.requestVideoFrameCallback(onFrame)
+    }
+    frameHandle = v.requestVideoFrameCallback(onFrame)
+  }
+
+  function onTime() {
+    // Fallback for browsers without requestVideoFrameCallback.
+    const v = video
+    if (v && !v.paused && typeof v.requestVideoFrameCallback !== 'function') frame = frameAt(times, v.currentTime)
+  }
+
+  onDestroy(() => video?.cancelVideoFrameCallback?.(frameHandle))
+
+  // ---------- bounce mark and call ----------
+
+  function markBounce() {
+    if (!clip) return
+    clip.bounceTime = onMark ? null : times[frame] // tapping again on the marked frame removes the mark
+  }
+
+  function jumpToMark() {
+    if (bounceFrame === null) return
+    showFrame(bounceFrame)
+    if (view.scale < 2) view = zoomAt(view, 2, { x: width / 2, y: height / 2 }, width, height)
+  }
+
+  const ZOOM_STEPS = [2, 4, 6]
+
+  /** Zoom button: 1x → 2x → 4x → 6x around the middle, then back to 1x. For people who don't know pinch. */
+  function zoomStep() {
+    const next = ZOOM_STEPS.find((z) => z > view.scale + 0.01)
+    view = next ? zoomAt(view, next, { x: width / 2, y: height / 2 }, width, height) : RESET
+  }
+
+  function setCall(c: Call) {
+    if (clip) clip.call = clip.call === c ? 'none' : c
+  }
+
+  // ---------- pinch zoom and pan ----------
+
+  const pointers = new Map<number, Point>()
+  let pinchStart: { view: View; mid: Point; dist: number } | null = null
+  let panFrom: Point | null = null
+  let downAt: Point | null = null
+  let moved = false
+  let lastTap = { t: 0, p: { x: 0, y: 0 } }
+
+  function local(e: PointerEvent | WheelEvent): Point {
+    const r = stage!.getBoundingClientRect()
+    return { x: e.clientX - r.left, y: e.clientY - r.top }
+  }
+
+  function rebase() {
+    const p = [...pointers.values()]
+    pinchStart = p.length >= 2 ? { view, mid: midpoint(p[0], p[1]), dist: distance(p[0], p[1]) } : null
+    panFrom = p.length === 1 ? p[0] : null
+  }
+
+  function onDown(e: PointerEvent) {
+    try {
+      stage?.setPointerCapture(e.pointerId) // keep getting moves if the finger slides off the video
+    } catch {
+      /* pointer already gone */
+    }
+    const p = local(e)
+    pointers.set(e.pointerId, p)
+    if (pointers.size === 1) {
+      downAt = p
+      moved = false
+    } else moved = true // a second finger means a pinch, not a tap
+    rebase()
+  }
+
+  function onMove(e: PointerEvent) {
+    if (!pointers.has(e.pointerId)) return
+    const p = local(e)
+    pointers.set(e.pointerId, p)
+    if (pinchStart) {
+      const [a, b] = [...pointers.values()]
+      view = pinch(pinchStart, midpoint(a, b), distance(a, b), width, height)
+    } else if (panFrom) {
+      view = pan(view, p.x - panFrom.x, p.y - panFrom.y, width, height)
+      panFrom = p
+    }
+    if (downAt && distance(p, downAt) > 10) moved = true
+  }
+
+  function onUp(e: PointerEvent) {
+    if (!pointers.delete(e.pointerId)) return
+    if (pointers.size === 0 && !moved && downAt) {
+      // Double-tap resets the zoom.
+      const now = performance.now()
+      if (now - lastTap.t < 350 && distance(downAt, lastTap.p) < 40) {
+        view = RESET
+        lastTap.t = 0
+      } else lastTap = { t: now, p: downAt }
+    }
+    rebase()
+  }
+
+  function onWheel(e: WheelEvent) {
+    // Trackpad / mouse wheel zoom, handy on a computer.
+    e.preventDefault()
+    view = zoomAt(view, view.scale * Math.exp(-e.deltaY / 300), local(e), width, height)
+  }
+
+  // Stop Safari from zooming the whole page when pinching the video.
+  $effect(() => {
+    const el = stage
+    if (!el) return
+    const block = (e: Event) => e.preventDefault()
+    el.addEventListener('gesturestart', block)
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => {
+      el.removeEventListener('gesturestart', block)
+      el.removeEventListener('wheel', onWheel)
+    }
+  })
+
+  const calls: { id: Exclude<Call, 'none'>; label: string; icon: string; solid: string }[] = [
+    { id: 'in', label: 'In', icon: inIcon, solid: inSolidIcon },
+    { id: 'out', label: 'Out', icon: outIcon, solid: outSolidIcon },
+    { id: 'replay', label: 'Replay', icon: replayIcon, solid: replayIcon },
+  ]
+
+  const verdicts: Record<Exclude<Call, 'none'>, string> = { in: 'In', out: 'Out', replay: 'Replay' }
+
+  const secs = (i: number) => (times.length ? times[clampFrame(times, i)] : 0).toFixed(2)
+</script>
+
+<div class="screen" id="screen-replay" role="tabpanel" aria-labelledby="tab-replay">
+  {#if !clip}
+    <div class="empty">
+      <h1 class="large-title">Replay</h1>
+      <p class="body">No replay yet.</p>
+      <p class="body secondary">Open Live, start the camera, and tap Save after a close call. The replay opens here.</p>
+    </div>
+  {:else}
+    <div class="video-area">
+    {#key clip.url}
+      <div class="video-frame">
+      <div
+        class="stage"
+        bind:this={stage}
+        bind:clientWidth={width}
+        bind:clientHeight={height}
+        role="img"
+        aria-label="Replay video. Pinch to zoom, drag to move, double-tap to reset."
+        onpointerdown={onDown}
+        onpointermove={onMove}
+        onpointerup={onUp}
+        onpointercancel={onUp}
+      >
+        <div class="zoom" style:transform="translate({view.x}px, {view.y}px) scale({view.scale})">
+          <!-- svelte-ignore a11y_media_has_caption -->
+          <video
+            bind:this={video}
+            bind:paused
+            src={clip.url}
+            playsinline
+            muted
+            loop
+            preload="auto"
+            disablepictureinpicture
+            onloadedmetadata={onLoaded}
+            ontimeupdate={onTime}
+            onseeked={() => video?.paused && (frame = frameAt(times, video.currentTime))}
+          ></video>
+        </div>
+      </div>
+        <div class="pills">
+        <button type="button" class="pill glass back" onclick={onback} aria-label="Back to Live">
+          <span class="icon sm" aria-hidden="true">{@html backIcon}</span>Live
+        </button>
+        {#if clip.call !== 'none'}
+          <p class="pill verdict {clip.call}" role="status">{verdicts[clip.call]}</p>
+        {/if}
+        </div>
+        {#if view.scale > 1.01}
+          <button type="button" class="pill glass zoom-badge" onclick={() => (view = RESET)} aria-label="Reset zoom"
+            >{view.scale.toFixed(1)}x · Reset</button
+          >
+        {/if}
+      </div>
+    {/key}
+    </div>
+
+    <div class="panel">
+    <div class="bar" role="toolbar" aria-label="Playback">
+      <button type="button" class="icon-btn" aria-label="Step back one frame" onclick={() => step(-1)} disabled={frame <= 0}>
+        <span class="icon" aria-hidden="true">{@html backIcon}</span>
+      </button>
+      <button type="button" class="icon-btn" aria-label={paused ? 'Play' : 'Pause'} onclick={togglePlay}>
+        <span class="icon" aria-hidden="true">{@html paused ? playIcon : pauseIcon}</span>
+      </button>
+      <button
+        type="button"
+        class="icon-btn"
+        aria-label="Step forward one frame"
+        onclick={() => step(1)}
+        disabled={frame >= lastFrame}
+      >
+        <span class="icon" aria-hidden="true">{@html forwardIcon}</span>
+      </button>
+      <button type="button" class="speed" aria-label="Speed {speed}x. Tap to change." onclick={nextSpeed}>{speed}x</button>
+      <button
+        type="button"
+        class="icon-btn"
+        class:on={view.scale > 1.01}
+        aria-label={view.scale >= 5.99 ? 'Zoom out to 1x' : 'Zoom in'}
+        onclick={zoomStep}
+      >
+        <span class="icon" aria-hidden="true">{@html zoomIcon}</span>
+      </button>
+    </div>
+
+    <div class="scrub">
+      <div class="track">
+        {#if bounceFrame !== null}
+          <span class="mark" style:left="{(bounceFrame / Math.max(1, lastFrame)) * 100}%" aria-hidden="true"
+            >{@html pinSolidIcon}</span
+          >
+        {/if}
+        <input
+          type="range"
+          min="0"
+          max={lastFrame}
+          step="1"
+          value={frame}
+          aria-label="Frame"
+          aria-valuetext="Frame {frame + 1} of {lastFrame + 1}"
+          oninput={(e) => showFrame(Number(e.currentTarget.value))}
+        />
+      </div>
+      <p class="readout">Frame {frame + 1} of {lastFrame + 1} · {secs(frame)} s</p>
+    </div>
+
+    <div class="row">
+      <button type="button" class="btn" class:on={onMark} aria-pressed={onMark} onclick={markBounce}>
+        <span class="icon sm" aria-hidden="true">{@html onMark ? pinSolidIcon : pinIcon}</span>
+        {onMark ? 'Marked' : 'Mark bounce'}
+      </button>
+      <button type="button" class="btn" onclick={jumpToMark} disabled={bounceFrame === null}>Jump to mark</button>
+    </div>
+
+    <div class="row calls" role="group" aria-label="Call">
+      {#each calls as c (c.id)}
+        {@const selected = clip.call === c.id}
+        <button
+          type="button"
+          class="call {c.id}"
+          class:selected
+          aria-pressed={selected}
+          aria-label="Call: {c.label}"
+          onclick={() => setCall(c.id)}
+        >
+          <span class="icon sm" aria-hidden="true">{@html selected ? c.solid : c.icon}</span>
+          {c.label}
+        </button>
+      {/each}
+    </div>
+    </div>
+  {/if}
+</div>
+
+<style>
+  /* Everything fits on one screen above the tab bar: no scrolling to reach the call buttons. */
+  .screen {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--tab-bar-height) - env(safe-area-inset-bottom));
+    overflow: hidden;
+    padding: calc(env(safe-area-inset-top) + var(--space-2)) env(safe-area-inset-right) var(--space-3)
+      env(safe-area-inset-left);
+  }
+
+  .screen > :global(*:not(.video-area)) {
+    flex: none;
+  }
+
+  /* No clip yet: same layout as the other large-title screens (Setup, Clips). */
+  .empty {
+    padding: calc(var(--nav-bar-height) - var(--space-2)) var(--margin) 0;
+  }
+
+  .empty h1 {
+    margin: 0 0 var(--space-2);
+  }
+
+  .empty p {
+    margin: 0 0 var(--space-3);
+    max-width: 34em;
+  }
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .zoom {
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  video {
+    pointer-events: none;
+  }
+
+  .back {
+    padding-left: var(--space-2);
+  }
+
+  /* The touch target is 44pt even though the capsule looks smaller. */
+  .back::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+
+  .verdict {
+    color: var(--ink);
+  }
+
+  .verdict.in {
+    background: var(--accent);
+  }
+
+  .verdict.out {
+    background: var(--signal);
+  }
+
+  .verdict.replay {
+    background: var(--paper);
+  }
+
+  .zoom-badge {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    border-radius: var(--radius-pill);
+  }
+
+  .icon-btn.on {
+    color: var(--accent);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1);
+    margin: var(--space-3) var(--margin) 0;
+    padding: var(--space-1);
+    background: var(--surface-2);
+    border-radius: var(--radius-pill);
+  }
+
+  .icon-btn,
+  .speed {
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    display: grid;
+    place-items: center;
+  }
+
+  .speed {
+    min-width: 4.2em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+
+  .icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+  }
+
+  .icon.sm {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+
+  .icon :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  button:active:not(:disabled) {
+    opacity: 0.6;
+  }
+
+  button:disabled {
+    opacity: 0.35;
+  }
+
+  .scrub {
+    margin: var(--space-3) var(--margin) 0;
+  }
+
+  .track {
+    position: relative;
+    padding-top: 18px; /* room for the bounce pin */
+  }
+
+  input[type='range'] {
+    display: block;
+    width: 100%;
+    min-height: var(--touch-min);
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  .mark {
+    position: absolute;
+    top: 0;
+    width: 18px;
+    height: 18px;
+    margin-left: -9px;
+    color: var(--accent);
+    pointer-events: none;
+  }
+
+  .mark :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .readout {
+    margin: 0;
+    font-size: var(--footnote-size);
+    line-height: var(--footnote-leading);
+    color: var(--label-secondary);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .row {
+    display: flex;
+    gap: var(--space-2);
+    margin: var(--space-3) var(--margin) 0;
+  }
+
+  .btn,
+  .call {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--touch-min);
+    padding: var(--space-2);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+  }
+
+  .btn {
+    border: 0;
+    background: var(--fill);
+  }
+
+  .btn.on {
+    color: var(--accent);
+  }
+
+  .calls {
+    margin-top: var(--space-4);
+  }
+
+  /* Three equal outlined buttons; the chosen call fills with its color. */
+  .call {
+    min-height: 52px;
+    background: none;
+    border: 1.5px solid var(--separator);
+  }
+
+  .call.in.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .call.out.selected {
+    background: var(--signal);
+    border-color: var(--signal);
+    color: var(--ink);
+  }
+
+  .call.replay.selected {
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--ink);
+  }
+
+  /*
+    Phone sideways: video on the left at full height, controls in a column on the right
+    (like the iPhone Camera app), so the video gets as much room as possible.
+  */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .screen {
+      flex-direction: row;
+      gap: var(--space-3);
+      padding-bottom: var(--space-3);
+    }
+
+    .screen > :global(.video-area) {
+      padding-right: 0;
+    }
+
+    .empty {
+      padding-top: var(--space-4);
+    }
+
+    .panel {
+      width: min(340px, 46vw);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: var(--space-2);
+    }
+
+    .bar,
+    .scrub,
+    .row {
+      margin: 0 0 var(--space-2);
+    }
+
+    .track {
+      padding-top: 14px;
+    }
+
+    input[type='range'] {
+      min-height: 32px;
+    }
+
+    .calls {
+      margin-top: var(--space-1);
+    }
+
+    .call {
+      min-height: var(--touch-min);
+    }
+  }
+
+  /* Large text: let the button rows wrap instead of squeezing. */
+  @media (max-width: 360px) {
+    .row {
+      flex-wrap: wrap;
+    }
+  }
+</style>

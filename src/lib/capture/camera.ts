@@ -7,11 +7,6 @@ export interface Resolution {
   height: number
 }
 
-export const RESOLUTIONS: readonly Resolution[] = [
-  { label: '720p', width: 1280, height: 720 },
-  { label: '1080p', width: 1920, height: 1080 },
-]
-
 export const TARGET_FPS = 60
 
 export interface CameraInfo {
@@ -33,6 +28,8 @@ export interface SavedClip {
   height: number
   muxMs: number
   rotation: Rotation
+  /** Start time of every frame, in seconds from 0. Used for exact frame stepping. */
+  frameTimes: Float64Array
 }
 
 export interface CaptureCallbacks {
@@ -72,6 +69,7 @@ export class Capture {
           width: msg.width,
           height: msg.height,
           muxMs: msg.muxMs,
+          frameTimes: msg.frameTimes,
           rotation: msg.rotation,
         })
       }
@@ -166,6 +164,25 @@ export class Capture {
    */
   save(seconds: number, encodedWidth: number, encodedHeight: number) {
     this.send({ type: 'save', seconds, rotationHint: rotationHint(this.video, encodedWidth, encodedHeight) })
+  }
+
+  /** True when the preview can be swapped for a new <video> (not in the fallback that reads frames from it). */
+  get canSwapPreview(): boolean {
+    return !!this.stream && !this.frameCallbackId
+  }
+
+  /**
+   * Shows the camera in a new <video> element. Recording is not touched.
+   * iPhone Safari can draw the old preview too small after a replay played (Alan's screenshots, Dec 12),
+   * so the screen makes a fresh element and hands it over here.
+   */
+  attachPreview(video: HTMLVideoElement) {
+    if (!this.canSwapPreview) return
+    video.muted = true
+    video.playsInline = true
+    video.srcObject = this.stream
+    void video.play().catch(() => {})
+    this.video = video
   }
 
   stop() {

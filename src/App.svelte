@@ -2,25 +2,51 @@
   import { DEFAULT_TAB, TABS, type TabId } from './lib/tabs'
   import TabBar from './components/TabBar.svelte'
   import Placeholder from './screens/Placeholder.svelte'
-  import CameraTest from './screens/CameraTest.svelte'
+  import Live from './screens/Live.svelte'
+  import Replay from './screens/Replay.svelte'
+  import { showClip } from './lib/clips/current.svelte'
+  import type { SavedClip } from './lib/capture/camera'
 
   let active: TabId = $state(DEFAULT_TAB)
   const current = $derived(TABS.find((t) => t.id === active) ?? TABS[0])
+
+  function onsaved(clip: SavedClip) {
+    showClip(clip)
+    active = 'replay'
+  }
 </script>
 
 <main>
-  {#key current.id}
-    {#if current.id === 'live'}
-      <CameraTest />
-    {:else}
-      <Placeholder tab={current} />
-    {/if}
-  {/key}
+  <!--
+    Live stays mounted so recording keeps going while you watch a replay.
+    It is hidden without display:none: iPhone Safari shrinks a camera preview that comes back from display:none.
+  -->
+  <div class="live-layer" class:away={active !== 'live'} aria-hidden={active !== 'live'} inert={active !== 'live'}>
+    <Live {onsaved} visible={active === 'live'} />
+  </div>
+  {#if active !== 'live'}
+    {#key current.id}
+      {#if current.id === 'replay'}
+        <Replay onback={() => (active = 'live')} />
+      {:else}
+        <Placeholder tab={current} />
+      {/if}
+    {/key}
+  {/if}
 </main>
 
 <TabBar {active} onselect={(id) => (active = id)} />
 
 <style>
+  /* Off screen but still laid out at full size, so the preview never has to resize. */
+  .live-layer.away {
+    position: fixed;
+    inset: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: -1;
+  }
+
   main {
     min-height: 100dvh;
     padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));

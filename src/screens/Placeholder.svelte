@@ -4,7 +4,7 @@
   let { tab }: { tab: Tab } = $props()
 </script>
 
-<div class="screen" id="screen" role="tabpanel" aria-labelledby="tab-{tab.id}">
+<div class="screen" id="screen-{tab.id}" role="tabpanel" aria-labelledby="tab-{tab.id}">
   <h1 class="large-title">{tab.label}</h1>
   <p class="body">{tab.summary}</p>
   <p class="footnote secondary">Coming soon</p>
