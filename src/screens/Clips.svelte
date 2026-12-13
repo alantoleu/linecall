@@ -119,7 +119,7 @@
   }
 
   h1 {
-    margin: 0 0 var(--space-4);
+    margin: 0 0 var(--space-2); /* same as Setup and Replay */
   }
 
   p {
