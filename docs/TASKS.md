@@ -71,6 +71,9 @@ Build the smallest possible test. It doesn't need to look good.
 
 ✅ **Phase 3 done, Dec 13.** On the live site, Alan kept a clip, closed Safari, locked the phone, reopened the app: the clip was in Clips and saved to Photos. Not covered yet: Safari can clear site data after 7 days without a visit; Home Screen install (Phase 4) is the protection. Unticked items above are built and shipped but not yet confirmed on iPhone.
 
+## Phase 3.5: Top bar (Alan, Dec 13)
+- [x] "Linecall" top bar with the app icon mark, hairline at the bottom, hidden sideways. Alan picked the look from screenshots, Dec 13. Needs a look on iPhone (safe area under the notch / Dynamic Island).
+
 ## Phase 4: Court-ready
 - [ ] Setup screen: line picker, framing guide, checklist
 - [ ] Clips rows show the line label once the line picker exists (moved from Phase 3)
