@@ -71,7 +71,7 @@ Alan develops on a **Windows PC**, and native iOS apps need Xcode, which only ru
 
 | Date | Phone | iOS/Android | Requested | Actual fps | Resolution | Dropped % | Heat after 10 min | Go? |
 |---|---|---|---|---|---|---|---|---|
-| Dec 12, 2026 | Alan's iPhone (model ?) | iOS (version ?) | 1920×1080 @ 60 | 60.0 avg, 58 lowest second (first 16:42) | 1920×1080 | 0.00% for 16:42 | ? | Pending heat + playback check |
+| Dec 12, 2026 | Alan's iPhone (model ?) | iOS (version ?) | 1920×1080 @ 60 | 60.0 avg, 58 lowest second (first 16:42) | 1920×1080 | 0.00% for 16:42 | Slightly warm | **GO** (slightly warm; 0.25x OK per Alan) |
 
 Notes from run 1 (indoors, room scene, from Alan's screenshots):
 - Frames read in a worker (`MediaStreamTrackProcessor`), H.264 `avc1.64002a` at 12 Mbps. Encoder queue stayed at 0, and the encoder skipped 0 frames.

@@ -18,15 +18,15 @@ Work one phase at a time. Tick a box only after it's done **and checked**. Phone
 
 ## Phase 1: Camera spike (GO / NO-GO)
 Build the smallest possible test. It doesn't need to look good.
-- [ ] Local phone testing works (basic-ssl on Wi-Fi, or Cloudflare tunnel)
-- [ ] Live preview from the back camera, no audio
-- [ ] On-screen readout: requested vs. actual fps and resolution, frames encoded, frames dropped, encoder queue, buffer seconds, memory estimate
-- [ ] Frame source (MediaStreamTrackProcessor, fallback rVFC) → VideoEncoder (H.264)
+- [x] Local phone testing works (basic-ssl on Wi-Fi, or Cloudflare tunnel)
+- [x] Live preview from the back camera, no audio
+- [x] On-screen readout: requested vs. actual fps and resolution, frames encoded, frames dropped, encoder queue, buffer seconds, memory estimate
+- [x] Frame source (MediaStreamTrackProcessor, fallback rVFC) → VideoEncoder (H.264)
 - [x] Ring buffer (unit-tested) keeping ~24 s
-- [ ] Save → MP4 via Mediabunny → plays in a `<video>` at 0.25x
-- [ ] Try 1280×720 and 1920×1080; record results in `docs/RESEARCH.md`
+- [x] Save → MP4 via Mediabunny → plays in a `<video>` at 0.25x
+- [x] Try 1920×1080 and record results in `docs/RESEARCH.md` (720p not needed: 1080p passed)
 
-**Status (Dec 12, 2026):** Test screen built on the Live tab (`npm run dev:phone`). Checked on the PC only: unit tests pass, and a fake camera in desktop Chromium recorded, saved a 20 s MP4 and played it at 0.25x. ⏳ Not tested on a phone yet.
+**Status (Dec 12, 2026): ✅ GO on Alan's iPhone.** 1080p at 60 fps for 16 min: 0.00% dropped until Save, 58 lowest fps, buffer steady at about 24 s / 28 MB, Save in under 0.1 s. Clip upright and OK at 0.25x. Phone slightly warm. See `docs/RESEARCH.md`. Android not tested.
 
 **GO if all of these are true on Alan's iPhone:**
 - 10 minutes of recording
@@ -60,6 +60,8 @@ Build the smallest possible test. It doesn't need to look good.
 - [ ] Setup screen: line picker, framing guide, checklist
 - [ ] Wake lock (screen stays on); re-request on return
 - [ ] Interruptions: lock screen / app switch → "Recording paused. Tap to resume."
+- [ ] Pause instead of Stop: pausing keeps the last 20 s so you can still Save; Save never stops recording (Alan's feedback, Dec 12)
+- [ ] Live screen for players: no test stats, no resolution picker (auto 1080p, drop to 720p if frames drop); test stats move to a hidden debug view
 - [ ] Health monitor: auto-lower resolution if frames drop; heat/battery tips
 - [ ] Keyboard Save trigger; **test with a real Bluetooth page-turner remote** and record the result
 - [ ] PWA: manifest, icons, service worker, offline; install tip card
