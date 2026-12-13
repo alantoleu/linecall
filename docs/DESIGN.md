@@ -153,7 +153,8 @@ This is an approximation with CSS. It is not Apple's real material.
   - Save at the bottom: Accent fill, Ink label, 50px tall. Stop sits under it, stacked, the same size (Paper 12% fill). Start camera is the same size as Save. Alan, Dec 12.
   - No resolution picker: the app picks 1080p, or 720p if the phone can't. No test numbers for players; they show only when the link ends in `?debug`. Alan, Dec 12.
 - **Replay:**
-  - The video fills the width.
+  - The video fills the width and shows the whole picture (fit), so nothing at the edge of the frame is hidden.
+  - **Double-tap fills the box** (no side bars), like iPhone Photos; drag to move the picture. The pill shows "Fill · Reset". Double-tap again shows the whole picture. Live always shows the whole picture so aiming is honest. Alan asked for fill; we chose fit by default because cropping can hide the ball or line, Dec 12.
   - Below it, a control bar: frame back, play/pause, frame forward, speed (1x / 0.5x / 0.25x), zoom in (`magnifying-glass-plus`: 2x → 4x → 6x → 1x).
   - When zoomed, a glass pill at the bottom right of the video shows "2.0x · Reset"; tap it (or double-tap the video) to go back to 1x. Alan found a greyed-out reset icon confusing, Dec 12. Moved from top right to make room for Keep and Share (Phase 3, waiting for Alan's OK).
   - A scrubber with a bounce marker sits below the control bar.

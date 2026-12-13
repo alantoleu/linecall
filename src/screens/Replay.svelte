@@ -4,7 +4,7 @@
   import { keepClip, replay, syncKept, unkeepClip, type Call } from '../lib/clips/current.svelte'
   import { shareClip } from '../lib/clips/share'
   import { clampFrame, frameAt, seekTime } from '../lib/replay/frames'
-  import { distance, midpoint, pan, pinch, RESET, zoomAt, type Point, type View } from '../lib/replay/zoom'
+  import { containRect, distance, fillScale, fillView, midpoint, pan, pinch, RESET, zoomAt, type Point, type View } from '../lib/replay/zoom'
   // Heroicons (MIT)
   import playIcon from '../icons/play-solid.svg?raw'
   import pauseIcon from '../icons/pause-solid.svg?raw'
@@ -39,6 +39,12 @@
   let speed = $state(0.25)
   let frame = $state(0)
   let view = $state<View>(RESET)
+  /** The video's own size, to know where the picture sits in the letterboxed box. */
+  let vw = $state(0)
+  let vh = $state(0)
+  const content = $derived(containRect(width, height, vw, vh))
+  const fill = $derived(fillScale(width, height, content))
+  const filled = $derived(fill > 1.01 && Math.abs(view.scale - fill) < 0.01)
 
   const bounceFrame = $derived(clip?.bounceTime == null ? null : frameAt(times, clip.bounceTime))
   const onMark = $derived(bounceFrame !== null && bounceFrame === frame)
@@ -59,6 +65,8 @@
 
   function onLoaded() {
     if (!video || !clip) return
+    vw = video.videoWidth
+    vh = video.videoHeight
     setSpeed(speed)
     video.currentTime = Math.max(0, clip.durationSeconds - START_BEFORE_END)
     void video.play().catch(() => {}) // muted inline video may autoplay; if not, the play button works
@@ -113,7 +121,7 @@
   function jumpToMark() {
     if (bounceFrame === null) return
     showFrame(bounceFrame)
-    if (view.scale < 2) view = zoomAt(view, 2, { x: width / 2, y: height / 2 }, width, height)
+    if (view.scale < 2) view = zoomAt(view, 2, { x: width / 2, y: height / 2 }, width, height, content)
   }
 
   const ZOOM_STEPS = [2, 4, 6]
@@ -121,7 +129,7 @@
   /** Zoom button: 1x → 2x → 4x → 6x around the middle, then back to 1x. For people who don't know pinch. */
   function zoomStep() {
     const next = ZOOM_STEPS.find((z) => z > view.scale + 0.01)
-    view = next ? zoomAt(view, next, { x: width / 2, y: height / 2 }, width, height) : RESET
+    view = next ? zoomAt(view, next, { x: width / 2, y: height / 2 }, width, height, content) : RESET
   }
 
   function setCall(c: Call) {
@@ -201,9 +209,9 @@
     pointers.set(e.pointerId, p)
     if (pinchStart) {
       const [a, b] = [...pointers.values()]
-      view = pinch(pinchStart, midpoint(a, b), distance(a, b), width, height)
+      view = pinch(pinchStart, midpoint(a, b), distance(a, b), width, height, content)
     } else if (panFrom) {
-      view = pan(view, p.x - panFrom.x, p.y - panFrom.y, width, height)
+      view = pan(view, p.x - panFrom.x, p.y - panFrom.y, width, height, content)
       panFrom = p
     }
     if (downAt && distance(p, downAt) > 10) moved = true
@@ -212,10 +220,12 @@
   function onUp(e: PointerEvent) {
     if (!pointers.delete(e.pointerId)) return
     if (pointers.size === 0 && !moved && downAt) {
-      // Double-tap resets the zoom.
+      // Double-tap: whole picture ↔ fill the box (like iPhone Photos). Zoomed in: back to the whole picture.
       const now = performance.now()
       if (now - lastTap.t < 350 && distance(downAt, lastTap.p) < 40) {
-        view = RESET
+        if (view.scale > 1.01) view = RESET
+        else if (fill > 1.01) view = fillView(width, height, content)
+        else view = zoomAt(view, 2, downAt, width, height, content)
         lastTap.t = 0
       } else lastTap = { t: now, p: downAt }
     }
@@ -225,7 +235,7 @@
   function onWheel(e: WheelEvent) {
     // Trackpad / mouse wheel zoom, handy on a computer.
     e.preventDefault()
-    view = zoomAt(view, view.scale * Math.exp(-e.deltaY / 300), local(e), width, height)
+    view = zoomAt(view, view.scale * Math.exp(-e.deltaY / 300), local(e), width, height, content)
   }
 
   // Stop Safari from zooming the whole page when pinching the video.
@@ -269,7 +279,7 @@
         bind:clientWidth={width}
         bind:clientHeight={height}
         role="img"
-        aria-label="Replay video. Pinch to zoom, drag to move, double-tap to reset."
+        aria-label="Replay video. Double-tap to fill the box or see the whole picture. Pinch to zoom, drag to move."
         onpointerdown={onDown}
         onpointermove={onMove}
         onpointerup={onUp}
@@ -322,8 +332,8 @@
           <p class="pill glass note" role="status">{note}</p>
         {/if}
         {#if view.scale > 1.01}
-          <button type="button" class="pill glass zoom-badge" onclick={() => (view = RESET)} aria-label="Reset zoom"
-            >{view.scale.toFixed(1)}x · Reset</button
+          <button type="button" class="pill glass zoom-badge" onclick={() => (view = RESET)} aria-label={filled ? 'Show the whole picture' : 'Reset zoom'}
+            >{filled ? 'Fill' : `${view.scale.toFixed(1)}x`} · Reset</button
           >
         {/if}
       </div>
