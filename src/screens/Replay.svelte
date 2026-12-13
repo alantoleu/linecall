@@ -1,9 +1,10 @@
 <script lang="ts">
   // Replay: slow motion, exact frame steps, pinch zoom, bounce mark and the call.
-  import { onDestroy } from 'svelte'
-  import { replay, type Call } from '../lib/clips/current.svelte'
+  import { onDestroy, untrack } from 'svelte'
+  import { keepClip, replay, syncKept, unkeepClip, type Call } from '../lib/clips/current.svelte'
+  import { shareClip } from '../lib/clips/share'
   import { clampFrame, frameAt, seekTime } from '../lib/replay/frames'
-  import { distance, midpoint, pan, pinch, RESET, zoomAt, type Point, type View } from '../lib/replay/zoom'
+  import { clampView, containRect, distance, fillScale, fillView, midpoint, pan, pinch, RESET, zoomAt, type Point, type View } from '../lib/replay/zoom'
   // Heroicons (MIT)
   import playIcon from '../icons/play-solid.svg?raw'
   import pauseIcon from '../icons/pause-solid.svg?raw'
@@ -17,6 +18,9 @@
   import outIcon from '../icons/x-circle.svg?raw'
   import outSolidIcon from '../icons/x-circle-solid.svg?raw'
   import replayIcon from '../icons/arrow-uturn-left.svg?raw'
+  import keepIcon from '../icons/bookmark.svg?raw'
+  import keptIcon from '../icons/bookmark-solid.svg?raw'
+  import shareIcon from '../icons/arrow-up-on-square.svg?raw'
 
   let { onback }: { onback: () => void } = $props()
 
@@ -35,6 +39,16 @@
   let speed = $state(0.25)
   let frame = $state(0)
   let view = $state<View>(RESET)
+  /**
+   * The picture's size as shown, to know where it sits in the letterboxed box.
+   * Taken from the clip (frame size, turned by its rotation), not from the <video>:
+   * Safari may report the size before rotation, which let a drag go past the picture's edge.
+   */
+  const shownW = $derived(clip ? (clip.rotation % 180 ? clip.height : clip.width) : 0)
+  const shownH = $derived(clip ? (clip.rotation % 180 ? clip.width : clip.height) : 0)
+  const content = $derived(containRect(width, height, shownW, shownH))
+  const fill = $derived(fillScale(width, height, content))
+  const filled = $derived(fill > 1.01 && Math.abs(view.scale - fill) < 0.01)
 
   const bounceFrame = $derived(clip?.bounceTime == null ? null : frameAt(times, clip.bounceTime))
   const onMark = $derived(bounceFrame !== null && bounceFrame === frame)
@@ -77,6 +91,14 @@
 
   const step = (delta: number) => showFrame(frame + delta)
 
+  // The box changed size (phone turned, panel moved): keep the picture inside its edges.
+  $effect(() => {
+    const next = clampView(untrack(() => view), width, height, content)
+    untrack(() => {
+      if (next.x !== view.x || next.y !== view.y || next.scale !== view.scale) view = next
+    })
+  })
+
   // Keep the frame number in step with what's on screen.
   let frameHandle = 0
   function watchFrames() {
@@ -103,12 +125,13 @@
   function markBounce() {
     if (!clip) return
     clip.bounceTime = onMark ? null : times[frame] // tapping again on the marked frame removes the mark
+    void syncKept()
   }
 
   function jumpToMark() {
     if (bounceFrame === null) return
     showFrame(bounceFrame)
-    if (view.scale < 2) view = zoomAt(view, 2, { x: width / 2, y: height / 2 }, width, height)
+    if (view.scale < 2) view = zoomAt(view, 2, { x: width / 2, y: height / 2 }, width, height, content)
   }
 
   const ZOOM_STEPS = [2, 4, 6]
@@ -116,11 +139,43 @@
   /** Zoom button: 1x → 2x → 4x → 6x around the middle, then back to 1x. For people who don't know pinch. */
   function zoomStep() {
     const next = ZOOM_STEPS.find((z) => z > view.scale + 0.01)
-    view = next ? zoomAt(view, next, { x: width / 2, y: height / 2 }, width, height) : RESET
+    view = next ? zoomAt(view, next, { x: width / 2, y: height / 2 }, width, height, content) : RESET
   }
 
   function setCall(c: Call) {
-    if (clip) clip.call = clip.call === c ? 'none' : c
+    if (!clip) return
+    clip.call = clip.call === c ? 'none' : c
+    void syncKept()
+  }
+
+  // ---------- keep and share ----------
+
+  let busy = $state(false)
+  let note = $state('')
+
+  async function toggleKeep() {
+    if (!clip || busy) return
+    busy = true
+    note = ''
+    try {
+      if (clip.keptId) await unkeepClip()
+      else await keepClip()
+    } catch (e) {
+      note = 'Could not keep this clip. ' + (e instanceof Error ? e.message : '')
+    } finally {
+      busy = false
+    }
+  }
+
+  async function share() {
+    if (!clip) return
+    note = ''
+    try {
+      const r = await shareClip(clip.video, clip.createdAt)
+      if (r === 'downloaded') note = 'Downloaded the clip.'
+    } catch (e) {
+      note = 'Could not share. ' + (e instanceof Error ? e.message : '')
+    }
   }
 
   // ---------- pinch zoom and pan ----------
@@ -164,9 +219,9 @@
     pointers.set(e.pointerId, p)
     if (pinchStart) {
       const [a, b] = [...pointers.values()]
-      view = pinch(pinchStart, midpoint(a, b), distance(a, b), width, height)
+      view = pinch(pinchStart, midpoint(a, b), distance(a, b), width, height, content)
     } else if (panFrom) {
-      view = pan(view, p.x - panFrom.x, p.y - panFrom.y, width, height)
+      view = pan(view, p.x - panFrom.x, p.y - panFrom.y, width, height, content)
       panFrom = p
     }
     if (downAt && distance(p, downAt) > 10) moved = true
@@ -175,10 +230,12 @@
   function onUp(e: PointerEvent) {
     if (!pointers.delete(e.pointerId)) return
     if (pointers.size === 0 && !moved && downAt) {
-      // Double-tap resets the zoom.
+      // Double-tap: whole picture ↔ fill the box (like iPhone Photos). Zoomed in: back to the whole picture.
       const now = performance.now()
       if (now - lastTap.t < 350 && distance(downAt, lastTap.p) < 40) {
-        view = RESET
+        if (view.scale > 1.01) view = RESET
+        else if (fill > 1.01) view = fillView(width, height, content)
+        else view = zoomAt(view, 2, downAt, width, height, content)
         lastTap.t = 0
       } else lastTap = { t: now, p: downAt }
     }
@@ -188,7 +245,7 @@
   function onWheel(e: WheelEvent) {
     // Trackpad / mouse wheel zoom, handy on a computer.
     e.preventDefault()
-    view = zoomAt(view, view.scale * Math.exp(-e.deltaY / 300), local(e), width, height)
+    view = zoomAt(view, view.scale * Math.exp(-e.deltaY / 300), local(e), width, height, content)
   }
 
   // Stop Safari from zooming the whole page when pinching the video.
@@ -232,7 +289,7 @@
         bind:clientWidth={width}
         bind:clientHeight={height}
         role="img"
-        aria-label="Replay video. Pinch to zoom, drag to move, double-tap to reset."
+        aria-label="Replay video. Double-tap to fill the box or see the whole picture. Pinch to zoom, drag to move."
         onpointerdown={onDown}
         onpointermove={onMove}
         onpointerup={onUp}
@@ -263,9 +320,30 @@
           <p class="pill verdict {clip.call}" role="status">{verdicts[clip.call]}</p>
         {/if}
         </div>
+        <div class="actions">
+          <button
+            type="button"
+            class="pill glass keep"
+            class:kept={clip.keptId}
+            aria-pressed={!!clip.keptId}
+            aria-label={clip.keptId ? 'Kept in Clips. Tap to remove.' : 'Keep this clip in Clips'}
+            disabled={busy}
+            onclick={toggleKeep}
+          >
+            <span class="icon sm" aria-hidden="true">{@html clip.keptId ? keptIcon : keepIcon}</span>{clip.keptId
+              ? 'Kept'
+              : 'Keep'}
+          </button>
+          <button type="button" class="pill glass square" aria-label="Share or save to Photos" onclick={share}>
+            <span class="icon sm" aria-hidden="true">{@html shareIcon}</span>
+          </button>
+        </div>
+        {#if note}
+          <p class="pill glass note" role="status">{note}</p>
+        {/if}
         {#if view.scale > 1.01}
-          <button type="button" class="pill glass zoom-badge" onclick={() => (view = RESET)} aria-label="Reset zoom"
-            >{view.scale.toFixed(1)}x · Reset</button
+          <button type="button" class="pill glass zoom-badge" onclick={() => (view = RESET)} aria-label={filled ? 'Show the whole picture' : 'Reset zoom'}
+            >{filled ? 'Fill' : `${view.scale.toFixed(1)}x`} · Reset</button
           >
         {/if}
       </div>
@@ -426,11 +504,54 @@
     background: var(--paper);
   }
 
-  .zoom-badge {
+  /* Keep and Share sit top-right, the same size as the pills on the left. */
+  .actions {
     position: absolute;
     top: var(--space-2);
     right: var(--space-2);
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .actions .pill {
+    position: relative;
     border-radius: var(--radius-pill);
+  }
+
+  /* 44pt touch target around the 36px pill. */
+  .actions .pill::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+
+  .square {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .keep {
+    padding-left: var(--space-2);
+  }
+
+  .keep.kept {
+    color: var(--accent);
+  }
+
+  .zoom-badge {
+    position: absolute;
+    right: var(--space-2);
+    bottom: var(--space-2);
+    border-radius: var(--radius-pill);
+  }
+
+  .note {
+    position: absolute;
+    left: var(--space-2);
+    bottom: var(--space-2);
+    max-width: calc(100% - 2 * var(--space-2));
+    white-space: normal;
   }
 
   .icon-btn.on {

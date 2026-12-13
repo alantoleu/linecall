@@ -167,8 +167,13 @@ function currentStats(): CaptureStats {
   }
 }
 
+/** In Safari the camera track itself is moved here, so only the worker can stop it. */
+let inputTrack: MediaStreamTrack | null = null
+
 async function stop() {
   running = false
+  inputTrack?.stop()
+  inputTrack = null
   clearInterval(statsTimer)
   try {
     await reader?.cancel()
@@ -237,6 +242,7 @@ ctx.onmessage = (e) => {
       const input = msg.input
       if (input.kind === 'track') {
         if (!TrackProcessor) return fail('MediaStreamTrackProcessor is missing in the worker')
+        inputTrack = input.track
         void readLoop(new TrackProcessor({ track: input.track, maxBufferSize: 2 }).readable)
       } else if (input.kind === 'stream') {
         void readLoop(input.readable)

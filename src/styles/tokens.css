@@ -116,6 +116,8 @@ html {
   font-size: 106.25%;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* No double-tap page zoom anywhere (pinch is blocked in noPageZoom.ts). */
+  touch-action: manipulation;
 }
 
 /* iPhone/iPad Safari: follow the iOS Dynamic Type setting (Settings > Display > Text Size). */

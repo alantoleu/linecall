@@ -1,0 +1,273 @@
+<script lang="ts">
+  // Clips: the replays you kept. Tap one to watch it in Replay. Share or delete each one.
+  import { onDestroy, onMount } from 'svelte'
+  import { deleteKept, getKeptVideo, library, openKept, refreshLibrary } from '../lib/clips/current.svelte'
+  import { formatBytes, type ClipMeta } from '../lib/clips/clipStore'
+  import { clipClock, clipTime, groupByDay, thumbTime } from '../lib/clips/format'
+  import { shareClip } from '../lib/clips/share'
+  // Heroicons (MIT)
+  import shareIcon from '../icons/arrow-up-on-square.svg?raw'
+  import trashIcon from '../icons/trash.svg?raw'
+
+  let { onopen }: { onopen: () => void } = $props()
+
+  const callLabel = { in: 'In', out: 'Out', replay: 'Replay' } as const
+
+  /** Video URLs for the thumbnails, by clip id. */
+  let thumbs = $state<Record<string, string>>({})
+  let note = $state('')
+
+  async function loadThumbs(clips: ClipMeta[]) {
+    for (const c of clips) {
+      if (thumbs[c.id]) continue
+      const v = await getKeptVideo(c.id)
+      if (v) thumbs[c.id] = URL.createObjectURL(v)
+    }
+  }
+
+  $effect(() => {
+    void loadThumbs(library.clips)
+  })
+
+  onMount(() => void refreshLibrary())
+  onDestroy(() => Object.values(thumbs).forEach((u) => URL.revokeObjectURL(u)))
+
+  async function open(id: string) {
+    note = ''
+    if (await openKept(id)) onopen()
+    else note = 'That clip is gone.'
+  }
+
+  async function share(c: ClipMeta) {
+    note = ''
+    try {
+      const v = await getKeptVideo(c.id)
+      if (!v) return void (note = 'That clip is gone.')
+      if ((await shareClip(v, c.createdAt)) === 'downloaded') note = 'Downloaded the clip.'
+    } catch (e) {
+      note = 'Could not share. ' + (e instanceof Error ? e.message : '')
+    }
+  }
+
+  async function remove(c: ClipMeta) {
+    if (!confirm(`Delete the clip from ${clipTime(c.createdAt)}? This can't be undone.`)) return
+    await deleteKept(c.id)
+    if (thumbs[c.id]) {
+      URL.revokeObjectURL(thumbs[c.id])
+      delete thumbs[c.id]
+    }
+  }
+</script>
+
+<div class="screen" id="screen-clips" role="tabpanel" aria-labelledby="tab-clips">
+  <h1 class="large-title">Clips</h1>
+
+  {#if library.error}
+    <p class="body">Could not open your clips. {library.error}</p>
+  {:else if library.loaded && library.clips.length === 0}
+    <p class="body">No clips yet.</p>
+    <p class="body secondary">In Replay, tap Keep to save a clip here.</p>
+  {:else}
+    {#each groupByDay(library.clips) as g (g.day)}
+    <h2 class="day">{g.day}</h2>
+    <ul class="list" aria-label="Clips from {g.day}">
+      {#each g.clips as c (c.id)}
+        <li class="row">
+          <button type="button" class="open" onclick={() => open(c.id)} aria-label="Watch the clip from {clipTime(c.createdAt)}">
+            <span class="thumb" aria-hidden="true">
+              {#if thumbs[c.id]}
+                <!-- svelte-ignore a11y_media_has_caption -->
+                <video src="{thumbs[c.id]}#t={thumbTime(c.durationSeconds, c.bounceTime)}" muted playsinline preload="metadata"
+                ></video>
+              {/if}
+            </span>
+            <span class="text">
+              <span class="title">{clipClock(c.createdAt)}</span>
+              <span class="sub">
+                {#if c.call !== 'none'}
+                  <span class="tag {c.call}">{callLabel[c.call]}</span>
+                {/if}
+                {Math.round(c.durationSeconds)} s · {formatBytes(c.bytes)}
+              </span>
+            </span>
+          </button>
+          <button type="button" class="icon-btn" aria-label="Share or save to Photos" onclick={() => share(c)}>
+            <span class="icon" aria-hidden="true">{@html shareIcon}</span>
+          </button>
+          <button type="button" class="icon-btn" aria-label="Delete clip" onclick={() => remove(c)}>
+            <span class="icon" aria-hidden="true">{@html trashIcon}</span>
+          </button>
+        </li>
+      {/each}
+    </ul>
+    {/each}
+  {/if}
+
+  {#if note}
+    <p class="footnote" role="status">{note}</p>
+  {/if}
+  {#if library.usedBytes != null && library.clips.length > 0}
+    <p class="footnote secondary">Linecall uses {formatBytes(library.usedBytes)} on this phone. Clips stay on this phone only.</p>
+  {/if}
+</div>
+
+<style>
+  .screen {
+    padding: calc(env(safe-area-inset-top) + var(--nav-bar-height)) calc(env(safe-area-inset-right) + var(--margin))
+      var(--space-6) calc(env(safe-area-inset-left) + var(--margin));
+  }
+
+  h1 {
+    margin: 0 0 var(--space-4);
+  }
+
+  p {
+    margin: 0 0 var(--space-3);
+    max-width: 34em;
+  }
+
+  /* iOS section header above each day's group. */
+  .day {
+    margin: var(--space-4) 0 var(--space-2) var(--space-4);
+    font-size: var(--footnote-size);
+    line-height: var(--footnote-leading);
+    font-weight: 600;
+    color: var(--label-secondary);
+  }
+
+  h1 + .day {
+    margin-top: 0;
+  }
+
+  /* iOS inset grouped list. */
+  .list {
+    list-style: none;
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    background: var(--surface-1);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding-right: var(--space-2);
+  }
+
+  .row + .row {
+    border-top: 1px solid var(--separator);
+  }
+
+  .open {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 64px;
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    border: 0;
+    background: none;
+    text-align: left;
+  }
+
+  .thumb {
+    flex: none;
+    width: 72px;
+    height: 48px;
+    border-radius: var(--radius-sm);
+    background: var(--fill);
+    overflow: hidden;
+  }
+
+  .thumb video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: 2px;
+    font-size: var(--footnote-size);
+    line-height: var(--footnote-leading);
+    color: var(--label-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Same colors as the call buttons in Replay. */
+  .tag {
+    flex: none;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    font-size: var(--footnote-size);
+    line-height: var(--footnote-leading);
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .tag.in {
+    background: var(--accent);
+  }
+
+  .tag.out {
+    background: var(--signal);
+  }
+
+  .tag.replay {
+    background: var(--paper);
+  }
+
+  .icon-btn {
+    flex: none;
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    display: grid;
+    place-items: center;
+  }
+
+  .icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+
+  .icon :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  button:active {
+    opacity: 0.6;
+  }
+
+  /* Large text: the thumbnail goes, so the time still fits. */
+  @media (max-width: 360px) {
+    .thumb {
+      display: none;
+    }
+  }
+</style>

@@ -27,6 +27,8 @@ export interface SavedClip {
   width: number
   height: number
   muxMs: number
+  /** The MP4 file itself, for keeping and sharing. */
+  video: Blob
   rotation: Rotation
   /** Start time of every frame, in seconds from 0. Used for exact frame stepping. */
   frameTimes: Float64Array
@@ -63,6 +65,7 @@ export class Capture {
         const blob = new Blob([msg.mp4], { type: 'video/mp4' })
         cb.onSaved({
           url: URL.createObjectURL(blob),
+          video: blob,
           bytes: blob.size,
           durationSeconds: msg.durationSeconds,
           frames: msg.frames,
@@ -82,8 +85,8 @@ export class Capture {
     this.worker.postMessage(msg, transfer)
   }
 
-  /** Opens the camera, shows it in `video`, and starts recording into the buffer. */
-  async start(video: HTMLVideoElement, res: Resolution, keepSeconds: number): Promise<CameraInfo> {
+  /** Opens the camera and shows it in `video`. Nothing is recorded yet (like the Camera app before you tap record). */
+  async openCamera(video: HTMLVideoElement, res: Resolution): Promise<Omit<CameraInfo, 'frameSource'>> {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera needs HTTPS (no getUserMedia here)')
     if (typeof VideoEncoder === 'undefined') throw new Error('This browser has no WebCodecs VideoEncoder')
 
@@ -103,8 +106,25 @@ export class Capture {
     video.playsInline = true
     await video.play()
     this.video = video
+    return {
+      requested: `${res.width}×${res.height} @ ${TARGET_FPS} fps`,
+      actualWidth: settings.width ?? 0,
+      actualHeight: settings.height ?? 0,
+      actualFps: settings.frameRate ?? 0,
+    }
+  }
 
-    const fps = Math.round(settings.frameRate ?? TARGET_FPS)
+  get cameraOpen(): boolean {
+    return !!this.stream
+  }
+
+
+  /** Starts keeping the last `keepSeconds` of the open camera. */
+  async startRecording(keepSeconds: number): Promise<CameraInfo['frameSource']> {
+    const track = this.stream?.getVideoTracks()[0]
+    const video = this.video
+    if (!track || !video) throw new Error('The camera is not on')
+    const fps = Math.round(track.getSettings().frameRate ?? TARGET_FPS)
     const caps = await this.caps
     const MainProcessor = (globalThis as unknown as { MediaStreamTrackProcessor?: TrackProcessorCtor })
       .MediaStreamTrackProcessor
@@ -135,14 +155,7 @@ export class Capture {
     }
     this.send({ type: 'start', input, fps, keepSeconds }, transfer)
     if (input.kind === 'frames') this.pumpFrames(video)
-
-    return {
-      requested: `${res.width}×${res.height} @ ${TARGET_FPS} fps`,
-      actualWidth: settings.width ?? 0,
-      actualHeight: settings.height ?? 0,
-      actualFps: settings.frameRate ?? 0,
-      frameSource,
-    }
+    return frameSource
   }
 
   /** Fallback: copy each shown video frame and send it to the worker. */
@@ -185,14 +198,20 @@ export class Capture {
     this.video = video
   }
 
-  stop() {
+  /** Stops recording. The camera preview stays on. */
+  stopRecording() {
     this.send({ type: 'stop' })
     if (this.video && this.frameCallbackId) this.video.cancelVideoFrameCallback(this.frameCallbackId)
     this.frameCallbackId = 0
-    this.stream?.getTracks().forEach((t) => t.stop())
-    this.workerTrack?.stop() // no-op in Safari, where the worker owns it now
-    this.stream = null
+    this.workerTrack?.stop() // no-op in Safari, where the worker owns it now and stops it there
     this.workerTrack = null
+  }
+
+  /** Stops recording and turns the camera off. */
+  stop() {
+    this.stopRecording()
+    this.stream?.getTracks().forEach((t) => t.stop())
+    this.stream = null
     if (this.video) this.video.srcObject = null
   }
 
