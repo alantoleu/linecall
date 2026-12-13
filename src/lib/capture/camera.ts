@@ -1,5 +1,5 @@
 // Opens the back camera (video only, never the microphone) and starts the capture worker.
-import type { CaptureStats, FrameInput, FromWorker, ToWorker } from './protocol'
+import type { CaptureStats, FrameInput, FromWorker, Rotation, ToWorker } from './protocol'
 
 export interface Resolution {
   label: string
@@ -32,6 +32,7 @@ export interface SavedClip {
   width: number
   height: number
   muxMs: number
+  rotation: Rotation
 }
 
 export interface CaptureCallbacks {
@@ -71,6 +72,7 @@ export class Capture {
           width: msg.width,
           height: msg.height,
           muxMs: msg.muxMs,
+          rotation: msg.rotation,
         })
       }
     }
@@ -159,8 +161,11 @@ export class Capture {
     this.frameCallbackId = video.requestVideoFrameCallback(step)
   }
 
-  save(seconds: number) {
-    this.send({ type: 'save', seconds })
+  /**
+   * @param encodedWidth @param encodedHeight size of the frames the encoder gets
+   */
+  save(seconds: number, encodedWidth: number, encodedHeight: number) {
+    this.send({ type: 'save', seconds, rotationHint: rotationHint(this.video, encodedWidth, encodedHeight) })
   }
 
   stop() {
@@ -178,4 +183,16 @@ export class Capture {
     this.stop()
     this.worker.terminate()
   }
+}
+
+/**
+ * iPhone gives landscape frames even when the phone is upright, and turns them only in the preview.
+ * If the preview is portrait but the frames are landscape, the clip needs a 90° turn (like iPhone's own portrait videos).
+ * Needs phone test for other orientations.
+ */
+export function rotationHint(video: HTMLVideoElement | null, frameW: number, frameH: number): Rotation {
+  if (!video || !video.videoWidth || !frameW) return 0
+  const previewPortrait = video.videoHeight > video.videoWidth
+  const framesPortrait = frameH > frameW
+  return previewPortrait !== framesPortrait ? 90 : 0
 }

@@ -1,5 +1,7 @@
 // Messages between the screen (main thread) and the capture worker.
 
+export type Rotation = 0 | 90 | 180 | 270
+
 /** How frames reach the worker. */
 export type FrameInput =
   /** Safari: the camera track is moved into the worker, which reads it there. */
@@ -13,7 +15,8 @@ export type ToWorker =
   | { type: 'hello' }
   | { type: 'start'; input: FrameInput; fps: number; keepSeconds: number }
   | { type: 'frame'; frame: VideoFrame }
-  | { type: 'save'; seconds: number }
+  /** rotationHint: clockwise degrees the screen thinks the clip needs (used if frames don't say). */
+  | { type: 'save'; seconds: number; rotationHint: Rotation }
   | { type: 'stop' }
 
 export interface CaptureStats {
@@ -53,5 +56,7 @@ export type FromWorker =
       height: number
       /** Time to build the MP4, in milliseconds */
       muxMs: number
+      /** Clockwise rotation written into the MP4 */
+      rotation: Rotation
     }
   | { type: 'error'; message: string }

@@ -16,6 +16,7 @@ export async function muxToMp4(
   chunks: StoredChunk[],
   decoderConfig: VideoDecoderConfig,
   fps: number,
+  rotation: 0 | 90 | 180 | 270 = 0,
 ): Promise<ArrayBuffer> {
   if (!chunks.length || chunks[0].type !== 'key') throw new Error('Clip must start with a keyframe')
 
@@ -24,7 +25,8 @@ export async function muxToMp4(
     target: new BufferTarget(),
   })
   const source = new EncodedVideoPacketSource('avc')
-  output.addVideoTrack(source, { frameRate: fps })
+  // Rotation is stored as metadata: players turn the video upright, the pixels stay as the camera gave them.
+  output.addVideoTrack(source, { frameRate: fps, rotation })
   await output.start()
 
   const t0 = chunks[0].timestamp

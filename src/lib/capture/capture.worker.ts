@@ -3,7 +3,7 @@
 import { RingBuffer } from '../buffer/ringBuffer'
 import { muxToMp4, type StoredChunk } from '../clips/mux'
 import { dropPercent, FrameStats } from './frameStats'
-import type { CaptureStats, FromWorker, ToWorker } from './protocol'
+import type { CaptureStats, FromWorker, Rotation, ToWorker } from './protocol'
 
 interface TrackProcessorCtor {
   new (init: { track: MediaStreamTrack; maxBufferSize?: number }): { readable: ReadableStream<VideoFrame> }
@@ -39,6 +39,8 @@ let configuring: Promise<void> | null = null
 let reader: ReadableStreamDefaultReader<VideoFrame> | null = null
 let statsTimer: ReturnType<typeof setInterval> | undefined
 let lastFrameDurationUs = 16_667
+/** Rotation the browser reports on frames (newer WebCodecs), or null if it doesn't. */
+let frameRotation: Rotation | null = null
 
 function post(msg: FromWorker, transfer?: Transferable[]) {
   ctx.postMessage(msg, transfer)
@@ -96,6 +98,8 @@ async function onFrame(frame: VideoFrame) {
     if (!running) return
     stats.add(frame.timestamp)
     if (frame.duration) lastFrameDurationUs = frame.duration
+    const r = (frame as unknown as { rotation?: unknown }).rotation
+    if (r === 0 || r === 90 || r === 180 || r === 270) frameRotation = r
     const w = frame.displayWidth
     const h = frame.displayHeight
     if (configuring) {
@@ -181,13 +185,14 @@ async function stop() {
   encoder = null
 }
 
-async function save(seconds: number) {
+async function save(seconds: number, rotationHint: Rotation) {
   try {
     await encoder?.flush() // include the newest frames
     const chunks = buffer.lastWindow(seconds * 1e6)
     if (!chunks.length || !decoderConfig) throw new Error('Nothing recorded yet')
     const t0 = performance.now()
-    const mp4 = await muxToMp4(chunks, decoderConfig, fps)
+    const rotation = frameRotation || rotationHint
+    const mp4 = await muxToMp4(chunks, decoderConfig, fps, rotation)
     const last = chunks.at(-1)!
     post(
       {
@@ -198,6 +203,7 @@ async function save(seconds: number) {
         width,
         height,
         muxMs: performance.now() - t0,
+        rotation,
       },
       [mp4],
     )
@@ -222,6 +228,7 @@ ctx.onmessage = (e) => {
       width = 0
       height = 0
       encoder = null
+      frameRotation = null
       running = true
       clearInterval(statsTimer)
       statsTimer = setInterval(() => post({ type: 'stats', stats: currentStats() }), 500)
@@ -238,7 +245,7 @@ ctx.onmessage = (e) => {
       void onFrame(msg.frame)
       break
     case 'save':
-      void save(msg.seconds)
+      void save(msg.seconds, msg.rotationHint)
       break
     case 'stop':
       void stop()

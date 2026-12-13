@@ -69,7 +69,7 @@
     if (!capture || saving) return
     saving = true
     saveStartedAt = performance.now()
-    capture.save(SAVE_SECONDS)
+    capture.save(SAVE_SECONDS, stats?.width ?? 0, stats?.height ?? 0)
   }
 
   function setSpeed(s: number) {
@@ -209,7 +209,7 @@
     </div>
     <dl class="stats">
       <dt>Length</dt><dd>{fmt(clip.durationSeconds)} s · {clip.frames} frames</dd>
-      <dt>Size</dt><dd>{clip.width}×{clip.height} · {mb(clip.bytes)}</dd>
+      <dt>Size</dt><dd>{clip.width}×{clip.height} · {mb(clip.bytes)} · turned {clip.rotation}°</dd>
       <dt>Save time</dt><dd>{fmt(saveMs / 1000, 2)} s (MP4 build {fmt(clip.muxMs / 1000, 2)} s)</dd>
     </dl>
   {/if}
