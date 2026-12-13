@@ -9,7 +9,7 @@
   import pauseIcon from '../icons/pause-solid.svg?raw'
   import backIcon from '../icons/chevron-left.svg?raw'
   import forwardIcon from '../icons/chevron-right.svg?raw'
-  import resetIcon from '../icons/arrows-pointing-in.svg?raw'
+  import zoomIcon from '../icons/magnifying-glass-plus.svg?raw'
   import pinIcon from '../icons/map-pin.svg?raw'
   import pinSolidIcon from '../icons/map-pin-solid.svg?raw'
   import inIcon from '../icons/check-circle.svg?raw'
@@ -109,6 +109,14 @@
     if (bounceFrame === null) return
     showFrame(bounceFrame)
     if (view.scale < 2) view = zoomAt(view, 2, { x: width / 2, y: height / 2 }, width, height)
+  }
+
+  const ZOOM_STEPS = [2, 4, 6]
+
+  /** Zoom button: 1x → 2x → 4x → 6x around the middle, then back to 1x. For people who don't know pinch. */
+  function zoomStep() {
+    const next = ZOOM_STEPS.find((z) => z > view.scale + 0.01)
+    view = next ? zoomAt(view, next, { x: width / 2, y: height / 2 }, width, height) : RESET
   }
 
   function setCall(c: Call) {
@@ -256,12 +264,15 @@
         {/if}
         </div>
         {#if view.scale > 1.01}
-          <span class="pill glass zoom-badge" aria-hidden="true">{view.scale.toFixed(1)}x</span>
+          <button type="button" class="pill glass zoom-badge" onclick={() => (view = RESET)} aria-label="Reset zoom"
+            >{view.scale.toFixed(1)}x · Reset</button
+          >
         {/if}
       </div>
     {/key}
     </div>
 
+    <div class="panel">
     <div class="bar" role="toolbar" aria-label="Playback">
       <button type="button" class="icon-btn" aria-label="Step back one frame" onclick={() => step(-1)} disabled={frame <= 0}>
         <span class="icon" aria-hidden="true">{@html backIcon}</span>
@@ -282,11 +293,11 @@
       <button
         type="button"
         class="icon-btn"
-        aria-label="Reset zoom"
-        onclick={() => (view = RESET)}
-        disabled={view.scale <= 1.01}
+        class:on={view.scale > 1.01}
+        aria-label={view.scale >= 5.99 ? 'Zoom out to 1x' : 'Zoom in'}
+        onclick={zoomStep}
       >
-        <span class="icon" aria-hidden="true">{@html resetIcon}</span>
+        <span class="icon" aria-hidden="true">{@html zoomIcon}</span>
       </button>
     </div>
 
@@ -334,6 +345,7 @@
           {c.label}
         </button>
       {/each}
+    </div>
     </div>
   {/if}
 </div>
@@ -418,7 +430,11 @@
     position: absolute;
     top: var(--space-2);
     right: var(--space-2);
-    pointer-events: none;
+    border-radius: var(--radius-pill);
+  }
+
+  .icon-btn.on {
+    color: var(--accent);
   }
 
   .bar {
@@ -573,6 +589,55 @@
     background: var(--paper);
     border-color: var(--paper);
     color: var(--ink);
+  }
+
+  /*
+    Phone sideways: video on the left at full height, controls in a column on the right
+    (like the iPhone Camera app), so the video gets as much room as possible.
+  */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .screen {
+      flex-direction: row;
+      gap: var(--space-3);
+      padding-bottom: var(--space-3);
+    }
+
+    .screen > :global(.video-area) {
+      padding-right: 0;
+    }
+
+    .empty {
+      padding-top: var(--space-4);
+    }
+
+    .panel {
+      width: min(340px, 46vw);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: var(--space-2);
+    }
+
+    .bar,
+    .scrub,
+    .row {
+      margin: 0 0 var(--space-2);
+    }
+
+    .track {
+      padding-top: 14px;
+    }
+
+    input[type='range'] {
+      min-height: 32px;
+    }
+
+    .calls {
+      margin-top: var(--space-1);
+    }
+
+    .call {
+      min-height: var(--touch-min);
+    }
   }
 
   /* Large text: let the button rows wrap instead of squeezing. */

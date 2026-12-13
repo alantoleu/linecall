@@ -145,6 +145,7 @@ This is an approximation with CSS. It is not Apple's real material.
   - Each tab shows an icon above a 10–11px label.
   - The active tab uses Accent and the fill icon.
 - **Video frame (Live and Replay, the same):** one frame fills the space above the controls (it does not hug the video); the video sits inside at its own shape. Rounded corners (12), a hairline edge (Paper 18%), 8px from the screen sides. Badges over the video are pills in the top-left corner, all the same size (36px, Subhead semibold). Shared CSS: `src/styles/video.css`. Alan, Dec 12.
+- **Phone sideways (landscape):** Live and Replay put the video on the left at full height and the controls in a column on the right, like the iPhone Camera app. Alan, Dec 12.
 - **Live:**
   - Camera preview at full width.
   - A glass pill in the top-left corner shows the recording dot and "Keeping last 20 s · 60 fps".
@@ -152,7 +153,8 @@ This is an approximation with CSS. It is not Apple's real material.
   - No resolution picker: the app picks 1080p, or 720p if the phone can't. No test numbers for players; they show only when the link ends in `?debug`. Alan, Dec 12.
 - **Replay:**
   - The video fills the width.
-  - Below it, a glass control bar: frame back, play/pause, frame forward, speed (1x / 0.5x / 0.25x), zoom reset.
+  - Below it, a control bar: frame back, play/pause, frame forward, speed (1x / 0.5x / 0.25x), zoom in (`magnifying-glass-plus`: 2x → 4x → 6x → 1x).
+  - When zoomed, a glass pill at the top right shows "2.0x · Reset"; tap it (or double-tap the video) to go back to 1x. Alan found a greyed-out reset icon confusing, Dec 12.
   - A scrubber with a bounce marker sits below the control bar.
   - Call buttons are three equal outlined buttons. When selected, they fill with Accent (In), Signal (Out) or Paper (Replay).
   - A glass "‹ Live" pill at the top left of the video goes back to Live (recording never stopped).

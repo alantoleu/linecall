@@ -163,9 +163,8 @@
   </div>
   </div>
 
-  {#if error}<p class="error" role="alert">{error}</p>{/if}
-
   <div class="actions">
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#if recording}
       <button type="button" class="save" onclick={save} disabled={saving} aria-label="Save last {SAVE_SECONDS} seconds">
         <span class="icon" aria-hidden="true">{@html saveIcon}</span>
@@ -235,7 +234,7 @@
   }
 
   .error {
-    margin: var(--space-3) var(--margin) 0;
+    margin: 0;
     color: var(--signal);
     font-size: var(--subhead-size);
     line-height: var(--subhead-leading);
@@ -267,6 +266,25 @@
     border-radius: var(--radius-md);
     background: var(--fill);
     font-weight: 600;
+  }
+
+  /* Phone sideways: video at full height on the left, buttons in a column on the right within thumb reach. */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .screen {
+      flex-direction: row;
+      gap: var(--space-3);
+      padding-bottom: var(--space-3);
+    }
+
+    .screen > :global(.video-area) {
+      padding-right: 0;
+    }
+
+    .actions {
+      width: min(240px, 34vw);
+      justify-content: center;
+      margin: 0 var(--space-2) 0 0;
+    }
   }
 
   .icon {
