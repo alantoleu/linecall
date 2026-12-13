@@ -86,6 +86,8 @@ We use **Apple's iOS text styles** (HIG typography, default "Large" Dynamic Type
 - **Corner radius:** 8 (small), 12 (cards, grouped rows), 20 (sheets), pill (glass capsules).
 - **Pressed state:** controls dim to 60% opacity while pressed, like iOS.
 - **Native touch behavior:** `touch-action: manipulation` (no double-tap zoom delay), no text selection or long-press callout on controls.
+- **No bounce:** the page never rubber-bands when you scroll or drag (`overscroll-behavior: none` on `html` and `body`). Alan, Dec 12.
+- **Replay fits one screen:** video, controls and the In / Out / Replay buttons all show above the tab bar with no scrolling. The video shrinks to make room. Alan, Dec 12.
 
 ## Icons (Heroicons)
 

@@ -214,13 +214,14 @@
       <p class="body secondary">Open Live, start the camera, and tap Save after a close call. The replay opens here.</p>
     </div>
   {:else}
+    <div class="stage-area">
     {#key clip.url}
       <div
         class="stage"
         bind:this={stage}
         bind:clientWidth={width}
         bind:clientHeight={height}
-        style:aspect-ratio={aspect}
+        style:--ar={aspect}
         role="img"
         aria-label="Replay video. Pinch to zoom, drag to move, double-tap to reset."
         onpointerdown={onDown}
@@ -249,6 +250,7 @@
         {/if}
       </div>
     {/key}
+    </div>
 
     <div class="bar" role="toolbar" aria-label="Playback">
       <button type="button" class="icon-btn" aria-label="Step back one frame" onclick={() => step(-1)} disabled={frame <= 0}>
@@ -327,9 +329,27 @@
 </div>
 
 <style>
+  /* Everything fits on one screen above the tab bar: no scrolling to reach the call buttons. */
   .screen {
-    padding: calc(env(safe-area-inset-top) + var(--space-2)) env(safe-area-inset-right) var(--space-6)
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--tab-bar-height) - env(safe-area-inset-bottom));
+    overflow: hidden;
+    padding: calc(env(safe-area-inset-top) + var(--space-2)) env(safe-area-inset-right) var(--space-3)
       env(safe-area-inset-left);
+  }
+
+  .screen > :global(*) {
+    flex: none;
+  }
+
+  /* The video takes the space left over by the controls, at its own shape. */
+  .stage-area {
+    flex: 1 1 0 !important;
+    min-height: 120px;
+    display: grid;
+    place-items: center;
+    container-type: size;
   }
 
   .empty {
@@ -345,11 +365,10 @@
     max-width: 34em;
   }
 
-  /* The video fills the width. Tall (portrait) clips stop at about half the screen so the controls fit. */
   .stage {
     position: relative;
-    width: 100%;
-    max-height: 56dvh;
+    width: min(100cqw, 100cqh * var(--ar));
+    height: min(100cqh, 100cqw / var(--ar));
     overflow: hidden;
     background: var(--ink);
     touch-action: none;
