@@ -62,7 +62,7 @@ Build the smallest possible test. It doesn't need to look good.
 - [ ] Clips list: thumbnail, time, line label, call tag; delete with confirmation. Built Dec 12 (grouped by day; line label waits for Setup). Needs phone test, mainly thumbnails.
 - [ ] Share via share sheet (iPhone: "Save Video" to Photos); download fallback. Built Dec 12, needs phone test.
 - [ ] Live shows the camera before recording; Start begins keeping 20 s; Stop keeps the preview (Alan, Dec 12). Built Dec 12, needs phone test.
-- [ ] Replay: double-tap fills the box (fit by default; Live stays fit) (Alan, Dec 12). Built Dec 12, needs phone test.
+- [ ] Replay: double-tap fills the box (fit by default); dragging stops at the picture edge. Live fills the box (Alan, Dec 12). Built Dec 12, needs phone test.
 - [ ] Deleting a clip in Clips also clears it from Replay (Alan, Dec 12). Built Dec 12.
 - [ ] `navigator.storage.persist()` request + storage used/free display. Built Dec 12 (asks on first Keep; shows space used). Needs phone test.
 

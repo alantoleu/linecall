@@ -1,10 +1,10 @@
 <script lang="ts">
   // Replay: slow motion, exact frame steps, pinch zoom, bounce mark and the call.
-  import { onDestroy } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import { keepClip, replay, syncKept, unkeepClip, type Call } from '../lib/clips/current.svelte'
   import { shareClip } from '../lib/clips/share'
   import { clampFrame, frameAt, seekTime } from '../lib/replay/frames'
-  import { containRect, distance, fillScale, fillView, midpoint, pan, pinch, RESET, zoomAt, type Point, type View } from '../lib/replay/zoom'
+  import { clampView, containRect, distance, fillScale, fillView, midpoint, pan, pinch, RESET, zoomAt, type Point, type View } from '../lib/replay/zoom'
   // Heroicons (MIT)
   import playIcon from '../icons/play-solid.svg?raw'
   import pauseIcon from '../icons/pause-solid.svg?raw'
@@ -39,10 +39,14 @@
   let speed = $state(0.25)
   let frame = $state(0)
   let view = $state<View>(RESET)
-  /** The video's own size, to know where the picture sits in the letterboxed box. */
-  let vw = $state(0)
-  let vh = $state(0)
-  const content = $derived(containRect(width, height, vw, vh))
+  /**
+   * The picture's size as shown, to know where it sits in the letterboxed box.
+   * Taken from the clip (frame size, turned by its rotation), not from the <video>:
+   * Safari may report the size before rotation, which let a drag go past the picture's edge.
+   */
+  const shownW = $derived(clip ? (clip.rotation % 180 ? clip.height : clip.width) : 0)
+  const shownH = $derived(clip ? (clip.rotation % 180 ? clip.width : clip.height) : 0)
+  const content = $derived(containRect(width, height, shownW, shownH))
   const fill = $derived(fillScale(width, height, content))
   const filled = $derived(fill > 1.01 && Math.abs(view.scale - fill) < 0.01)
 
@@ -65,8 +69,6 @@
 
   function onLoaded() {
     if (!video || !clip) return
-    vw = video.videoWidth
-    vh = video.videoHeight
     setSpeed(speed)
     video.currentTime = Math.max(0, clip.durationSeconds - START_BEFORE_END)
     void video.play().catch(() => {}) // muted inline video may autoplay; if not, the play button works
@@ -88,6 +90,14 @@
   }
 
   const step = (delta: number) => showFrame(frame + delta)
+
+  // The box changed size (phone turned, panel moved): keep the picture inside its edges.
+  $effect(() => {
+    const next = clampView(untrack(() => view), width, height, content)
+    untrack(() => {
+      if (next.x !== view.x || next.y !== view.y || next.scale !== view.scale) view = next
+    })
+  })
 
   // Keep the frame number in step with what's on screen.
   let frameHandle = 0

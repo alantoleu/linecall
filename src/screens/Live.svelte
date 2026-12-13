@@ -244,6 +244,11 @@
     height: 50dvh;
   }
 
+  /* Live fills the whole box (Alan, Dec 12). The edges are cropped on screen only: the clip keeps the full frame. */
+  .video-frame video {
+    object-fit: cover;
+  }
+
   .dot {
     width: 10px;
     height: 10px;
