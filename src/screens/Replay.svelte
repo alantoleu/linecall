@@ -445,9 +445,8 @@
 
   /* No clip yet: same layout as the other large-title screens (Setup, Clips). */
   .empty {
-    /* The screen already leaves room for the top bar: line the title up with Setup and Clips. */
-    padding: 0 var(--margin);
-    margin-top: calc(-1 * var(--space-2));
+    /* The screen already leaves room for the top bar: add 8pt more so the title lines up with Setup and Clips (16pt gap). */
+    padding: var(--space-2) var(--margin) 0;
   }
 
   .empty h1 {
@@ -730,7 +729,7 @@
     }
 
     .empty {
-      padding-top: var(--space-4);
+      padding-top: var(--space-2);
     }
 
     .panel {

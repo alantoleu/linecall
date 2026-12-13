@@ -145,7 +145,7 @@ This is an approximation with CSS. It is not Apple's real material.
   - Order: Setup · Live · Replay · Clips.
   - Each tab shows an icon above a 10–11px label.
   - The active tab uses Accent and the fill icon.
-- **Top bar (all screens, Alan, Dec 13):** 44pt under the status bar, Ink background, a hairline (Paper 18%) at the bottom to match the tab bar. Centered: the app icon's mark (the "Corner": Paper L with the Accent ball, 22px) and "Linecall" in Headline bold. The ball is the only Accent in the bar. Hidden with the phone sideways, so the video keeps its full height. On Setup and Clips it sits in the space above the large title; on Live and Replay the video is 44pt shorter (Alan OK'd).
+- **Top bar (all screens, Alan, Dec 13):** 44pt under the status bar, Ink background, a hairline (Paper 18%) at the bottom to match the tab bar. Centered: the app icon's mark (the "Corner": Paper L with the Accent ball, 22px) and "Linecall" in Headline bold. The ball is the only Accent in the bar. Hidden with the phone sideways, so the video keeps its full height. Large titles sit 16pt below it (Alan, Dec 13); on Live and Replay the video is 44pt shorter (Alan OK'd).
 - **Video frame (Live and Replay, the same):** one frame fills the space above the controls (it does not hug the video); the video sits inside at its own shape. Rounded corners (12), a hairline edge (Paper 18%), 8px from the screen sides. Badges over the video are pills in the top-left corner, all the same size (36px, Subhead semibold). Shared CSS: `src/styles/video.css`. Alan, Dec 12.
 - **Phone sideways (landscape):** Live and Replay put the video on the left at full height and the controls in a column on the right, like the iPhone Camera app. Alan, Dec 12.
 - **Live:**
