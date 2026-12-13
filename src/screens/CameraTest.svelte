@@ -7,10 +7,10 @@
 
   const KEEP_SECONDS = 24
   const SAVE_SECONDS = 20
-  const SPEEDS = [1, 0.5, 0.25]
+
+  let { onsaved }: { onsaved: (clip: SavedClip) => void } = $props()
 
   let preview: HTMLVideoElement
-  let player = $state<HTMLVideoElement>()
   let capture: Capture | null = null
 
   let resIndex = $state(0)
@@ -22,7 +22,6 @@
   let stats = $state<CaptureStats | null>(null)
   let clip = $state<SavedClip | null>(null)
   let saveMs = $state(0)
-  let speed = $state(0.25)
   let error = $state('')
   let saveStartedAt = 0
 
@@ -30,10 +29,10 @@
     capture ??= new Capture({
       onStats: (s) => (stats = s),
       onSaved: (c) => {
-        if (clip) URL.revokeObjectURL(clip.url)
         clip = c
         saving = false
         saveMs = performance.now() - saveStartedAt
+        onsaved(c) // opens the Replay tab; the Replay screen owns the clip from here
       },
       onError: (m) => {
         error = m
@@ -72,14 +71,6 @@
     capture.save(SAVE_SECONDS, stats?.width ?? 0, stats?.height ?? 0)
   }
 
-  function setSpeed(s: number) {
-    speed = s
-    if (player) {
-      player.defaultPlaybackRate = s
-      player.playbackRate = s
-    }
-  }
-
   // Leaving the app stops the camera (the browser would anyway). Say so instead of failing quietly.
   function onVisibility() {
     if (document.visibilityState === 'hidden' && recording) {
@@ -93,7 +84,6 @@
     document.removeEventListener('visibilitychange', onVisibility)
     capture?.dispose()
     allowScreenOff()
-    if (clip) URL.revokeObjectURL(clip.url)
   })
 
   const fmt = (n: number, d = 1) => n.toFixed(d)
@@ -117,7 +107,7 @@
   )
 </script>
 
-<div class="screen" id="screen" role="tabpanel" aria-labelledby="tab-live">
+<div class="screen" id="screen-live" role="tabpanel" aria-labelledby="tab-live">
   <h1 class="title">Camera test</h1>
 
   <div class="preview">
@@ -186,27 +176,7 @@
   </dl>
 
   {#if clip}
-    <h2 class="title2">Saved clip</h2>
-    <!-- svelte-ignore a11y_media_has_caption -->
-    <video
-      bind:this={player}
-      class="player"
-      src={clip.url}
-      controls
-      playsinline
-      muted
-      loop
-      autoplay
-      aria-label="Saved clip"
-      onloadedmetadata={() => setSpeed(speed)}
-    ></video>
-    <div class="row" role="radiogroup" aria-label="Playback speed">
-      {#each SPEEDS as s (s)}
-        <button type="button" role="radio" aria-checked={speed === s} class="seg" class:on={speed === s} onclick={() => setSpeed(s)}
-          >{s}x</button
-        >
-      {/each}
-    </div>
+    <h2 class="title2">Last saved clip</h2>
     <dl class="stats">
       <dt>Length</dt><dd>{fmt(clip.durationSeconds)} s · {clip.frames} frames</dd>
       <dt>Size</dt><dd>{clip.width}×{clip.height} · {mb(clip.bytes)} · turned {clip.rotation}°</dd>
@@ -245,11 +215,6 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
-  }
-
-  .player {
-    border-radius: var(--radius-md);
-    background: var(--surface-1);
   }
 
   .rec {

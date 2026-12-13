@@ -33,6 +33,8 @@ export interface SavedClip {
   height: number
   muxMs: number
   rotation: Rotation
+  /** Start time of every frame, in seconds from 0. Used for exact frame stepping. */
+  frameTimes: Float64Array
 }
 
 export interface CaptureCallbacks {
@@ -72,6 +74,7 @@ export class Capture {
           width: msg.width,
           height: msg.height,
           muxMs: msg.muxMs,
+          frameTimes: msg.frameTimes,
           rotation: msg.rotation,
         })
       }

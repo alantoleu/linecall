@@ -48,6 +48,13 @@ Build the smallest possible test. It doesn't need to look good.
 
 **Done when:** Alan can find the exact bounce frame of a real ball and zoom in on it, on his iPhone.
 
+**Status (Dec 12, 2026):** all 6 items built on branch `phase-2-replay-tools` and checked on a PC with a fake camera (auto-open, frame steps, pinch/pan, double-tap reset, mark + jump, calls). ⏳ Not ticked until the iPhone test. Notes:
+- Frame steps use each frame's real timestamp (sent from the capture worker), not 1/fps, so they don't drift. WebCodecs fallback only if the iPhone steps wrong.
+- Live stays running while you watch a replay (Save never stops recording).
+- Playback opens 5 s before the end, at 0.25x.
+- The control bar sits below the video on a solid fill, not glass (glass is only for over video). Only the zoom badge is glass.
+- Call and mark live in memory until Phase 3 saves clips to IndexedDB.
+
 ## Phase 3: Clips and sharing
 - [ ] ClipStore in IndexedDB (save, list, get, delete) with tests
 - [ ] Clips list: thumbnail, time, line label, call tag; delete with confirmation

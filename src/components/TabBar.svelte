@@ -29,7 +29,7 @@
         role="tab"
         id="tab-{tab.id}"
         aria-selected={selected}
-        aria-controls="screen"
+        aria-controls="screen-{tab.id}"
         class:selected
         onclick={() => onselect(tab.id)}
       >

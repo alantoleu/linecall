@@ -58,5 +58,7 @@ export type FromWorker =
       muxMs: number
       /** Clockwise rotation written into the MP4 */
       rotation: Rotation
+      /** Start time of every frame in the clip, in seconds from 0, in display order */
+      frameTimes: Float64Array
     }
   | { type: 'error'; message: string }
