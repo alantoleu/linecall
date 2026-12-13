@@ -69,6 +69,7 @@ Build the smallest possible test. It doesn't need to look good.
 - [ ] Interruptions: lock screen / app switch → "Recording paused. Tap to resume."
 - [ ] Pause instead of Stop: pausing keeps the last 20 s so you can still Save; Save never stops recording (Alan's feedback, Dec 12)
 - [ ] Live screen for players: no test stats, no resolution picker (auto 1080p, drop to 720p if frames drop); test stats move to a hidden debug view
+  - Built early, Dec 12 (Alan's call-outs), branch `live-screen-redesign`: big Save with Stop stacked under it, glass "Keeping last 20 s" label, auto 1080p with 720p fallback at start, test numbers only with `?debug`. ⏳ iPhone test. Dropping to 720p while recording stays with the health monitor task.
 - [ ] Health monitor: auto-lower resolution if frames drop; heat/battery tips
 - [ ] Keyboard Save trigger; **test with a real Bluetooth page-turner remote** and record the result
 - [ ] PWA: manifest, icons, service worker, offline; install tip card

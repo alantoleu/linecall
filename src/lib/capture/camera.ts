@@ -7,11 +7,6 @@ export interface Resolution {
   height: number
 }
 
-export const RESOLUTIONS: readonly Resolution[] = [
-  { label: '720p', width: 1280, height: 720 },
-  { label: '1080p', width: 1920, height: 1080 },
-]
-
 export const TARGET_FPS = 60
 
 export interface CameraInfo {

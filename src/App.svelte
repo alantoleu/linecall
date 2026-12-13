@@ -2,7 +2,7 @@
   import { DEFAULT_TAB, TABS, type TabId } from './lib/tabs'
   import TabBar from './components/TabBar.svelte'
   import Placeholder from './screens/Placeholder.svelte'
-  import CameraTest from './screens/CameraTest.svelte'
+  import Live from './screens/Live.svelte'
   import Replay from './screens/Replay.svelte'
   import { showClip } from './lib/clips/current.svelte'
   import type { SavedClip } from './lib/capture/camera'
@@ -19,7 +19,7 @@
 <main>
   <!-- Live stays mounted (only hidden) so recording keeps going while you watch a replay. -->
   <div hidden={active !== 'live'}>
-    <CameraTest {onsaved} />
+    <Live {onsaved} />
   </div>
   {#if active !== 'live'}
     {#key current.id}

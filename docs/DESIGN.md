@@ -148,6 +148,8 @@ This is an approximation with CSS. It is not Apple's real material.
   - Camera preview at full width.
   - A glass capsule at the top shows the recording dot and "Keeping last 20 s · 60 fps".
   - A huge Save button at the bottom: Accent fill, Ink label, 72px minimum height.
+  - Stop sits under Save, stacked, as a smaller secondary button (44px, Paper 12% fill). Alan, Dec 12.
+  - No resolution picker: the app picks 1080p, or 720p if the phone can't. No test numbers for players; they show only when the link ends in `?debug`. Alan, Dec 12.
 - **Replay:**
   - The video fills the width.
   - Below it, a glass control bar: frame back, play/pause, frame forward, speed (1x / 0.5x / 0.25x), zoom reset.
