@@ -38,16 +38,21 @@
   }
 
   /**
-   * Waits until the preview stops changing size. The camera can start small and switch to its
+   * Waits until the preview stops changing size (0.5 s with no change). The camera can start small and switch to its
    * real size (and turn upright) a moment after it starts playing; each change resets the wait.
    */
   function settlePreview() {
     if (previewReady) return
     clearTimeout(settleTimer)
     settleTimer = window.setTimeout(() => {
-      if (preview?.videoWidth) previewReady = true
-      else settlePreview()
-    }, 300)
+      const v = preview
+      if (!v?.videoWidth) return settlePreview()
+      // Nudge the layout so Safari redraws the camera layer at the box size before we show it.
+      v.style.width = 'calc(100% - 1px)'
+      void v.offsetWidth
+      v.style.width = ''
+      requestAnimationFrame(() => requestAnimationFrame(() => (previewReady = true)))
+    }, 500)
   }
   let capture: Capture | null = null
 
