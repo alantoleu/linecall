@@ -17,9 +17,12 @@
 </script>
 
 <main>
-  <!-- Live stays mounted (only hidden) so recording keeps going while you watch a replay. -->
-  <div hidden={active !== 'live'}>
-    <Live {onsaved} />
+  <!--
+    Live stays mounted so recording keeps going while you watch a replay.
+    It is hidden without display:none: iPhone Safari shrinks a camera preview that comes back from display:none.
+  -->
+  <div class="live-layer" class:away={active !== 'live'} aria-hidden={active !== 'live'} inert={active !== 'live'}>
+    <Live {onsaved} visible={active === 'live'} />
   </div>
   {#if active !== 'live'}
     {#key current.id}
@@ -35,6 +38,15 @@
 <TabBar {active} onselect={(id) => (active = id)} />
 
 <style>
+  /* Off screen but still laid out at full size, so the preview never has to resize. */
+  .live-layer.away {
+    position: fixed;
+    inset: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: -1;
+  }
+
   main {
     min-height: 100dvh;
     padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));

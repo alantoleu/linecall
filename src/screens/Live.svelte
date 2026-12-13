@@ -14,7 +14,7 @@
   /** Test numbers show only when the link ends in ?debug */
   const debug = new URLSearchParams(location.search).has('debug')
 
-  let { onsaved }: { onsaved: (clip: SavedClip) => void } = $props()
+  let { onsaved, visible = true }: { onsaved: (clip: SavedClip) => void; visible?: boolean } = $props()
 
   let preview: HTMLVideoElement
   let capture: Capture | null = null
@@ -31,6 +31,11 @@
   let saveStartedAt = 0
   /** Camera picture shape (width / height) as shown in the preview, or 0 before the camera starts */
   let aspect = $state(0)
+
+  // Coming back to Live: make sure the preview is playing (Safari may pause video it can't see).
+  $effect(() => {
+    if (visible && recording && preview?.paused) void preview.play().catch(() => {})
+  })
 
   function onPreviewSize() {
     aspect = preview?.videoWidth && preview.videoHeight ? preview.videoWidth / preview.videoHeight : 0
