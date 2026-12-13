@@ -353,6 +353,20 @@
     flex: none;
   }
 
+  /* No clip yet: same layout as the other large-title screens (Setup, Clips). */
+  .empty {
+    padding: calc(var(--nav-bar-height) - var(--space-2)) var(--margin) 0;
+  }
+
+  .empty h1 {
+    margin: 0 0 var(--space-2);
+  }
+
+  .empty p {
+    margin: 0 0 var(--space-3);
+    max-width: 34em;
+  }
+
   .stage {
     position: absolute;
     inset: 0;
