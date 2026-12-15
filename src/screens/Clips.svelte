@@ -60,7 +60,7 @@
   }
 </script>
 
-<div class="screen" id="screen-clips" role="tabpanel" aria-labelledby="tab-clips">
+<div class="screen scroll-screen" id="screen-clips" role="tabpanel" aria-labelledby="tab-clips">
   <h1 class="large-title">Clips</h1>
 
   {#if library.error}

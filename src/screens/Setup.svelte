@@ -76,7 +76,7 @@
   ])
 </script>
 
-<div class="screen" id="screen-setup" role="tabpanel" aria-labelledby="tab-setup">
+<div class="screen scroll-screen" id="screen-setup" role="tabpanel" aria-labelledby="tab-setup">
   <h1 class="large-title">Setup</h1>
 
   <h2 class="section">Line the camera faces</h2>
