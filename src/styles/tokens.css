@@ -206,3 +206,14 @@ button {
     --top-bar-height: 0px;
   }
 }
+
+/*
+  Screens taller than the phone (Setup, Clips) scroll inside their own box, not the whole page.
+  When the page itself scrolls, iPhone Safari shrinks its toolbar and the fixed top bar slides down,
+  letting the content show above it (Alan's screenshots, Dec 15).
+*/
+.scroll-screen {
+  height: calc(100dvh - var(--tab-bar-height) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: none;
+}

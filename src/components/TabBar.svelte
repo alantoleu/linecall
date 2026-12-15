@@ -1,8 +1,6 @@
 <script lang="ts">
   import { TABS, type TabId } from '../lib/tabs'
   // Heroicons (MIT): outline by default, solid for the selected tab
-  import viewfinder from '../icons/viewfinder-circle.svg?raw'
-  import viewfinderSolid from '../icons/viewfinder-circle-solid.svg?raw'
   import videoCamera from '../icons/video-camera.svg?raw'
   import videoCameraSolid from '../icons/video-camera-solid.svg?raw'
   import playCircle from '../icons/play-circle.svg?raw'
@@ -13,7 +11,6 @@
   let { active, onselect }: { active: TabId; onselect: (id: TabId) => void } = $props()
 
   const icons: Record<TabId, { outline: string; solid: string }> = {
-    setup: { outline: viewfinder, solid: viewfinderSolid },
     live: { outline: videoCamera, solid: videoCameraSolid },
     replay: { outline: playCircle, solid: playCircleSolid },
     clips: { outline: film, solid: filmSolid },
@@ -54,7 +51,8 @@
 
   [role='tablist'] {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     max-width: 40rem;
     margin: 0 auto;
   }

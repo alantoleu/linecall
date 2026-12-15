@@ -1,17 +1,23 @@
 <script lang="ts">
   // Live: the phone on the fence. Shows the camera as soon as it opens (like the Camera app),
-  // then Start keeps the last 20 seconds and one big button saves them.
+  // then Start keeps the last 60 seconds and one big button saves them.
   import { onDestroy, tick, untrack } from 'svelte'
   import { Capture, type CameraInfo, type SavedClip } from '../lib/capture/camera'
   import { startBestQuality } from '../lib/capture/quality'
   import type { CaptureStats } from '../lib/capture/protocol'
   import { allowScreenOff, keepScreenOn } from '../lib/device/wakeLock'
   import DebugStats from '../components/DebugStats.svelte'
+  import { setup } from '../lib/setup/setup.svelte'
+  import { lineLabel } from '../lib/setup/line'
+  import SetupSheet from '../components/SetupSheet.svelte'
+  import chevronDown from '../icons/chevron-down-mini.svg?raw'
   // Heroicons (MIT)
   import saveIcon from '../icons/backward-solid.svg?raw'
+  import pauseIcon from '../icons/pause-solid.svg?raw'
+  import resumeIcon from '../icons/play-solid.svg?raw'
 
-  const KEEP_SECONDS = 24
-  const SAVE_SECONDS = 20
+  const KEEP_SECONDS = 64
+  const SAVE_SECONDS = 60
   /** Test numbers show only when the link ends in ?debug */
   const debug = new URLSearchParams(location.search).has('debug')
 
@@ -62,12 +68,19 @@
   let starting = $state(false)
   let saving = $state(false)
   let leftApp = $state(false)
+  /**
+   * Paused: not recording, but the last 20 s are still kept, so Save still works (Alan, Dec 12).
+   * Pause, locking the phone and switching apps all pause. Resume starts afresh.
+   */
+  let paused = $state(false)
   let info = $state<CameraInfo | null>(null)
   let stats = $state<CaptureStats | null>(null)
   let clip = $state<SavedClip | null>(null)
   let saveMs = $state(0)
   let error = $state('')
   let saveStartedAt = 0
+  /** Setup is a sheet over Live. It opens by itself until a line has been picked. */
+  let setupOpen = $state(setup.line === null)
 
   const fps = $derived(Math.round(stats?.fps || info?.actualFps || 0))
 
@@ -134,6 +147,7 @@
   }
 
   function closeCamera() {
+    if (recording) pause()
     capture?.stop()
     cameraOn = false
     recording = false
@@ -145,6 +159,7 @@
     error = ''
     leftApp = false
     starting = true
+    paused = false
     try {
       const frameSource = await capture.startRecording(KEEP_SECONDS)
       if (info) info = { ...info, frameSource }
@@ -164,12 +179,22 @@
     return `The camera didn't start. ${e instanceof Error ? e.message : String(e)}`
   }
 
-  /** Stops recording. The preview stays on so you can still aim. */
-  function stop() {
-    capture?.stopRecording()
+  /**
+   * Stops recording but keeps what was recorded: the worker holds its buffer until the next start.
+   * The preview stays on so you can still aim. Stats stay too: Save needs the frame size to turn the clip upright.
+   */
+  function pause() {
+    capture?.stopRecording(stats?.width ?? 0, stats?.height ?? 0)
     recording = false
-    stats = null
+    paused = (stats?.bufferSeconds ?? 0) > 0.5
     allowScreenOff()
+  }
+
+  /** Throws the paused video away and goes back to "Not recording". */
+  function discard() {
+    capture?.discard()
+    paused = false
+    leftApp = false
   }
 
   function save() {
@@ -224,9 +249,17 @@
         </p>
       </div>
     {:else if cameraOn}
+      <!-- Framing guide: put the court line on it. Hidden while recording, so nothing covers the view. -->
+      <div class="guide" aria-hidden="true"></div>
       <div class="pills">
-        <p class="pill glass" role="status">{leftApp ? 'Stopped when you left the app' : 'Not recording'}</p>
+        <p class="pill glass" role="status">
+          {leftApp ? 'Paused when you left the app' : paused ? `Paused · last ${SAVE_SECONDS} s kept` : 'Not recording'}
+        </p>
+        <button type="button" class="pill glass line-btn" aria-label="Line: {lineLabel(setup.line) || 'not set'}. Open setup." onclick={() => (setupOpen = true)}>
+          {lineLabel(setup.line) || 'Set up'}<span class="chev" aria-hidden="true">{@html chevronDown}</span>
+        </button>
       </div>
+      <p class="guide-tip pill glass">Put the {lineLabel(setup.line).toLowerCase() || 'court line'} on the guide</p>
     {:else if !opening}
       <div class="hint">
         <p class="headline">Point the phone at the line</p>
@@ -238,12 +271,27 @@
 
   <div class="actions">
     {#if error}<p class="error" role="alert">{error}</p>{/if}
-    {#if recording}
+    {#if recording || paused}
       <button type="button" class="save" onclick={save} disabled={saving} aria-label="Save last {SAVE_SECONDS} seconds">
         <span class="icon" aria-hidden="true">{@html saveIcon}</span>
         {saving ? 'Saving…' : `Save last ${SAVE_SECONDS} s`}
       </button>
-      <button type="button" class="secondary-btn" onclick={stop}>Stop</button>
+      {#if recording}
+        <button type="button" class="secondary-btn" onclick={pause}>
+          <span class="icon sm" aria-hidden="true">{@html pauseIcon}</span>Pause
+        </button>
+      {:else if cameraOn}
+        <button type="button" class="secondary-btn" onclick={start} disabled={starting}>
+          <span class="icon sm" aria-hidden="true">{@html resumeIcon}</span>{starting ? 'Starting…' : 'Resume recording'}
+        </button>
+      {:else}
+        <button type="button" class="secondary-btn" onclick={openCamera} disabled={opening}>
+          {opening ? 'Opening camera…' : 'Turn on camera'}
+        </button>
+      {/if}
+      {#if paused}
+        <button type="button" class="text-btn" onclick={discard} disabled={saving}>Discard last {SAVE_SECONDS} s</button>
+      {/if}
     {:else if cameraOn}
       <button type="button" class="save" onclick={start} disabled={starting}>
         {starting ? 'Starting…' : 'Start recording'}
@@ -254,6 +302,8 @@
       </button>
     {/if}
   </div>
+
+  <SetupSheet open={setupOpen && visible} onclose={() => (setupOpen = false)} />
 
   {#if debug}<DebugStats {info} {stats} {clip} {saveMs} {preview} />{/if}
 </div>
@@ -290,6 +340,47 @@
 
   .video-frame video.ready {
     opacity: 1;
+  }
+
+  /* A thin dashed Paper line down the middle (DESIGN.md: framing guide). */
+  .guide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    margin-left: -1px;
+    background: repeating-linear-gradient(to bottom, var(--paper) 0 12px, transparent 12px 20px);
+    opacity: 0.8;
+    pointer-events: none;
+  }
+
+  .guide-tip {
+    position: absolute;
+    bottom: var(--space-2);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .line-btn {
+    color: var(--paper);
+    font-family: inherit;
+  }
+
+  .chev {
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin-right: -4px;
+  }
+
+  .chev :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   .dot {
@@ -349,6 +440,10 @@
   }
 
   .secondary-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
     min-height: 50px;
     border: 0;
     border-radius: var(--radius-md);
@@ -379,6 +474,22 @@
     display: block;
     width: 22px;
     height: 22px;
+  }
+
+  /* Quiet third choice while paused, so it is never hit by mistake instead of Save. */
+  .text-btn {
+    min-height: 44px;
+    margin-top: calc(var(--space-1) * -1);
+    border: 0;
+    background: transparent;
+    color: var(--label-secondary);
+    font-size: var(--subhead-size);
+    font-weight: 600;
+  }
+
+  .icon.sm {
+    width: 18px;
+    height: 18px;
   }
 
   .icon :global(svg) {

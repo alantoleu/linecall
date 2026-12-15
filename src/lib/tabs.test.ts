@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_TAB, TABS } from './tabs'
 
 describe('tabs', () => {
-  it('has 4 tabs in the order Setup, Live, Replay, Clips', () => {
-    expect(TABS.map((t) => t.label)).toEqual(['Setup', 'Live', 'Replay', 'Clips'])
+  it('has 3 tabs in the order Live, Replay, Clips', () => {
+    expect(TABS.map((t) => t.label)).toEqual(['Live', 'Replay', 'Clips'])
   })
 
   it('has unique ids and a summary for every tab', () => {

@@ -6,7 +6,7 @@ Changed Dec 12: Plus Jakarta Sans (self-hosted) and Heroicons replace the system
 
 ## 1. Overview
 
-Linecall is a free, open-source **web app** that settles pickleball line calls among friends. Open it in the phone's browser and set the phone on the fence. It records nonstop but keeps only the last ~20 seconds. After a close call, a player taps Save. Then everyone reviews the bounce in slow motion, frame by frame, zoomed in on the line.
+Linecall is a free, open-source **web app** that settles pickleball line calls among friends. Open it in the phone's browser and set the phone on the fence. It records nonstop but keeps only the last ~60 seconds (was 20 s; Alan, Dec 15). After a close call, a player taps Save. Then everyone reviews the bounce in slow motion, frame by frame, zoomed in on the line.
 
 **One sentence:** Settle the line call in ten seconds.
 
@@ -40,9 +40,9 @@ See `docs/RESEARCH.md`.
 ## 5. MVP scope
 
 ### In v1
-1. **Setup:** pick which line the camera faces (label only: sideline, baseline or kitchen line). Show a framing guide and a checklist (camera allowed, screen stays awake, battery tip, "Add to Home Screen" tip).
-2. **Live recording:** a rolling buffer keeps the last ~20 s. Target is 60 fps at 720p or higher (measured on the device, not assumed). The screen stays awake, and a recording indicator is always visible.
-3. **Save replay:** a big on-screen button saves the last ~20 s as a clip without stopping recording. A Bluetooth remote trigger is included if Phase 4 testing confirms it works (see F11).
+1. **Setup:** a sheet over Live (Dec 15). Pick which line the camera faces (label only: sideline, baseline or kitchen line) and see on a court diagram where to mount the phone. Live shows a framing guide line before recording. Tips (battery, heat, Add to Home Screen) appear where they matter, not as a checklist.
+2. **Live recording:** a rolling buffer keeps the last ~60 s. Target is 60 fps at 720p or higher (measured on the device, not assumed). The screen stays awake, and a recording indicator is always visible.
+3. **Save replay:** a big on-screen button saves the last ~60 s as a clip without stopping recording. A Bluetooth remote trigger is included if Phase 4 testing confirms it works (see F11).
 4. **Replay:**
    - play/pause and speeds 1x / 0.5x / 0.25x
    - frame step back/forward and a scrubber
@@ -68,9 +68,9 @@ See the Backlog in `docs/TASKS.md`. New ideas go there.
 | ID | Requirement |
 |---|---|
 | F1 | Requests the back camera at 60 fps and 1280×720 or higher, and shows the **actual** fps and resolution the browser delivers |
-| F2 | Only the most recent ~20–24 s of encoded video is kept in memory while recording |
+| F2 | Only the most recent ~60–64 s of encoded video is kept in memory while recording |
 | F3 | Saving a clip never interrupts recording |
-| F4 | A saved clip is a standard MP4 file containing the ~20 s before the tap |
+| F4 | A saved clip is a standard MP4 file containing the ~60 s before the tap |
 | F5 | Replay supports 0.25x, 0.5x, 1x, single-frame stepping and scrubbing |
 | F6 | Pinch zoom up to 6x with pan; double-tap resets |
 | F7 | User can mark the bounce frame; "Jump to mark" seeks to it and zooms 2x |
@@ -97,7 +97,7 @@ See the Backlog in `docs/TASKS.md`. New ideas go there.
 
 ## 8. User flows
 
-1. **First visit:** open link → short welcome → "Allow camera" → Setup (choose line, frame it) → tip: Add to Home Screen → Start.
+1. **First visit:** open link → short welcome → "Allow camera" → Live opens with the Setup sheet (choose line, see where to mount) → frame it on the guide → tip: Add to Home Screen → Start.
 2. **During play:** Live screen recording → close call → walk over and tap Save (or press the remote) → keep playing.
 3. **Review:** Replay opens on the new clip → scrub/step to the bounce → zoom → tap In / Out / Replay → share if wanted → back to Live (recording continues).
 4. **After the session:** Clips → share favorites (Save Video to Photos) → delete the rest.
@@ -110,14 +110,14 @@ See `docs/DESIGN.md`. In short:
 - Heroicons
 - dark-only, with four colors
 - glass-style controls over video
-- bottom tab bar: Setup · Live · Replay · Clips
+- bottom tab bar: Live · Replay · Clips (Setup is a sheet over Live, Dec 15)
 
 
 ## 10. Acceptance criteria for v1
 
 - [ ] Phase 1 go/no-go passed: measured ≥55 fps at ≥720p on Alan's iPhone (see TASKS.md)
 - [ ] On a real iPhone, recording runs 30+ minutes without crashing, overheating badly or growing memory
-- [ ] Saved clips contain the ~20 s before the tap, play in the app, and save to Photos through the share sheet
+- [ ] Saved clips contain the ~60 s before the tap, play in the app, and save to Photos through the share sheet
 - [ ] Works on at least one Android phone in Chrome
 - [ ] Frame stepping and zoom are clear enough to judge a ball on the line
 - [ ] Only the four colors are used; icons come from Heroicons only; the UI is dark-only

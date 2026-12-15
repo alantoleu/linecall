@@ -1,6 +1,8 @@
 // The clip on the Replay screen, and the kept clips in the Clips tab.
 // A new Save replaces the clip on Replay. Only clips the player taps Keep on are stored on the phone.
 import type { SavedClip } from '../capture/camera'
+import { setup } from '../setup/setup.svelte'
+import type { LineId } from '../setup/line'
 import { ClipStore, IdbBackend, requestPersist, storageInfo, type Call, type ClipMeta } from './clipStore'
 
 export type { Call }
@@ -10,6 +12,8 @@ export interface Clip extends SavedClip {
   call: Call
   /** Start time of the marked bounce frame, in seconds, or null */
   bounceTime: number | null
+  /** The line picked in Setup when the clip was saved */
+  line: LineId | null
   /** The clip's id in Clips once it is kept, or null */
   keptId: string | null
 }
@@ -36,7 +40,7 @@ function setClip(next: Clip) {
 
 /** Makes a newly saved clip the one on the Replay screen and frees the old one's memory. */
 export function showClip(saved: SavedClip) {
-  setClip({ ...saved, createdAt: Date.now(), call: 'none', bounceTime: null, keptId: null })
+  setClip({ ...saved, createdAt: Date.now(), call: 'none', bounceTime: null, line: setup.line, keptId: null })
 }
 
 /** Stores the clip on Replay so it shows in Clips. */
@@ -48,6 +52,7 @@ export async function keepClip() {
       createdAt: c.createdAt,
       call: c.call,
       bounceTime: c.bounceTime,
+      line: c.line,
       bytes: c.bytes,
       durationSeconds: c.durationSeconds,
       frames: c.frames,
@@ -111,6 +116,7 @@ export async function openKept(id: string): Promise<boolean> {
     createdAt: meta.createdAt,
     call: meta.call,
     bounceTime: meta.bounceTime,
+    line: meta.line ?? null,
     keptId: meta.id,
   })
   return true

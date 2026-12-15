@@ -2,7 +2,6 @@
   import { DEFAULT_TAB, TABS, type TabId } from './lib/tabs'
   import TabBar from './components/TabBar.svelte'
   import TopBar from './components/TopBar.svelte'
-  import Placeholder from './screens/Placeholder.svelte'
   import Live from './screens/Live.svelte'
   import Replay from './screens/Replay.svelte'
   import Clips from './screens/Clips.svelte'
@@ -34,8 +33,6 @@
         <Replay onback={() => (active = 'live')} />
       {:else if current.id === 'clips'}
         <Clips onopen={() => (active = 'replay')} />
-      {:else}
-        <Placeholder tab={current} />
       {/if}
     {/key}
   {/if}

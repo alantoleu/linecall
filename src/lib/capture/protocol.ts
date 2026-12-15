@@ -18,6 +18,8 @@ export type ToWorker =
   /** rotationHint: clockwise degrees the screen thinks the clip needs (used if frames don't say). */
   | { type: 'save'; seconds: number; rotationHint: Rotation }
   | { type: 'stop' }
+  /** Throws away what was kept (after a pause). */
+  | { type: 'discard' }
 
 export interface CaptureStats {
   /** Frames received in the last second */

@@ -75,18 +75,29 @@ Build the smallest possible test. It doesn't need to look good.
 - [x] "Linecall" top bar with the app icon mark, hairline at the bottom, hidden sideways. Alan picked the look from screenshots, Dec 13. Needs a look on iPhone (safe area under the notch / Dynamic Island).
 
 ## Phase 4: Court-ready
-- [ ] Setup screen: line picker, framing guide, checklist
-- [ ] Clips rows show the line label once the line picker exists (moved from Phase 3)
+- [ ] Setup: line picker, framing guide, where to mount
+  - Dec 15 (Alan asked for research, then left the pick to Claude): Setup is a **sheet over Live**, not a tab. Tabs are now Live · Replay · Clips and the app opens on Live. Why: Apple's HIG keeps tabs for the sections people use most, NN/g says sheets suit short tasks that need the background in view, and framing must be checked on the live camera. Built on branch `phase-4-setup`, PC-checked with a fake camera. Needs phone test.
+  - Sheet: line picker (Sideline / Baseline / Kitchen line, remembered), a court seen from above with the line in Accent and the phone on the fence, one mount tip, Done. Opens by itself until a line is picked; the line pill on Live ("Baseline ▾") opens it again.
+  - Live, while not recording: dashed guide line down the middle and "Put the baseline on the guide".
+  - The old checklist moved to where each item matters: camera errors on Live, wake lock is automatic, battery and heat tips go to the health monitor, Add to Home Screen goes to the PWA install card.
+- [ ] Clips rows show the line label once the line picker exists (moved from Phase 3). Built Dec 13 (new clips only). Needs phone test.
+- [ ] Top bar stays put when Setup/Clips scroll (Alan's screenshots, Dec 15): long screens scroll inside their own box (`.scroll-screen`). Needs phone test.
 - [ ] Landscape (phone sideways): Live and Replay get a side-by-side layout, and clips record the right way up. Many players film sideways (Alan, Dec 12)
   - Layout built early on branch `live-screen-redesign`. ✅ Alan: looks right on iPhone, Dec 12. Not ticked: test a sideways clip with the phone turned both ways (left and right).
-- [ ] Wake lock (screen stays on); re-request on return
-- [ ] Interruptions: lock screen / app switch → "Recording paused. Tap to resume."
-- [ ] Pause instead of Stop: pausing keeps the last 20 s so you can still Save; Save never stops recording (Alan's feedback, Dec 12)
+- [ ] Wake lock (screen stays on); re-request on return. Already built in Phase 2 (`src/lib/device/wakeLock.ts`, on while recording). Needs the 45-minute phone test.
+- [x] Interruptions: lock screen / app switch → "Recording paused. Tap to resume." ✅ Alan ran the pause / lock / resume steps on iPhone, Dec 15. Not covered: a phone call during recording.
+  - Built Dec 15 (branch `phase-4-setup`): leaving the app pauses; back on Live the pill says "Paused when you left the app", Save still saves the 20 s before you left, and Resume recording starts again. PC-checked with a fake camera and a simulated app switch. Needs phone test (lock screen, app switch, phone call).
+- [x] Pause instead of Stop: pausing keeps the last 20 s so you can still Save; Save never stops recording (Alan's feedback, Dec 12). ✅ iPhone, Dec 15.
+  - Discard while paused (Alan asked, Dec 15): "Discard last 60 s" clears the kept video. ✅ Alan saw it on iPhone, Dec 15.
+  - Built Dec 15: Stop is now Pause. The capture worker already kept its buffer after stopping, so Save works while paused; the clip's turn is remembered at pause time so it stays upright even with the camera off. PC-checked. Needs phone test, incl. a portrait clip saved after locking the phone.
 - [ ] Live screen for players: no test stats, no resolution picker (auto 1080p, drop to 720p if frames drop); test stats move to a hidden debug view
   - Built early, Dec 12 (Alan's call-outs), branch `live-screen-redesign`: big Save with Stop stacked under it, glass "Keeping last 20 s" label, auto 1080p with 720p fallback at start, test numbers only with `?debug`. ✅ Alan checked on iPhone, Dec 12 (incl. the preview-shrink fix). Dropping to 720p while recording stays with the health monitor task.
+- [x] Keep 60 s instead of 20 s (Alan, Dec 15): players finish the rally and argue before anyone taps Save. ✅ iPhone, Dec 15 (Alan: works as described). Still to watch in the 45-minute session: memory, heat, Save speed.
+- [x] Replay finds the moment in a 60 s clip: filmstrip of 10 pictures behind the scrubber (Accent bar handle) and −5 s / +5 s buttons (Alan, Dec 15). ✅ iPhone, Dec 15.
 - [ ] Health monitor: auto-lower resolution if frames drop; heat/battery tips
 - [ ] Keyboard Save trigger; **test with a real Bluetooth page-turner remote** and record the result
 - [ ] PWA: manifest, icons, service worker, offline; install tip card
+  - Also add `<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">` so Safari's Share sheet preview uses the big icon instead of the small favicon on a white tile (Alan saw this Dec 14). Not verified: check on iPhone after.
 
 **Done when:** a 45-minute real session runs with the phone on the fence and no surprises.
 
@@ -102,6 +113,7 @@ Build the smallest possible test. It doesn't need to look good.
 - [ ] Log issues with the label `friend-test`; fix the top 3
 
 ## Backlog (not v1)
+- Whole-game recording for review after play (about 3 GB per 45 min at 1080p60; the Camera app already does it). Considered Dec 15, not v1.
 - Automatic bounce detection (vision)
 - Second phone for another angle
 - Session highlight reel
