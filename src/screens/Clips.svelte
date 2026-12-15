@@ -90,14 +90,21 @@
                 {#if c.call !== 'none'}
                   <span class="tag {c.call}">{callLabel[c.call]}</span>
                 {/if}
-                {#if c.line}{lineLabel(c.line)} · {/if}{Math.round(c.durationSeconds)} s · {formatBytes(c.bytes)}
+                <!-- Each part stays on one line ("4 s", never "4" and "s"), so large text wraps between them. -->
+                <span>
+                  {#if c.line}<span class="part">{lineLabel(c.line)} ·</span> {/if}<span class="part"
+                    >{Math.round(c.durationSeconds)} s ·</span
+                  >
+                  <span class="part">{formatBytes(c.bytes)}</span>
+                </span>
               </span>
             </span>
           </button>
-          <button type="button" class="icon-btn" aria-label="Share or save to Photos" onclick={() => share(c)}>
+          <!-- Each label names its clip, so a screen reader's list of buttons isn't "Share, Share, Share". -->
+          <button type="button" class="icon-btn" aria-label="Share the clip from {clipTime(c.createdAt)}" onclick={() => share(c)}>
             <span class="icon" aria-hidden="true">{@html shareIcon}</span>
           </button>
-          <button type="button" class="icon-btn" aria-label="Delete clip" onclick={() => remove(c)}>
+          <button type="button" class="icon-btn" aria-label="Delete the clip from {clipTime(c.createdAt)}" onclick={() => remove(c)}>
             <span class="icon" aria-hidden="true">{@html trashIcon}</span>
           </button>
         </li>
@@ -222,6 +229,10 @@
     line-height: var(--footnote-leading);
     color: var(--label-secondary);
     font-variant-numeric: tabular-nums;
+  }
+
+  .part {
+    white-space: nowrap;
   }
 
   /* Same colors as the call buttons in Replay. */

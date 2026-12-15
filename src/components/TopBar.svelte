@@ -35,7 +35,8 @@
     align-items: center;
     gap: 6px;
     margin: 0;
-    font-size: var(--headline-size);
+    /* Grows with large text up to 22px, so it always fits the 44pt bar (iOS caps its nav bar titles the same way). */
+    font-size: min(var(--headline-size), 22px);
     line-height: var(--body-leading);
     font-weight: 700;
     letter-spacing: -0.01em;

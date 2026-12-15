@@ -242,7 +242,10 @@
 
   // A Bluetooth page-turner remote (or a keyboard) saves, like tapping Save. Only on Live, with something to save.
   function onKey(e: KeyboardEvent) {
-    if (!visible || setupOpen || !(recording || paused) || !isSaveKey(e)) return
+    // Someone using a keyboard (a control shows its focus ring) keeps Enter, Space and the arrows for that control.
+    const el = document.activeElement
+    const keyboardFocus = !!el && el !== document.body && el.matches(':focus-visible')
+    if (e.defaultPrevented || !visible || setupOpen || !(recording || paused) || !isSaveKey(e, keyboardFocus)) return
     e.preventDefault()
     // A focused button (Pause) would also react to Space or Enter when the key comes back up.
     ;(document.activeElement as HTMLElement | null)?.blur?.()
@@ -259,6 +262,7 @@
 </script>
 
 <div class="screen" class:debug id="screen-live" role="tabpanel" aria-labelledby="tab-live">
+  <h1 class="visually-hidden">Live</h1>
   <div class="video-area">
   <div class="video-frame">
     {#key previewKey}
@@ -277,9 +281,12 @@
 
     {#if recording}
       <div class="pills">
-        <p class="pill glass" role="status">
+        <!-- The frame rate changes every second: kept out of what a screen reader announces. -->
+        <p class="pill glass status" role="status">
           <span class="dot" aria-hidden="true"></span>
-          Keeping last {SAVE_SECONDS} s{fps ? ` · ${fps} fps` : ''}
+          <span><span class="visually-hidden">Recording. </span>Keeping last {SAVE_SECONDS} s<span aria-hidden="true"
+              >{fps ? ` · ${fps} fps` : ''}</span
+            ></span>
         </p>
       </div>
       {#if struggling}
@@ -293,7 +300,7 @@
       <!-- Framing guide: put the court line on it. Hidden while recording, so nothing covers the view. -->
       <div class="guide" aria-hidden="true"></div>
       <div class="pills">
-        <p class="pill glass" role="status">
+        <p class="pill glass status" role="status">
           {leftApp ? 'Paused when you left the app' : paused ? `Paused · last ${SAVE_SECONDS} s kept` : 'Not recording'}
         </p>
         <button type="button" class="pill glass line-btn" aria-label="Line: {lineLabel(setup.line) || 'not set'}. Open setup." onclick={() => (setupOpen = true)}>
@@ -409,14 +416,28 @@
     line-height: var(--subhead-leading);
   }
 
+  /* Large text: the tip and the status pills wrap onto more lines instead of running off the video. */
   .guide-tip {
     position: absolute;
     bottom: var(--gap-related);
     left: 50%;
     transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 2 * var(--gap-related));
     margin: 0;
-    white-space: nowrap;
+    white-space: normal;
+    text-align: center;
     pointer-events: none;
+  }
+
+  .status,
+  .guide-tip {
+    padding-block: var(--space-1);
+  }
+
+  .status {
+    max-width: 100%;
+    white-space: normal;
   }
 
   .line-btn {

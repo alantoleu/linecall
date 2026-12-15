@@ -5,6 +5,7 @@
   import { LINES } from '../lib/setup/line'
   import { MOUNT_TIP } from '../lib/setup/court'
   import { pickLine, setup } from '../lib/setup/setup.svelte'
+  import { rovingTarget } from '../lib/a11y/roving'
   // Heroicons (MIT)
   import closeIcon from '../icons/x-mark.svg?raw'
 
@@ -23,6 +24,15 @@
     } else if (!open && dialog.open) dialog.close()
   })
 
+  // Keyboard: like radio buttons, the line picker is one Tab stop and the arrow keys pick the next line.
+  function onLineKey(e: KeyboardEvent) {
+    const next = rovingTarget(Math.max(0, LINES.findIndex((l) => l.id === setup.line)), LINES.length, e.key)
+    if (next === null) return
+    e.preventDefault()
+    pickLine(LINES[next].id)
+    document.getElementById(`line-${LINES[next].id}`)?.focus()
+  }
+
   // Tapping the dimmed camera above the sheet closes it, like an iOS sheet.
   function onclick(e: MouseEvent) {
     if (e.target === dialog) onclose()
@@ -40,13 +50,16 @@
 
     <p class="label" id="line-label">Line to film</p>
     <div class="segmented" role="radiogroup" aria-labelledby="line-label">
-      {#each LINES as l (l.id)}
+      {#each LINES as l, i (l.id)}
         <button
           type="button"
           role="radio"
+          id="line-{l.id}"
+          tabindex={setup.line === l.id || (!setup.line && i === 0) ? 0 : -1}
           aria-checked={setup.line === l.id}
           class:selected={setup.line === l.id}
-          onclick={() => pickLine(l.id)}>{l.label}</button
+          onclick={() => pickLine(l.id)}
+          onkeydown={onLineKey}>{l.label}</button
         >
       {/each}
     </div>
@@ -162,10 +175,10 @@
   }
 
   /* iOS segmented control: one rounded track, the chosen segment in Accent. */
+  /* Equal segments; with large text, a name that doesn't fit wraps, or the last segment moves to a second row. */
   .segmented {
-    display: grid;
-    grid-auto-columns: 1fr;
-    grid-auto-flow: column;
+    display: flex;
+    flex-wrap: wrap;
     gap: 2px;
     padding: 2px;
     border-radius: var(--radius-sm);
@@ -173,6 +186,8 @@
   }
 
   .segmented button {
+    flex: 1 1 0;
+    min-width: min-content;
     min-height: 40px;
     padding: 0 var(--space-1);
     border: 0;

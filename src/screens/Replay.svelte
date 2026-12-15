@@ -301,6 +301,7 @@
       <p class="body secondary">Open Live, start the camera, and tap Save after a close call. The replay opens here.</p>
     </div>
   {:else}
+    <h1 class="visually-hidden">Replay</h1>
     <div class="video-area">
     {#key clip.url}
       <div class="video-frame">
@@ -346,8 +347,7 @@
             type="button"
             class="pill glass keep"
             class:kept={clip.keptId}
-            aria-pressed={!!clip.keptId}
-            aria-label={clip.keptId ? 'Kept in Clips. Tap to remove.' : 'Keep this clip in Clips'}
+            aria-label={clip.keptId ? 'Kept in Clips. Remove from Clips' : 'Keep in Clips'}
             disabled={busy}
             onclick={toggleKeep}
           >
@@ -439,7 +439,13 @@
     </div>
 
     <div class="row">
-      <button type="button" class="btn" class:on={onMark} aria-pressed={onMark} onclick={markBounce}>
+      <button
+        type="button"
+        class="btn"
+        class:on={onMark}
+        aria-label={onMark ? 'Bounce marked on this frame. Remove mark' : undefined}
+        onclick={markBounce}
+      >
         <span class="icon sm" aria-hidden="true">{@html onMark ? pinSolidIcon : pinIcon}</span>
         {onMark ? 'Marked' : 'Mark bounce'}
       </button>
@@ -740,7 +746,11 @@
     margin-top: var(--gap-related);
   }
 
+  /* Looks 36px tall; the touch target is 44pt (::before). "−5 s" never breaks onto two lines. */
   .jump {
+    position: relative;
+    flex: none;
+    white-space: nowrap;
     min-width: var(--touch-min);
     min-height: 36px;
     padding: 0 var(--space-2);
@@ -750,6 +760,12 @@
     font-size: var(--footnote-size);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+  }
+
+  .jump::before {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
   }
 
   .mark {
@@ -783,13 +799,17 @@
     margin: var(--gap-rows) var(--margin) 0;
   }
 
+  /* Large text: if the icon and the word don't fit side by side, the word goes under the icon. */
   .btn,
   .call {
     flex: 1;
+    min-width: 0;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: var(--space-2);
+    gap: 2px var(--space-2);
+    text-align: center;
     min-height: var(--touch-min);
     padding: var(--space-2);
     border-radius: var(--radius-md);
