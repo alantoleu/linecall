@@ -83,6 +83,12 @@ Notes from run 1 (indoors, room scene, from Alan's screenshots):
 
 Run 2 (Dec 12, 1:05 at 1080p60, with the rotation fix): 2 frames missing (0.05%), 58 lowest fps, encoder queue 0. The saved clip was **upright** ("turned 90°"): 20.1 s, 1208 frames (about 60 fps), 28.8 MB, saved in 0.08 s. `getSettings()` now reports 1080×1920 (portrait), while the frames are still 1920×1080. The frame loss after Save from run 1 didn't happen in this short run.
 
+## Health monitor facts (checked December 15, 2026)
+
+- **No battery reading on iPhone:** Safari on iOS has never supported `navigator.getBattery` (caniuse lists no supported version through 26.5): https://caniuse.com/mdn-api_navigator_getbattery. Chrome on Android supports it.
+- **No temperature reading in any browser.** The measured frame rate is the only signal Linecall has for heat or a slow encoder.
+- **Low Power Mode:** WebKit caps `requestAnimationFrame` at 30 fps in Low Power Mode (https://bugs.webkit.org/show_bug.cgi?id=196214). We found no source on whether it also lowers the camera's frame rate in `getUserMedia`. Guess, not verified: it may. Needs a phone test.
+
 ## Competitors (App Store / Play listings, December 2026)
 
 | App | What it does | Price | Traction |

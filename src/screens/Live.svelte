@@ -3,7 +3,8 @@
   // then Start keeps the last 60 seconds and one big button saves them.
   import { onDestroy, tick, untrack } from 'svelte'
   import { Capture, type CameraInfo, type SavedClip } from '../lib/capture/camera'
-  import { startBestQuality } from '../lib/capture/quality'
+  import { qualityOrder, rememberLowerQuality, shouldLowerQuality, startBestQuality } from '../lib/capture/quality'
+  import { HealthMonitor } from '../lib/capture/health'
   import type { CaptureStats } from '../lib/capture/protocol'
   import { allowScreenOff, keepScreenOn } from '../lib/device/wakeLock'
   import DebugStats from '../components/DebugStats.svelte'
@@ -73,6 +74,9 @@
    * Pause, locking the phone and switching apps all pause. Resume starts afresh.
    */
   let paused = $state(false)
+  /** Watches the frame rate while recording; see lib/capture/health.ts. */
+  let health: HealthMonitor | null = null
+  let struggling = $state(false)
   let info = $state<CameraInfo | null>(null)
   let stats = $state<CaptureStats | null>(null)
   let clip = $state<SavedClip | null>(null)
@@ -82,6 +86,7 @@
   /** Setup is a sheet over Live. It opens by itself until a line has been picked. */
   let setupOpen = $state(setup.line === null)
 
+  const at720 = $derived(!!info && Math.min(info.actualWidth, info.actualHeight) <= 720)
   const fps = $derived(Math.round(stats?.fps || info?.actualFps || 0))
 
   // Coming back to Live: rebuild the preview. iPhone Safari can draw a camera preview
@@ -104,7 +109,16 @@
 
   function ensureCapture(): Capture {
     capture ??= new Capture({
-      onStats: (s) => (stats = s),
+      onStats: (s) => {
+        stats = s
+        if (!recording || !health) return
+        health.add({ t: s.elapsedSeconds, fps: s.fps, skippedTotal: s.framesSkipped })
+        if (health.struggling && !struggling) {
+          struggling = true
+          // The next camera start opens at 720p (for a few hours). Never switch mid-recording: that would throw away the kept video.
+          rememberLowerQuality()
+        }
+      },
       onSaved: (c) => {
         clip = c
         saving = false
@@ -126,7 +140,7 @@
       const cap = ensureCapture()
       newPreview() // a fresh <video> every time the camera opens
       await tick()
-      // Auto quality: 1080p, or 720p if this phone can't open 1080p.
+      // Auto quality: 1080p, or 720p if this phone can't open 1080p or recording struggled recently.
       const { result } = await startBestQuality(async (res) => {
         try {
           return await cap.openCamera(preview!, res)
@@ -134,7 +148,7 @@
           cap.stop()
           throw e
         }
-      })
+      }, qualityOrder(shouldLowerQuality()))
       info = { ...result, frameSource: info?.frameSource ?? 'track processor (worker)' }
       cameraOn = true
       // The person may have left Live while the camera was opening.
@@ -161,6 +175,14 @@
     starting = true
     paused = false
     try {
+      // Recording struggled earlier: reopen the camera at 720p before starting again.
+      if (info && Math.min(info.actualWidth, info.actualHeight) > 720 && shouldLowerQuality()) {
+        closeCamera()
+        await openCamera()
+        if (!capture || !cameraOn) return
+      }
+      health = new HealthMonitor(Math.round(info?.actualFps || 60))
+      struggling = false
       const frameSource = await capture.startRecording(KEEP_SECONDS)
       if (info) info = { ...info, frameSource }
       recording = true
@@ -248,6 +270,13 @@
           Keeping last {SAVE_SECONDS} s{fps ? ` · ${fps} fps` : ''}
         </p>
       </div>
+      {#if struggling}
+        <p class="health glass" role="status">
+          <strong>Frames are dropping.</strong> Shade the phone from the sun and turn off Low Power Mode.{at720
+            ? ''
+            : ' Pause, then Resume, to switch to 720p.'}
+        </p>
+      {/if}
     {:else if cameraOn}
       <!-- Framing guide: put the court line on it. Hidden while recording, so nothing covers the view. -->
       <div class="guide" aria-hidden="true"></div>
@@ -353,6 +382,19 @@
     background: repeating-linear-gradient(to bottom, var(--paper) 0 12px, transparent 12px 20px);
     opacity: 0.8;
     pointer-events: none;
+  }
+
+  /* Health tip: a glass box at the bottom of the video, wrapping onto more lines if needed. */
+  .health {
+    position: absolute;
+    left: var(--space-2);
+    right: var(--space-2);
+    bottom: var(--space-2);
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: var(--subhead-size);
+    line-height: var(--subhead-leading);
   }
 
   .guide-tip {
