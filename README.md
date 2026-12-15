@@ -1,4 +1,6 @@
-# Linecall
+<p align="center"><img src="docs/images/logo.svg" width="96" height="96" alt="Linecall logo: an L of court lines with a yellow ball touching both"></p>
+
+<h1 align="center">Linecall</h1>
 
 **Settle the line call in ten seconds.** It's a free, open-source replay app for pickleball, and it runs in your phone's browser.
 
