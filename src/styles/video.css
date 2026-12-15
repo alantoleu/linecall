@@ -38,13 +38,13 @@
 
 .pills {
   position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-  right: var(--space-2);
+  top: var(--gap-related);
+  left: var(--gap-related);
+  right: var(--gap-related);
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--gap-related);
   pointer-events: none;
 }
 

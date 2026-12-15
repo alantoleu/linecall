@@ -355,7 +355,7 @@
     display: flex;
     flex-direction: column;
     height: calc(100dvh - var(--tab-bar-height) - env(safe-area-inset-bottom));
-    padding: calc(env(safe-area-inset-top) + var(--top-bar-height) + var(--space-2)) env(safe-area-inset-right) var(--space-4)
+    padding: calc(env(safe-area-inset-top) + var(--top-bar-height) + var(--gap-group)) env(safe-area-inset-right) var(--gap-group)
       env(safe-area-inset-left);
     overflow: hidden;
   }
@@ -399,9 +399,9 @@
   /* Health tip: a glass box at the bottom of the video, wrapping onto more lines if needed. */
   .health {
     position: absolute;
-    left: var(--space-2);
-    right: var(--space-2);
-    bottom: var(--space-2);
+    left: var(--gap-related);
+    right: var(--gap-related);
+    bottom: var(--gap-related);
     margin: 0;
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-md);
@@ -411,7 +411,7 @@
 
   .guide-tip {
     position: absolute;
-    bottom: var(--space-2);
+    bottom: var(--gap-related);
     left: 50%;
     transform: translateX(-50%);
     margin: 0;
@@ -476,8 +476,8 @@
   .actions {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
-    margin: var(--space-4) var(--margin) 0;
+    gap: var(--gap-rows);
+    margin: var(--gap-group) var(--margin) 0;
   }
 
   .save {
@@ -509,8 +509,8 @@
   @media (orientation: landscape) and (max-height: 540px) {
     .screen {
       flex-direction: row;
-      gap: var(--space-3);
-      padding-bottom: var(--space-3);
+      gap: var(--gap-rows);
+      padding-bottom: var(--gap-rows);
     }
 
     .screen > :global(.video-area) {

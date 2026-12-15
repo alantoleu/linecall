@@ -84,6 +84,16 @@
   --space-8: 32px;
   --margin: 16px;
 
+  /*
+    Spacing rules: every gap in the app is one of these five (Dec 15).
+    Use these names in components, not the raw --space-* steps, so the same kind of gap is the same size everywhere.
+  */
+  --gap-tight: var(--space-1);    /*  4: a label and its sub-label */
+  --gap-related: var(--space-2);  /*  8: heading → its text, list items, a header → its group, side-by-side buttons */
+  --gap-rows: var(--space-3);     /* 12: rows of controls, stacked buttons */
+  --gap-group: var(--space-4);    /* 16: top of a screen → content, title → content, video → controls, padding inside cards */
+  --gap-section: var(--space-6);  /* 24: between separate groups or cards, before a sheet's main button */
+
   /* iOS component sizes */
   --nav-bar-height: 44px;
   /* The "Linecall" top bar. Same height as an iOS nav bar; 0 when the phone is sideways (bar hidden). */

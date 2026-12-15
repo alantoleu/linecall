@@ -53,9 +53,9 @@
   .install-tip {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-3);
-    margin: 0 0 var(--space-4);
-    padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3);
+    gap: var(--gap-rows);
+    margin: 0 0 var(--gap-section);
+    padding: var(--gap-group) var(--space-2) var(--gap-group) var(--gap-group);
     background: var(--surface-1);
     border-radius: var(--radius-md);
   }
@@ -66,7 +66,7 @@
   }
 
   h2 {
-    margin: 0 0 var(--space-1);
+    margin: 0 0 var(--gap-related);
     font-size: var(--body-size);
     line-height: var(--body-leading);
     font-weight: 700;
@@ -81,8 +81,12 @@
   }
 
   ol {
-    margin-top: var(--space-2);
+    margin-top: var(--gap-rows);
     padding-left: 1.25em;
+  }
+
+  li + li {
+    margin-top: var(--gap-related);
   }
 
   strong {
@@ -121,7 +125,7 @@
   }
 
   .install {
-    margin-top: var(--space-3);
+    margin-top: var(--gap-group);
     min-height: var(--touch-min);
     padding: 0 var(--space-4);
     border: 0;

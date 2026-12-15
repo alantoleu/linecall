@@ -11,11 +11,16 @@
   let { open, onclose }: { open: boolean; onclose: () => void } = $props()
 
   let dialog = $state<HTMLDialogElement>()
+  let sheet = $state<HTMLDivElement>()
 
   $effect(() => {
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
-    else if (!open && dialog.open) dialog.close()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // showModal() focuses the X, and iPhone Safari then draws a focus ring around it. Focus the sheet instead:
+      // nothing is highlighted, and keyboard users still Tab to the X first.
+      sheet?.focus({ preventScroll: true })
+    } else if (!open && dialog.open) dialog.close()
   })
 
   // Tapping the dimmed camera above the sheet closes it, like an iOS sheet.
@@ -25,7 +30,7 @@
 </script>
 
 <dialog bind:this={dialog} aria-labelledby="setup-title" {onclick} onclose={() => open && onclose()}>
-  <div class="sheet">
+  <div class="sheet" bind:this={sheet} tabindex="-1">
     <header>
       <h2 id="setup-title" class="title">Set up</h2>
       <button type="button" class="close" aria-label="Close" onclick={onclose}>
@@ -98,10 +103,14 @@
     }
   }
 
+  .sheet:focus {
+    outline: none;
+  }
+
   .sheet {
     display: flex;
     flex-direction: column;
-    padding: var(--space-2) calc(env(safe-area-inset-right) + var(--margin)) calc(env(safe-area-inset-bottom) + var(--space-4))
+    padding: var(--space-2) calc(env(safe-area-inset-right) + var(--margin)) calc(env(safe-area-inset-bottom) + var(--gap-group))
       calc(env(safe-area-inset-left) + var(--margin));
   }
 
@@ -144,7 +153,7 @@
   }
 
   .label {
-    margin: var(--space-3) 0 var(--space-2);
+    margin: var(--gap-group) 0 var(--gap-related);
     font-size: var(--footnote-size);
     line-height: var(--footnote-leading);
     text-transform: uppercase;
@@ -178,21 +187,21 @@
   }
 
   .court {
-    margin: var(--space-4) 0 var(--space-2);
-    padding: var(--space-2);
+    margin: var(--gap-group) 0 0;
+    padding: var(--gap-group);
     border-radius: var(--radius-md);
     background: var(--surface-1);
   }
 
   .tip {
-    margin: var(--space-2) 0 0;
+    margin: var(--gap-related) 0 0;
     font-size: var(--subhead-size);
     line-height: var(--subhead-leading);
   }
 
   .done {
     min-height: 50px;
-    margin-top: var(--space-5);
+    margin-top: var(--gap-section);
     border: 0;
     border-radius: var(--radius-md);
     background: var(--accent);

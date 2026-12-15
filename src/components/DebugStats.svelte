@@ -58,8 +58,8 @@
 
 <style>
   .debug {
-    margin: var(--space-4) var(--margin) 0;
-    padding: var(--space-3);
+    margin: var(--gap-section) var(--margin) 0;
+    padding: var(--gap-group);
     background: var(--surface-1);
     border-radius: var(--radius-md);
   }
