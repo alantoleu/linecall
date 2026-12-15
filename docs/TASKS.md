@@ -88,12 +88,12 @@ Build the smallest possible test. It doesn't need to look good.
 - [x] Interruptions: lock screen / app switch → "Recording paused. Tap to resume." ✅ Alan ran the pause / lock / resume steps on iPhone, Dec 15. Not covered: a phone call during recording.
   - Built Dec 15 (branch `phase-4-setup`): leaving the app pauses; back on Live the pill says "Paused when you left the app", Save still saves the 20 s before you left, and Resume recording starts again. PC-checked with a fake camera and a simulated app switch. Needs phone test (lock screen, app switch, phone call).
 - [x] Pause instead of Stop: pausing keeps the last 20 s so you can still Save; Save never stops recording (Alan's feedback, Dec 12). ✅ iPhone, Dec 15.
-  - Discard while paused (Alan asked, Dec 15): "Discard last 20 s" clears the kept video. Built, PC-checked. Needs phone test.
+  - Discard while paused (Alan asked, Dec 15): "Discard last 60 s" clears the kept video. ✅ Alan saw it on iPhone, Dec 15.
   - Built Dec 15: Stop is now Pause. The capture worker already kept its buffer after stopping, so Save works while paused; the clip's turn is remembered at pause time so it stays upright even with the camera off. PC-checked. Needs phone test, incl. a portrait clip saved after locking the phone.
 - [ ] Live screen for players: no test stats, no resolution picker (auto 1080p, drop to 720p if frames drop); test stats move to a hidden debug view
   - Built early, Dec 12 (Alan's call-outs), branch `live-screen-redesign`: big Save with Stop stacked under it, glass "Keeping last 20 s" label, auto 1080p with 720p fallback at start, test numbers only with `?debug`. ✅ Alan checked on iPhone, Dec 12 (incl. the preview-shrink fix). Dropping to 720p while recording stays with the health monitor task.
-- [ ] Keep 60 s instead of 20 s (Alan, Dec 15): players finish the rally and argue before anyone taps Save. Built on `phase-4-setup`. Needs phone test: memory (about 70 MB expected), heat, and Save speed over a long session.
-- [ ] Replay finds the moment in a 60 s clip: filmstrip of 10 pictures behind the scrubber (Accent bar handle) and −5 s / +5 s buttons (Alan, Dec 15). Built, PC-checked. Needs phone test (filmstrip speed on iPhone, pictures upright).
+- [x] Keep 60 s instead of 20 s (Alan, Dec 15): players finish the rally and argue before anyone taps Save. ✅ iPhone, Dec 15 (Alan: works as described). Still to watch in the 45-minute session: memory, heat, Save speed.
+- [x] Replay finds the moment in a 60 s clip: filmstrip of 10 pictures behind the scrubber (Accent bar handle) and −5 s / +5 s buttons (Alan, Dec 15). ✅ iPhone, Dec 15.
 - [ ] Health monitor: auto-lower resolution if frames drop; heat/battery tips
 - [ ] Keyboard Save trigger; **test with a real Bluetooth page-turner remote** and record the result
 - [ ] PWA: manifest, icons, service worker, offline; install tip card
