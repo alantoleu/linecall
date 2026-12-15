@@ -227,3 +227,26 @@ button {
   overflow-y: auto;
   overscroll-behavior: none;
 }
+
+/*
+  Desktop (Alan, Dec 15): Linecall is made for phones. On a wide screen with a mouse, the app keeps its phone layout
+  in a centered column, with hairlines on both sides and a "Made for phones" note to the left (DesktopNote.svelte).
+  The transform makes the column the box that the fixed top bar, tab bar and screens are placed in.
+  Phones, tablets and short windows (where the sideways layout applies) are not affected.
+*/
+@media (min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --app-width: 430px;
+  }
+
+  #app {
+    position: relative;
+    width: var(--app-width);
+    height: 100dvh;
+    margin: 0 auto;
+    transform: translateZ(0);
+    box-shadow:
+      -0.5px 0 0 var(--separator),
+      0.5px 0 0 var(--separator);
+  }
+}

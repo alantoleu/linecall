@@ -188,6 +188,12 @@ This is an approximation with CSS. It is not Apple's real material.
 - **Screens that scroll** (Clips) scroll inside their own box, never the whole page, so iPhone Safari's toolbar can't push the fixed top bar down (Dec 15).
 - **Install tip:** a small card at the top of Clips (where losing clips matters): `device-phone-mobile` in Accent, "Add Linecall to your Home Screen", why (full screen; Safari can clear a website's data after 7 days without a visit), then on iPhone three steps: tap Share (inline `arrow-up-on-square`; "No Share button? Tap ••• first", since Safari's toolbar layouts differ), View More → Add to Home Screen, Add (Alan's iPhone, Dec 15) or on Android an Accent "Install app" button. An X hides it for good. Hidden once installed (`display-mode: standalone`) (Dec 15).
 
+## Desktop (Alan, Dec 15)
+
+- Linecall is made for phones. On a wide screen with a mouse (at least 1024 × 600, `hover: hover`, `pointer: fine`), the app keeps its phone layout in a centered 430pt column with a hairline on each side. The Setup sheet opens at the same width.
+- To the left of the column, a short note: the Corner mark (48pt), "Made for phones" (Title 1), "Linecall works best on a phone set on the fence. Open this page on your phone:", the page address in bold Paper, and a footnote "You can still try it here with your computer's camera."
+- No other desktop features. A real desktop / tournament organizer experience is in the TASKS.md backlog.
+
 ## Motion and feedback
 
 - Use short, simple transitions (150–250ms ease-out). Respect `prefers-reduced-motion`.
