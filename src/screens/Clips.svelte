@@ -9,6 +9,7 @@
   import shareIcon from '../icons/arrow-up-on-square.svg?raw'
   import trashIcon from '../icons/trash.svg?raw'
   import { lineLabel } from '../lib/setup/line'
+  import InstallTip from '../components/InstallTip.svelte'
 
   let { onopen }: { onopen: () => void } = $props()
 
@@ -62,6 +63,7 @@
 
 <div class="screen scroll-screen" id="screen-clips" role="tabpanel" aria-labelledby="tab-clips">
   <h1 class="large-title">Clips</h1>
+  <InstallTip />
 
   {#if library.error}
     <p class="body">Could not open your clips. {library.error}</p>

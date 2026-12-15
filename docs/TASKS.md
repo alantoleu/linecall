@@ -101,6 +101,7 @@ Build the smallest possible test. It doesn't need to look good.
   - Built Dec 15 on `phase-4-health`: on Live, while recording or paused, Page Down / Page Up, arrow keys, Space and Enter save (held keys and shortcuts are ignored; a focused Pause button can't steal the press). PC-checked with simulated key presses. **Real remote not tested: Alan has none yet (Dec 15).**
   - Buy a **page-turner** (sends Page Down or arrow keys), not a camera shutter remote: shutter remotes usually send Volume Up, and we found no evidence that iPhone Safari passes volume keys to web pages (not verified).
 - [ ] PWA: manifest, icons, service worker, offline; install tip card
+  - Dec 15, branch `phase-4-pwa`: install tip card on Clips (iPhone steps, Android Install button, X hides it) and the 192 px icon link are built and PC-checked. Manifest, service worker and offline wait for Alan's OK to install vite-plugin-pwa.
   - Also add `<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">` so Safari's Share sheet preview uses the big icon instead of the small favicon on a white tile (Alan saw this Dec 14). Not verified: check on iPhone after.
 
 **Done when:** a 45-minute real session runs with the phone on the fence and no surprises.

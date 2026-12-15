@@ -175,7 +175,7 @@ This is an approximation with CSS. It is not Apple's real material.
   - A court seen from above: lines in Paper 60%, the chosen line in Accent, a Paper phone on the fence with a soft wedge for what it sees. One bold mount tip under it, then "Mount it low…" in secondary text. Accent Done button.
   - On Live, while not recording: a thin dashed Paper guide line down the middle and a glass tip "Put the baseline on the guide". Hidden while recording.
 - **Screens that scroll** (Clips) scroll inside their own box, never the whole page, so iPhone Safari's toolbar can't push the fixed top bar down (Dec 15).
-- **Install tip:** a small card that explains Share → "Add to Home Screen" on iPhone, or Install on Android. Hide it once the app is installed (`display-mode: standalone`).
+- **Install tip:** a small card at the top of Clips (where losing clips matters): `device-phone-mobile` in Accent, "Add Linecall to your Home Screen", why (full screen; Safari can clear a website's data after 7 days without a visit), then on iPhone two steps (••• → Share → Add to Home Screen → Add, the iOS 26 Safari path) or on Android an Accent "Install app" button. An X hides it for good. Hidden once installed (`display-mode: standalone`) (Dec 15).
 
 ## Motion and feedback
 
