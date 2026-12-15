@@ -37,10 +37,10 @@ Back camera (getUserMedia, 60 fps target, no audio)
              │  EncodedVideoChunk
              ▼
         RingBuffer: list of 1-second "groups" (each starts with a keyframe)
-        keeps the newest ~24 s, drops older groups
+        keeps the newest ~64 s, drops older groups
              │
       [Save tapped / remote key]
-             │  copy groups covering the last ~20 s (start at a keyframe)
+             │  copy groups covering the last ~60 s (start at a keyframe)
              ▼
         Mediabunny → MP4 Blob  →  ClipStore (IndexedDB) + metadata
              │
@@ -58,7 +58,7 @@ Where frames are read (checked Dec 2026, [caniuse](https://caniuse.com/mdn-api_m
 
 The encoder, ring buffer and MP4 step all run in the worker.
 
-Why encoded chunks? Raw frames would use gigabytes. The encoded stream at about 8 Mbps × 24 s is around **24 MB**.
+Why encoded chunks? Raw frames would use gigabytes. The encoded stream at about 8 Mbps × 64 s is around **64 MB** (Phase 1 measured about 28 MB for 24 s at 1080p60, so expect about 70 MB).
 
 ## Modules (`src/`)
 
@@ -91,8 +91,8 @@ Keep `lib/` free of Svelte code, so the core logic can be tested without a UI.
   - Keyframe every `fps` frames.
   - If `encodeQueueSize` keeps growing, frames are being dropped. Lower the resolution and show a small warning.
 - **Ring buffer:**
-  - Store groups by timestamp and trim anything older than 24 s.
-  - The save window is the last 20 s, starting at the nearest keyframe at or before `now − 20 s`.
+  - Store groups by timestamp and trim anything older than 64 s.
+  - The save window is the last 60 s, starting at the nearest keyframe at or before `now − 60 s` (was 20 s until Dec 15).
 - **Save:**
   - Copy the chunk list, so recording continues untouched.
   - Mux the copy to MP4 off the main path, then store the clip.

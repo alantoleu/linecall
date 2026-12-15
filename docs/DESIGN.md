@@ -148,14 +148,15 @@ This is an approximation with CSS. It is not Apple's real material.
 - **Video frame (Live and Replay, the same):** one frame fills the space above the controls (it does not hug the video); the video sits inside at its own shape. Rounded corners (12), a hairline edge (Paper 18%), 8px from the screen sides. Badges over the video are pills in the top-left corner, all the same size (36px, Subhead semibold). Shared CSS: `src/styles/video.css`. Alan, Dec 12.
 - **Phone sideways (landscape):** Live and Replay put the video on the left at full height and the controls in a column on the right, like the iPhone Camera app. Alan, Dec 12.
 - **Live:**
-  - Camera preview fills the whole box (crop, no side bars). Alan, Dec 12. The saved clip keeps the full frame, so the edges you see on Live are always recorded. The camera turns on as soon as Live opens, without recording, like the Camera app (Alan, Dec 12). A glass "Not recording" pill shows until you tap **Start recording**. **Pause** ends recording but keeps the preview and the last 20 s, so Save still works; the pill reads "Paused · last 20 s kept". Locking the phone or switching apps pauses the same way ("Paused when you left the app"). **Resume recording** starts a fresh 20 s (Dec 15). While paused, a quiet text button "Discard last 20 s" (Paper 60%, no fill, under Resume) throws the kept video away (Alan asked, Dec 15). When you're not recording, the camera turns off when you leave Live, to save battery.
-  - A glass pill in the top-left corner shows the recording dot and "Keeping last 20 s · 60 fps".
+  - Camera preview fills the whole box (crop, no side bars). Alan, Dec 12. The saved clip keeps the full frame, so the edges you see on Live are always recorded. The camera turns on as soon as Live opens, without recording, like the Camera app (Alan, Dec 12). A glass "Not recording" pill shows until you tap **Start recording**. **Pause** ends recording but keeps the preview and the last 60 s, so Save still works; the pill reads "Paused · last 60 s kept". Locking the phone or switching apps pauses the same way ("Paused when you left the app"). **Resume recording** starts afresh (Dec 15). While paused, a quiet text button "Discard last 60 s" (Paper 60%, no fill, under Resume) throws the kept video away (Alan asked, Dec 15). When you're not recording, the camera turns off when you leave Live, to save battery.
+  - A glass pill in the top-left corner shows the recording dot and "Keeping last 60 s · 60 fps".
   - Save at the bottom: Accent fill, Ink label, 50px tall. Pause (`pause` solid icon) sits under it, stacked, the same size (Paper 12% fill); while paused it becomes Resume recording (`play` solid icon) and Save stays on top. Start camera is the same size as Save. Alan, Dec 12.
   - No resolution picker: the app picks 1080p, or 720p if the phone can't. No test numbers for players; they show only when the link ends in `?debug`. Alan, Dec 12.
 - **Replay:**
   - The video fills the width and shows the whole picture (fit), so nothing at the edge of the frame is hidden.
   - **Double-tap fills the box** (no side bars), like iPhone Photos; drag to move the picture. The pill shows "Fill · Reset". Double-tap again shows the whole picture. Live always shows the whole picture so aiming is honest. Alan asked for fill; we chose fit by default because cropping can hide the ball or line, Dec 12.
   - Below it, a control bar: frame back, play/pause, frame forward, speed (1x / 0.5x / 0.25x), zoom in (`magnifying-glass-plus`: 2x → 4x → 6x → 1x).
+  - Under the bar, the scrubber sits on a filmstrip of 10 small pictures from the clip (Paper 18% hairline, 8 corners); its handle is a tall Accent bar. Under it, "−5 s" and "+5 s" pill buttons flank the frame readout (Dec 15).
   - When zoomed, a glass pill at the bottom right of the video shows "2.0x · Reset"; tap it (or double-tap the video) to go back to 1x. Alan found a greyed-out reset icon confusing, Dec 12. Moved from top right to make room for Keep and Share (Phase 3, waiting for Alan's OK).
   - A scrubber with a bounce marker sits below the control bar.
   - Call buttons are three equal outlined buttons. When selected, they fill with Accent (In), Signal (Out) or Paper (Replay).
@@ -163,7 +164,7 @@ This is an approximation with CSS. It is not Apple's real material.
   - The chosen call shows as a pill next to it (In / Out / Replay, same pill size, filled Accent / Signal / Paper).
   - Top right of the video: a glass "Keep" pill (`bookmark`) and a square glass Share pill, same 36px size. Kept clips show "Kept" with a solid Accent bookmark; tap again to take it out of Clips. Only kept clips are stored; the next Save replaces an unkept clip. Alan chose Keep, Dec 12.
 - **Clips:**
-  - An iOS-style grouped list, one group per day ("Today", "Yesterday", "Dec 10" headers). Each row shows a thumbnail, time, call tag, length and size. The line name ("Baseline · 20 s") shows for clips saved after a line was picked.
+  - An iOS-style grouped list, one group per day ("Today", "Yesterday", "Dec 10" headers). Each row shows a thumbnail, time, call tag, length and size. The line name ("Baseline · 60 s") shows for clips saved after a line was picked.
   - Tap a row to watch it in Replay. A footnote shows how much space Linecall uses.
   - Actions per row: Share and Delete (Delete asks for confirmation). A deleted clip also leaves Replay (Alan, Dec 12). Pause on Live does not clear Replay: a saved clip stays until the next Save.
 - **Setup (a sheet over Live, Dec 15):**
@@ -194,7 +195,7 @@ This is an approximation with CSS. It is not Apple's real material.
 
 ## Accessibility
 
-- Use real `<button>` elements with `aria-label`s, for example "Save last 20 seconds", "Step back one frame" and "Call: In".
+- Use real `<button>` elements with `aria-label`s, for example "Save last 60 seconds", "Step back one frame" and "Call: In".
 - Text scales with browser settings, and controls wrap instead of truncating.
 - Touch targets are at least 44×44px; Save is much larger.
 - Never rely on color alone: In and Out always show an icon and a label.

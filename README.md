@@ -4,7 +4,7 @@
 
 **Settle the line call in ten seconds.** It's a free, open-source replay app for pickleball, and it runs in your phone's browser.
 
-Put your phone on the fence and open Linecall. It keeps only the last 20 seconds of video. Close call? Tap Save, then watch the bounce in slow motion, frame by frame, zoomed in on the line. Call it In, Out, or replay the point.
+Put your phone on the fence and open Linecall. It keeps only the last 60 seconds of video. Close call? Tap Save, then watch the bounce in slow motion, frame by frame, zoomed in on the line. Call it In, Out, or replay the point.
 
 > Status: in development. Early version (tab bar only) is live: https://alantoleu.github.io/linecall/
 
@@ -45,7 +45,7 @@ The camera needs HTTPS when you test on a phone. See `docs/ARCHITECTURE.md` → 
 
 ## How it works
 
-Your browser encodes the camera feed in real time with WebCodecs and keeps the last ~24 seconds in memory. When you tap Save, the last 20 seconds become an MP4 file stored on your phone. Nothing is uploaded. See `docs/ARCHITECTURE.md`.
+Your browser encodes the camera feed in real time with WebCodecs and keeps the last ~64 seconds in memory. When you tap Save, the last 60 seconds become an MP4 file stored on your phone. Nothing is uploaded. See `docs/ARCHITECTURE.md`.
 
 ## Line calls are friendly, not official
 

@@ -5,7 +5,7 @@ Instructions for Claude Code in this repository. Read this first, every session.
 ## What this is
 
 **Linecall** (working name) is a free, open-source **web app** that settles pickleball line calls.
-- The phone sits on the fence with the app open in the browser. It keeps only the last ~20 seconds of video.
+- The phone sits on the fence with the app open in the browser. It keeps only the last ~60 seconds of video.
 - After a close call, a player taps Save (or presses a Bluetooth remote).
 - Everyone reviews the bounce in slow motion, frame by frame, zoomed in on the line, then calls it In, Out or Replay the point.
 

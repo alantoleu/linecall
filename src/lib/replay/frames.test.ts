@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampFrame, frameAt, seekTime } from './frames'
+import { clampFrame, frameAt, jumpFrame, seekTime } from './frames'
 
 // Uneven gaps on purpose, like a real camera.
 const times = [0, 0.0167, 0.0334, 0.0505, 0.0668]
@@ -41,5 +41,18 @@ describe('frames', () => {
     let f = 0
     for (let k = 0; k < 1199; k++) f = frameAt(clip, seekTime(clip, f + 1, 20.02))
     expect(f).toBe(1199)
+  })
+})
+
+describe('jumpFrame', () => {
+  const times = Array.from({ length: 600 }, (_, i) => i / 60) // 10 s at 60 fps
+  it('jumps 5 s back and forward', () => {
+    expect(jumpFrame(times, 400, -5)).toBe(100)
+    expect(jumpFrame(times, 100, 5)).toBe(400)
+  })
+  it('stops at the ends', () => {
+    expect(jumpFrame(times, 60, -5)).toBe(0)
+    expect(jumpFrame(times, 500, 5)).toBe(599)
+    expect(jumpFrame([], 3, 5)).toBe(0)
   })
 })

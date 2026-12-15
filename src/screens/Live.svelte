@@ -1,6 +1,6 @@
 <script lang="ts">
   // Live: the phone on the fence. Shows the camera as soon as it opens (like the Camera app),
-  // then Start keeps the last 20 seconds and one big button saves them.
+  // then Start keeps the last 60 seconds and one big button saves them.
   import { onDestroy, tick, untrack } from 'svelte'
   import { Capture, type CameraInfo, type SavedClip } from '../lib/capture/camera'
   import { startBestQuality } from '../lib/capture/quality'
@@ -16,8 +16,8 @@
   import pauseIcon from '../icons/pause-solid.svg?raw'
   import resumeIcon from '../icons/play-solid.svg?raw'
 
-  const KEEP_SECONDS = 24
-  const SAVE_SECONDS = 20
+  const KEEP_SECONDS = 64
+  const SAVE_SECONDS = 60
   /** Test numbers show only when the link ends in ?debug */
   const debug = new URLSearchParams(location.search).has('debug')
 
@@ -70,7 +70,7 @@
   let leftApp = $state(false)
   /**
    * Paused: not recording, but the last 20 s are still kept, so Save still works (Alan, Dec 12).
-   * Pause, locking the phone and switching apps all pause. Resume starts a fresh 20 s.
+   * Pause, locking the phone and switching apps all pause. Resume starts afresh.
    */
   let paused = $state(false)
   let info = $state<CameraInfo | null>(null)
@@ -190,7 +190,7 @@
     allowScreenOff()
   }
 
-  /** Throws the paused 20 s away and goes back to "Not recording". */
+  /** Throws the paused video away and goes back to "Not recording". */
   function discard() {
     capture?.discard()
     paused = false

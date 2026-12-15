@@ -33,3 +33,10 @@ export function seekTime(times: ArrayLike<number>, index: number, duration: numb
   const end = i + 1 < times.length ? times[i + 1] : Math.max(duration, start)
   return (start + end) / 2
 }
+
+/** The frame `seconds` away from frame `index` (negative goes back), clamped to the clip. */
+export function jumpFrame(times: ArrayLike<number>, index: number, seconds: number): number {
+  if (times.length === 0) return 0
+  const i = clampFrame(times, index)
+  return frameAt(times, Math.max(0, times[i] + seconds))
+}

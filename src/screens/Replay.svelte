@@ -3,7 +3,8 @@
   import { onDestroy, untrack } from 'svelte'
   import { keepClip, replay, syncKept, unkeepClip, type Call } from '../lib/clips/current.svelte'
   import { shareClip } from '../lib/clips/share'
-  import { clampFrame, frameAt, seekTime } from '../lib/replay/frames'
+  import { clampFrame, frameAt, jumpFrame, seekTime } from '../lib/replay/frames'
+  import { makeFilmstrip } from '../lib/replay/filmstrip'
   import { clampView, containRect, distance, fillScale, fillView, midpoint, pan, pinch, RESET, zoomAt, type Point, type View } from '../lib/replay/zoom'
   // Heroicons (MIT)
   import playIcon from '../icons/play-solid.svg?raw'
@@ -90,6 +91,26 @@
   }
 
   const step = (delta: number) => showFrame(frame + delta)
+
+  /** Jump 5 s back or forward: a 60 s clip is too long to find the rally one frame at a time. */
+  const JUMP_SECONDS = 5
+  const jump = (seconds: number) => showFrame(jumpFrame(times, frame, seconds))
+
+  // ---------- filmstrip ----------
+
+  const STRIP_COUNT = 10
+  let strip = $state<(string | null)[]>([])
+  $effect(() => {
+    const c = clip
+    strip = []
+    if (!c) return
+    let current = true
+    // Made after the clip starts playing, so it never slows the replay opening.
+    makeFilmstrip(c.video, c.durationSeconds, STRIP_COUNT)
+      .then((urls) => current && (strip = urls))
+      .catch(() => {}) // no strip: the scrubber still works
+    return () => (current = false)
+  })
 
   // The box changed size (phone turned, panel moved): keep the picture inside its edges.
   $effect(() => {
@@ -381,6 +402,11 @@
 
     <div class="scrub">
       <div class="track">
+        <div class="strip" aria-hidden="true">
+          {#each strip as src, i (i)}
+            {#if src}<img {src} alt="" />{:else}<span></span>{/if}
+          {/each}
+        </div>
         {#if bounceFrame !== null}
           <span class="mark" style:left="{(bounceFrame / Math.max(1, lastFrame)) * 100}%" aria-hidden="true"
             >{@html pinSolidIcon}</span
@@ -397,7 +423,19 @@
           oninput={(e) => showFrame(Number(e.currentTarget.value))}
         />
       </div>
-      <p class="readout">Frame {frame + 1} of {lastFrame + 1} · {secs(frame)} s</p>
+      <div class="readout-row">
+        <button type="button" class="jump" aria-label="Back {JUMP_SECONDS} seconds" onclick={() => jump(-JUMP_SECONDS)} disabled={frame <= 0}
+          >−{JUMP_SECONDS} s</button
+        >
+        <p class="readout">Frame {frame + 1} of {lastFrame + 1} · {secs(frame)} s</p>
+        <button
+          type="button"
+          class="jump"
+          aria-label="Forward {JUMP_SECONDS} seconds"
+          onclick={() => jump(JUMP_SECONDS)}
+          disabled={frame >= lastFrame}>+{JUMP_SECONDS} s</button
+        >
+      </div>
     </div>
 
     <div class="row">
@@ -623,12 +661,94 @@
     padding-top: 18px; /* room for the bounce pin */
   }
 
-  input[type='range'] {
+  /* The filmstrip sits behind the scrubber; the scrubber's handle is a tall Accent bar over it. */
+  .strip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 40px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 1px;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--surface-1);
+    box-shadow: inset 0 0 0 1px var(--separator);
+  }
+
+  .strip img,
+  .strip span {
     display: block;
     width: 100%;
-    min-height: var(--touch-min);
+    height: 100%;
+    min-width: 0;
+    object-fit: cover;
+    opacity: 0.85;
+  }
+
+  input[type='range'] {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 44px;
     margin: 0;
-    accent-color: var(--accent);
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 44px;
+    background: transparent;
+  }
+
+  input[type='range']::-moz-range-track {
+    height: 44px;
+    background: transparent;
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 6px;
+    height: 44px;
+    border-radius: 3px;
+    background: var(--accent);
+    box-shadow: 0 0 0 1.5px var(--ink);
+  }
+
+  input[type='range']::-moz-range-thumb {
+    width: 6px;
+    height: 44px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--accent);
+    box-shadow: 0 0 0 1.5px var(--ink);
+  }
+
+  input[type='range']:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .readout-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .jump {
+    min-width: var(--touch-min);
+    min-height: 36px;
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--fill);
+    font-size: var(--footnote-size);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
 
   .mark {
@@ -749,8 +869,14 @@
       padding-top: 14px;
     }
 
-    input[type='range'] {
-      min-height: 32px;
+    input[type='range'],
+    input[type='range']::-webkit-slider-runnable-track,
+    input[type='range']::-webkit-slider-thumb {
+      height: 36px;
+    }
+
+    .strip {
+      height: 32px;
     }
 
     .calls {

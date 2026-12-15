@@ -10,7 +10,7 @@ export interface Tab {
 }
 
 export const TABS: readonly Tab[] = [
-  { id: 'live', label: 'Live', summary: 'Keeps the last 20 seconds of video. Tap Save after a close call.' },
+  { id: 'live', label: 'Live', summary: 'Keeps the last 60 seconds of video. Tap Save after a close call.' },
   { id: 'replay', label: 'Replay', summary: 'Watch the call in slow motion, frame by frame, zoomed in.' },
   { id: 'clips', label: 'Clips', summary: 'Your saved replays. Share them or delete them.' },
 ]
