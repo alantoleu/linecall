@@ -89,6 +89,7 @@ Build the smallest possible test. It doesn't need to look good.
 - [ ] Health monitor: auto-lower resolution if frames drop; heat/battery tips
 - [ ] Keyboard Save trigger; **test with a real Bluetooth page-turner remote** and record the result
 - [ ] PWA: manifest, icons, service worker, offline; install tip card
+  - Also add `<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">` so Safari's Share sheet preview uses the big icon instead of the small favicon on a white tile (Alan saw this Dec 14). Not verified: check on iPhone after.
 
 **Done when:** a 45-minute real session runs with the phone on the fence and no surprises.
 
