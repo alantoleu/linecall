@@ -219,6 +219,15 @@ This is an approximation with CSS. It is not Apple's real material.
 - Touch targets are at least 44×44px; Save is much larger.
 - Never rely on color alone: In and Out always show an icon and a label.
 - Focus states must be visible, using a 2px Accent outline.
+- **Accessibility pass (Dec 15):**
+  - Every screen has one heading. Live and Replay have a hidden "Live" / "Replay" heading for screen readers.
+  - A button's spoken label contains the words you see on it (for Voice Control). Clips row buttons name their clip ("Share the clip from Today, 3:42 PM").
+  - Keyboard: the tab bar and the line picker are one Tab stop each; the arrow keys move inside them. On Live, a remote's keys save only when nobody is using a keyboard (no focus ring showing).
+  - Large text: the top bar title stops growing at 22px and the tab labels at 11px (like iOS), so the bars keep their height. Everything else grows; buttons wrap their words (icon above word) instead of cutting them off.
+  - The live frame rate on the recording pill is not read aloud every second.
+  - Reduce Motion: the recording dot doesn't pulse.
+  - Increase Contrast (`prefers-contrast: more`): secondary text goes to Paper 80% and hairlines to Paper 40%. Still the four colors.
+  - Page pinch-zoom stays off (Alan, Dec 12). Text size follows the phone's Text Size setting instead.
 
 ## Android
 

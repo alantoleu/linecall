@@ -13,4 +13,7 @@ describe('remote Save keys', () => {
     expect(isSaveKey(key('PageDown', { repeat: true }))).toBe(false)
     expect(isSaveKey(key('ArrowRight', { metaKey: true }))).toBe(false)
   })
+  it('leaves keys to a control that has keyboard focus', () => {
+    for (const k of ['Enter', ' ', 'ArrowRight', 'PageDown']) expect(isSaveKey(key(k), true)).toBe(false)
+  })
 })

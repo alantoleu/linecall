@@ -1,5 +1,6 @@
 <script lang="ts">
   import { TABS, type TabId } from '../lib/tabs'
+  import { rovingTarget } from '../lib/a11y/roving'
   // Heroicons (MIT): outline by default, solid for the selected tab
   import videoCamera from '../icons/video-camera.svg?raw'
   import videoCameraSolid from '../icons/video-camera-solid.svg?raw'
@@ -15,6 +16,15 @@
     replay: { outline: playCircle, solid: playCircleSolid },
     clips: { outline: film, solid: filmSolid },
   }
+
+  // Keyboard: like native tabs, only the selected tab is a Tab stop; the arrow keys (and Home, End) switch tabs.
+  function onkeydown(e: KeyboardEvent) {
+    const next = rovingTarget(TABS.findIndex((t) => t.id === active), TABS.length, e.key)
+    if (next === null) return
+    e.preventDefault()
+    onselect(TABS[next].id)
+    document.getElementById(`tab-${TABS[next].id}`)?.focus()
+  }
 </script>
 
 <nav class="tab-bar" aria-label="Main">
@@ -26,9 +36,11 @@
         role="tab"
         id="tab-{tab.id}"
         aria-selected={selected}
-        aria-controls="screen-{tab.id}"
+        aria-controls={selected ? `screen-${tab.id}` : undefined}
+        tabindex={selected ? 0 : -1}
         class:selected
         onclick={() => onselect(tab.id)}
+        {onkeydown}
       >
         <span class="icon" aria-hidden="true">{@html selected ? icons[tab.id].solid : icons[tab.id].outline}</span>
         <span class="label">{tab.label}</span>
@@ -93,8 +105,9 @@
     display: block;
   }
 
+  /* Like iOS, tab labels barely grow with large text: the bar keeps its height and never covers the screen above. */
   .label {
-    font-size: var(--tab-label-size);
+    font-size: min(var(--tab-label-size), 11px);
     line-height: 1.2;
     font-weight: 500;
     letter-spacing: 0.01em;
