@@ -95,7 +95,7 @@ Build the smallest possible test. It doesn't need to look good.
 
 ## Phase 5: Polish
 - [ ] Accessibility pass (labels, focus, text scaling, contrast)
-- [ ] App icon (all sizes, maskable)
+- [x] App icon (all sizes, maskable): "Corner", Alan picked Dec 13. Favicon and iPhone icon linked in `index.html`; manifest icons wait for the PWA task. Needs a look on iPhone (Add to Home Screen).
 - [ ] Empty states and first-run welcome
 - [ ] Privacy note in the app ("Video never leaves your phone")
 - [ ] README: real screenshots + 10–20 s demo GIF

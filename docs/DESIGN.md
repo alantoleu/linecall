@@ -183,12 +183,13 @@ This is an approximation with CSS. It is not Apple's real material.
 
 ## App icon
 
-- A simple mark: a ball-yellow ball touching an off-white line on an off-black field. No text.
-- Sizes needed:
-  - 180px `apple-touch-icon`
-  - 192px and 512px PNGs in the manifest
-  - a 512px "maskable" version for Android, with safe padding
-- Test it at small sizes.
+"Corner", chosen by Alan on December 13, 2026: an off-white **L** of court lines (sideline + baseline) on Ink, with an Accent ball touching both lines. It doubles as an L for Linecall. No text, no Signal.
+
+- Files live in `public/` (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`) and `public/icons/` (`icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `icon-maskable.svg`).
+- Master geometry (100×100): L path `M21 18h8v54h50v8H21z`, ball `cx 47 cy 54 r 18`.
+- Maskable version: the mark is scaled to 78% so it stays inside Android's safe circle.
+- The 16px favicon frame is hand-tuned on the pixel grid; the top bar mark reuses it.
+- README logo: `docs/images/logo.svg`. GitHub social preview: `docs/images/social-preview.png` (1280×640, uploaded by hand in repo Settings).
 
 ## Accessibility
 
