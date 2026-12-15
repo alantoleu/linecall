@@ -26,3 +26,30 @@ export async function startBestQuality<T>(
   }
   throw lastError
 }
+
+const LOWER_KEY = 'linecall.lowerQuality'
+/** A step down lasts this long: heat passes, so the next session tries 1080p again. */
+export const LOWER_FOR_MS = 3 * 60 * 60 * 1000
+
+/** Resolutions to try: 720p only, if recording struggled recently. */
+export function qualityOrder(lower: boolean): readonly Resolution[] {
+  return lower ? QUALITY_ORDER.slice(1) : QUALITY_ORDER
+}
+
+/** Remembers that recording struggled, so the camera opens at 720p next time. */
+export function rememberLowerQuality(now = Date.now(), storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage) {
+  try {
+    storage?.setItem(LOWER_KEY, String(now))
+  } catch {
+    /* storage blocked: the step down lasts until the app closes */
+  }
+}
+
+export function shouldLowerQuality(now = Date.now(), storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): boolean {
+  try {
+    const at = Number(storage?.getItem(LOWER_KEY))
+    return at > 0 && now - at < LOWER_FOR_MS
+  } catch {
+    return false
+  }
+}
