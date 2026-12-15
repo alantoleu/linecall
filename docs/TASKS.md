@@ -101,9 +101,11 @@ Build the smallest possible test. It doesn't need to look good.
 - [ ] Keyboard Save trigger; **test with a real Bluetooth page-turner remote** and record the result
   - Built Dec 15 on `phase-4-health`: on Live, while recording or paused, Page Down / Page Up, arrow keys, Space and Enter save (held keys and shortcuts are ignored; a focused Pause button can't steal the press). PC-checked with simulated key presses. **Real remote not tested: Alan has none yet (Dec 15).**
   - Buy a **page-turner** (sends Page Down or arrow keys), not a camera shutter remote: shutter remotes usually send Volume Up, and we found no evidence that iPhone Safari passes volume keys to web pages (not verified).
-- [ ] PWA: manifest, icons, service worker, offline; install tip card
+- [x] PWA: manifest, icons, service worker, offline; install tip card. ✅ iPhone, Dec 15 (Alan): added to the Home Screen from the live site, opened and worked in airplane mode. His Safari had Share in the toolbar (no •••), then View More → Add to Home Screen, so the tip's steps now cover both layouts.
   - Dec 15, branch `phase-4-pwa`: install tip card on Clips (iPhone steps, Android Install button, X hides it) and the 192 px icon link are built and PC-checked. Alan OK'd vite-plugin-pwa (Dec 15). Manifest (Corner icons, standalone, Ink colors) and service worker added. PC-checked: service worker active; offline reload opens the app, and the camera, recording and Save work offline. Needs phone test on the live site (the self-signed dev certificate may block service workers): Add to Home Screen shows the Corner icon, opens full screen, camera works there, opens in airplane mode.
   - Also add `<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">` so Safari's Share sheet preview uses the big icon instead of the small favicon on a white tile (Alan saw this Dec 14). Not verified: check on iPhone after.
+
+**45-minute session:** postponed by Alan (Dec 15), to do later on a real court.
 
 **Done when:** a 45-minute real session runs with the phone on the fence and no surprises.
 
