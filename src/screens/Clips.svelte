@@ -10,10 +10,13 @@
   import trashIcon from '../icons/trash.svg?raw'
   import { lineLabel } from '../lib/setup/line'
   import InstallTip from '../components/InstallTip.svelte'
+  import EmptyState from '../components/EmptyState.svelte'
+  import emptyIcon from '../icons/film.svg?raw'
 
   let { onopen }: { onopen: () => void } = $props()
 
   const callLabel = { in: 'In', out: 'Out', replay: 'Replay' } as const
+  const isEmpty = $derived(library.loaded && !library.error && library.clips.length === 0)
 
   /** Video URLs for the thumbnails, by clip id. */
   let thumbs = $state<Record<string, string>>({})
@@ -61,15 +64,14 @@
   }
 </script>
 
-<div class="screen scroll-screen" id="screen-clips" role="tabpanel" aria-labelledby="tab-clips">
+<div class="screen scroll-screen" class:is-empty={isEmpty} id="screen-clips" role="tabpanel" aria-labelledby="tab-clips">
   <h1 class="large-title">Clips</h1>
   <InstallTip />
 
   {#if library.error}
     <p class="body">Could not open your clips. {library.error}</p>
-  {:else if library.loaded && library.clips.length === 0}
-    <p class="body">No clips yet.</p>
-    <p class="body secondary">In Replay, tap Keep to save a clip here.</p>
+  {:else if isEmpty}
+    <EmptyState icon={emptyIcon} title="No clips yet" text="In Replay, tap Keep to save a clip here. Clips stay on this phone." />
   {:else}
     {#each groupByDay(library.clips) as g (g.day)}
     <h2 class="day">{g.day}</h2>
@@ -126,6 +128,12 @@
     /* 16pt of room between the top bar and the large title (Alan, Dec 13). */
     padding: calc(env(safe-area-inset-top) + var(--top-bar-height) + var(--gap-group)) calc(env(safe-area-inset-right) + var(--margin))
       var(--gap-section) calc(env(safe-area-inset-left) + var(--margin));
+  }
+
+  /* Nothing kept yet: the empty state fills the space under the title (and the install tip). */
+  .is-empty {
+    display: flex;
+    flex-direction: column;
   }
 
   h1 {

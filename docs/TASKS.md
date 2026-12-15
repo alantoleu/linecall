@@ -110,10 +110,10 @@ Build the smallest possible test. It doesn't need to look good.
 **Done when:** a 45-minute real session runs with the phone on the fence and no surprises.
 
 ## Phase 5: Polish
-- [ ] Accessibility pass (labels, focus, text scaling, contrast). Code done Dec 15 (branch `a11y-pass`, checked in Chromium at 100% and 212% text). Needs Alan's iPhone: VoiceOver walk-through and the largest Text Size, then tick.
+- [x] Accessibility pass (labels, focus, text scaling, contrast). PR 13, merged Dec 15. Alan checked VoiceOver and the largest Text Size on his iPhone (Dec 15). Tab labels stay small on purpose, like iOS.
 - [x] App icon (all sizes, maskable): "Corner", Alan picked Dec 13. Favicon and iPhone icon linked in `index.html`; manifest icons wait for the PWA task. Needs a look on iPhone (Add to Home Screen).
-- [ ] Empty states and first-run welcome
-- [ ] Privacy note in the app ("Video never leaves your phone")
+- [ ] Empty states and first-run welcome. Built Dec 15 (branch `welcome`); waiting for Alan's OK on the design and an iPhone check.
+- [ ] Privacy note in the app ("Video never leaves your phone"): now a row on the welcome screen, plus the Live hint and the Clips footnote. Tick with the welcome.
 - [ ] README: real screenshots + 10–20 s demo GIF
 
 ## Phase 6: Friend test
