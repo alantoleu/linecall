@@ -6,6 +6,7 @@
   // Heroicons (MIT)
   import phoneIcon from '../icons/device-phone-mobile.svg?raw'
   import closeIcon from '../icons/x-mark.svg?raw'
+  import shareIcon from '../icons/arrow-up-on-square.svg?raw'
 
   const standalone =
     matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
@@ -36,8 +37,13 @@
       <p>It opens full screen, and your clips are safer: Safari can clear a website's data after 7 days without a visit.</p>
       {#if kind === 'ios'}
         <ol>
-          <li>Tap <strong>•••</strong> next to the address, then <strong>Share</strong>.</li>
-          <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+          <!-- Safari's toolbar layouts differ: Share is either in the toolbar or behind •••. Alan, Dec 15. -->
+          <li>
+            Tap <strong>Share</strong> <span class="glyph" role="img" aria-label="(the square with an arrow)">{@html shareIcon}</span> in
+            Safari's toolbar. No Share button? Tap <strong>•••</strong> first.
+          </li>
+          <li>Tap <strong>View More</strong>, then <strong>Add to Home Screen</strong>.</li>
+          <li>Tap <strong>Add</strong>.</li>
         </ol>
       {:else}
         <button type="button" class="install" onclick={() => void promptInstall()}>Install app</button>
@@ -101,6 +107,21 @@
   }
 
   .icon :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Share icon inline with the text, the size of a capital letter. */
+  .glyph {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    vertical-align: -0.2em;
+    color: var(--paper);
+  }
+
+  .glyph :global(svg) {
     display: block;
     width: 100%;
     height: 100%;
