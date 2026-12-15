@@ -69,7 +69,7 @@ Why encoded chunks? Raw frames would use gigabytes. The encoded stream at about 
 | `lib/clips/` | `mux.ts` (chunks → MP4 using Mediabunny), `clipStore.ts` (IndexedDB: save, list, get, delete; persist request), `share.ts` (Web Share with files; download fallback) |
 | `lib/replay/` | `player.ts` (speeds, seek, frame step), `zoom.ts` (pinch/pan with pointer events, 1–6x, double-tap reset) |
 | `lib/device/` | `wakeLock.ts` (request and re-request on visibility change), `keys.ts` (Space/Enter/arrows/PageDown → Save), `health.ts` (dropped frames, encoder queue → auto lower resolution) |
-| `screens/` | One file per tab: `Setup.svelte`, `Live.svelte`, `Replay.svelte`, `Clips.svelte` |
+| `screens/` | One file per tab: `Live.svelte`, `Replay.svelte`, `Clips.svelte`. Setup is `components/SetupSheet.svelte` over Live |
 | `components/` | Shared UI pieces used by several screens, such as `TabBar.svelte` |
 | `styles/` | `tokens.css` (4 colors, type scale, spacing), `glass.css` |
 | `icons/` | Heroicons SVGs + LICENSE |

@@ -99,7 +99,6 @@ Copy only the needed SVGs into `src/icons/`, with Heroicons' LICENSE file. Don't
 
 | Action / meaning | Heroicon |
 |---|---|
-| Setup tab | `viewfinder-circle` |
 | Live tab | `video-camera` |
 | Replay tab | `play-circle` |
 | Clips tab | `film` |
@@ -142,7 +141,7 @@ This is an approximation with CSS. It is not Apple's real material.
   - Respect `env(safe-area-inset-*)`.
   - Use `100dvh` for full height.
 - **Tab bar** (bottom, fixed):
-  - Order: Setup · Live · Replay · Clips.
+  - Order: Live · Replay · Clips. The app opens on Live. (Setup became a sheet over Live, Dec 15.)
   - Each tab shows an icon above a 10–11px label.
   - The active tab uses Accent and the fill icon.
 - **Top bar (all screens, Alan, Dec 13):** 44pt under the status bar, Ink background, a hairline (Paper 18%) at the bottom to match the tab bar. Centered: the app icon's mark (the "Corner": Paper L with the Accent ball, 22px) and "Linecall" in Headline bold. The ball is the only Accent in the bar. Hidden with the phone sideways, so the video keeps its full height. Large titles sit 16pt below it (Alan, Dec 13); on Live and Replay the video is 44pt shorter (Alan OK'd).
@@ -164,13 +163,15 @@ This is an approximation with CSS. It is not Apple's real material.
   - The chosen call shows as a pill next to it (In / Out / Replay, same pill size, filled Accent / Signal / Paper).
   - Top right of the video: a glass "Keep" pill (`bookmark`) and a square glass Share pill, same 36px size. Kept clips show "Kept" with a solid Accent bookmark; tap again to take it out of Clips. Only kept clips are stored; the next Save replaces an unkept clip. Alan chose Keep, Dec 12.
 - **Clips:**
-  - An iOS-style grouped list, one group per day ("Today", "Yesterday", "Dec 10" headers). Each row shows a thumbnail, time, call tag, length and size. Line label comes with the Setup line picker (Phase 4).
+  - An iOS-style grouped list, one group per day ("Today", "Yesterday", "Dec 10" headers). Each row shows a thumbnail, time, call tag, length and size. The line name ("Baseline · 20 s") shows for clips saved after a line was picked.
   - Tap a row to watch it in Replay. A footnote shows how much space Linecall uses.
   - Actions per row: Share and Delete (Delete asks for confirmation). A deleted clip also leaves Replay (Alan, Dec 12). Stop on Live does not clear Replay: a saved clip stays until the next Save.
-- **Setup:**
+- **Setup (a sheet over Live, Dec 15):**
+  - A bottom sheet (native `<dialog>`, Ink, 20 top corners, dimmed camera behind, round X close). Opens by itself until a line is picked; the glass line pill on Live ("Baseline ▾") opens it again.
   - Line picker (segmented control; the picked line uses Accent). The pick is remembered and names new clips.
-  - "Line up the shot" (secondary button) opens Live with the framing guide: a thin dashed Paper line down the middle and a glass tip "Put the court line on the guide". The guide shows only while not recording. It lives on Live because the phone gives the camera to one view at a time (Dec 13, pending Alan's OK).
-  - Checklist rows with icons (grouped list): Camera, Screen stays on, Battery, Mount low, Add to Home Screen. A done row shows a solid Accent check.
+  - A court seen from above: lines in Paper 60%, the chosen line in Accent, a Paper phone on the fence with a soft wedge for what it sees. One bold mount tip under it, then "Mount it low…" in secondary text. Accent Done button.
+  - On Live, while not recording: a thin dashed Paper guide line down the middle and a glass tip "Put the baseline on the guide". Hidden while recording.
+- **Screens that scroll** (Clips) scroll inside their own box, never the whole page, so iPhone Safari's toolbar can't push the fixed top bar down (Dec 15).
 - **Install tip:** a small card that explains Share → "Add to Home Screen" on iPhone, or Install on Android. Hide it once the app is installed (`display-mode: standalone`).
 
 ## Motion and feedback

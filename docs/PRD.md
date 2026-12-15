@@ -40,7 +40,7 @@ See `docs/RESEARCH.md`.
 ## 5. MVP scope
 
 ### In v1
-1. **Setup:** pick which line the camera faces (label only: sideline, baseline or kitchen line). Show a framing guide and a checklist (camera allowed, screen stays awake, battery tip, "Add to Home Screen" tip).
+1. **Setup:** a sheet over Live (Dec 15). Pick which line the camera faces (label only: sideline, baseline or kitchen line) and see on a court diagram where to mount the phone. Live shows a framing guide line before recording. Tips (battery, heat, Add to Home Screen) appear where they matter, not as a checklist.
 2. **Live recording:** a rolling buffer keeps the last ~20 s. Target is 60 fps at 720p or higher (measured on the device, not assumed). The screen stays awake, and a recording indicator is always visible.
 3. **Save replay:** a big on-screen button saves the last ~20 s as a clip without stopping recording. A Bluetooth remote trigger is included if Phase 4 testing confirms it works (see F11).
 4. **Replay:**
@@ -97,7 +97,7 @@ See the Backlog in `docs/TASKS.md`. New ideas go there.
 
 ## 8. User flows
 
-1. **First visit:** open link → short welcome → "Allow camera" → Setup (choose line, frame it) → tip: Add to Home Screen → Start.
+1. **First visit:** open link → short welcome → "Allow camera" → Live opens with the Setup sheet (choose line, see where to mount) → frame it on the guide → tip: Add to Home Screen → Start.
 2. **During play:** Live screen recording → close call → walk over and tap Save (or press the remote) → keep playing.
 3. **Review:** Replay opens on the new clip → scrub/step to the bounce → zoom → tap In / Out / Replay → share if wanted → back to Live (recording continues).
 4. **After the session:** Clips → share favorites (Save Video to Photos) → delete the rest.
@@ -110,7 +110,7 @@ See `docs/DESIGN.md`. In short:
 - Heroicons
 - dark-only, with four colors
 - glass-style controls over video
-- bottom tab bar: Setup · Live · Replay · Clips
+- bottom tab bar: Live · Replay · Clips (Setup is a sheet over Live, Dec 15)
 
 
 ## 10. Acceptance criteria for v1

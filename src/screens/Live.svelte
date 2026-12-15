@@ -9,6 +9,8 @@
   import DebugStats from '../components/DebugStats.svelte'
   import { setup } from '../lib/setup/setup.svelte'
   import { lineLabel } from '../lib/setup/line'
+  import SetupSheet from '../components/SetupSheet.svelte'
+  import chevronDown from '../icons/chevron-down-mini.svg?raw'
   // Heroicons (MIT)
   import saveIcon from '../icons/backward-solid.svg?raw'
 
@@ -70,6 +72,8 @@
   let saveMs = $state(0)
   let error = $state('')
   let saveStartedAt = 0
+  /** Setup is a sheet over Live. It opens by itself until a line has been picked. */
+  let setupOpen = $state(setup.line === null)
 
   const fps = $derived(Math.round(stats?.fps || info?.actualFps || 0))
 
@@ -230,9 +234,11 @@
       <div class="guide" aria-hidden="true"></div>
       <div class="pills">
         <p class="pill glass" role="status">{leftApp ? 'Stopped when you left the app' : 'Not recording'}</p>
-        {#if setup.line}<p class="pill glass">{lineLabel(setup.line)}</p>{/if}
+        <button type="button" class="pill glass line-btn" aria-label="Line: {lineLabel(setup.line) || 'not set'}. Open setup." onclick={() => (setupOpen = true)}>
+          {lineLabel(setup.line) || 'Set up'}<span class="chev" aria-hidden="true">{@html chevronDown}</span>
+        </button>
       </div>
-      <p class="guide-tip pill glass">Put the court line on the guide</p>
+      <p class="guide-tip pill glass">Put the {lineLabel(setup.line).toLowerCase() || 'court line'} on the guide</p>
     {:else if !opening}
       <div class="hint">
         <p class="headline">Point the phone at the line</p>
@@ -260,6 +266,8 @@
       </button>
     {/if}
   </div>
+
+  <SetupSheet open={setupOpen && visible} onclose={() => (setupOpen = false)} />
 
   {#if debug}<DebugStats {info} {stats} {clip} {saveMs} {preview} />{/if}
 </div>
@@ -319,6 +327,24 @@
     margin: 0;
     white-space: nowrap;
     pointer-events: none;
+  }
+
+  .line-btn {
+    color: var(--paper);
+    font-family: inherit;
+  }
+
+  .chev {
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin-right: -4px;
+  }
+
+  .chev :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   .dot {

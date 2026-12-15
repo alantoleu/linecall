@@ -75,10 +75,13 @@ Build the smallest possible test. It doesn't need to look good.
 - [x] "Linecall" top bar with the app icon mark, hairline at the bottom, hidden sideways. Alan picked the look from screenshots, Dec 13. Needs a look on iPhone (safe area under the notch / Dynamic Island).
 
 ## Phase 4: Court-ready
-- [ ] Setup screen: line picker, framing guide, checklist
-  - Built Dec 13 on branch `phase-4-setup`: line picker (Sideline / Baseline / Kitchen line, remembered), "Line up the shot" opens Live with a dashed guide line (shown only while not recording), checklist (camera, screen on, battery, mount tip, Add to Home Screen). PC-checked with a fake camera. Needs phone test.
-  - The guide is on Live, not on Setup: iPhone gives one camera to one page, and Live already holds it. Needs Alan's OK (DESIGN.md said "camera preview" on Setup).
+- [ ] Setup: line picker, framing guide, where to mount
+  - Dec 15 (Alan asked for research, then left the pick to Claude): Setup is a **sheet over Live**, not a tab. Tabs are now Live · Replay · Clips and the app opens on Live. Why: Apple's HIG keeps tabs for the sections people use most, NN/g says sheets suit short tasks that need the background in view, and framing must be checked on the live camera. Built on branch `phase-4-setup`, PC-checked with a fake camera. Needs phone test.
+  - Sheet: line picker (Sideline / Baseline / Kitchen line, remembered), a court seen from above with the line in Accent and the phone on the fence, one mount tip, Done. Opens by itself until a line is picked; the line pill on Live ("Baseline ▾") opens it again.
+  - Live, while not recording: dashed guide line down the middle and "Put the baseline on the guide".
+  - The old checklist moved to where each item matters: camera errors on Live, wake lock is automatic, battery and heat tips go to the health monitor, Add to Home Screen goes to the PWA install card.
 - [ ] Clips rows show the line label once the line picker exists (moved from Phase 3). Built Dec 13 (new clips only). Needs phone test.
+- [ ] Top bar stays put when Setup/Clips scroll (Alan's screenshots, Dec 15): long screens scroll inside their own box (`.scroll-screen`). Needs phone test.
 - [ ] Landscape (phone sideways): Live and Replay get a side-by-side layout, and clips record the right way up. Many players film sideways (Alan, Dec 12)
   - Layout built early on branch `live-screen-redesign`. ✅ Alan: looks right on iPhone, Dec 12. Not ticked: test a sideways clip with the phone turned both ways (left and right).
 - [ ] Wake lock (screen stays on); re-request on return. Already built in Phase 2 (`src/lib/device/wakeLock.ts`, on while recording). Needs the 45-minute phone test.
