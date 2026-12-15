@@ -2,6 +2,7 @@
   import { DEFAULT_TAB, TABS, type TabId } from './lib/tabs'
   import TabBar from './components/TabBar.svelte'
   import TopBar from './components/TopBar.svelte'
+  import DesktopNote from './components/DesktopNote.svelte'
   import Live from './screens/Live.svelte'
   import Replay from './screens/Replay.svelte'
   import Clips from './screens/Clips.svelte'
@@ -39,6 +40,8 @@
 </main>
 
 <TabBar {active} onselect={(id) => (active = id)} />
+
+<DesktopNote />
 
 <style>
   /* Off screen but still laid out at full size, so the preview never has to resize. */

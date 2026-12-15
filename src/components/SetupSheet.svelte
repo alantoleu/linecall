@@ -69,7 +69,8 @@
     position: fixed;
     inset: auto 0 0 0;
     width: 100%;
-    max-width: 520px;
+    /* On desktop, the same width as the app's phone column (tokens.css). */
+    max-width: var(--app-width, 520px);
     max-height: calc(100dvh - env(safe-area-inset-top) - var(--space-4));
     margin: 0 auto;
     padding: 0;

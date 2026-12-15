@@ -121,6 +121,7 @@ Build the smallest possible test. It doesn't need to look good.
 - [ ] Log issues with the label `friend-test`; fix the top 3
 
 ## Backlog (not v1)
+- Desktop / tournament organizer experience (Alan, Dec 15): organizers on laptops with a USB or built-in camera. After the friend test; needs research first (who runs it, which cameras, how a laptop watches a line). Until then, desktop shows the phone layout in a column with a "Made for phones" note.
 - Whole-game recording for review after play (about 3 GB per 45 min at 1080p60; the Camera app already does it). Considered Dec 15, not v1.
 - Automatic bounce detection (vision)
 - Second phone for another angle
