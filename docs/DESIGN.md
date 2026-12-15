@@ -80,6 +80,17 @@ We use **Apple's iOS text styles** (HIG typography, default "Large" Dynamic Type
 
 - **8pt grid** with 4pt half-steps: 4, 8, 12, 16, 20, 24, 32.
 - **Layout margin:** 16pt on the left and right of phone screens, plus safe areas.
+- **Spacing rules (Alan, Dec 15):** every gap between elements is one of five sizes, named in `tokens.css`. Components use these names, not raw numbers:
+
+  | Token | Size | Use it for |
+  |---|---|---|
+  | `--gap-tight` | 4 | a label and its sub-label |
+  | `--gap-related` | 8 | heading → its text, list items, a section header → its group, side-by-side buttons, glass controls inset from the video edge |
+  | `--gap-rows` | 12 | rows of controls, stacked buttons |
+  | `--gap-group` | 16 | top bar → content on every screen, large title → content, video → controls, padding inside cards |
+  | `--gap-section` | 24 | between separate groups or cards, before a sheet's main button |
+
+  Padding inside a single control (a pill, a button) still uses the 4/8/12/16 steps directly. Focus rings show only for keyboard use: sheets focus themselves when they open, so nothing is highlighted on a tap.
 - **Large-title screens:** an empty 44pt nav bar area, then the 34pt title.
 - **Tab bar:** 49pt tall plus the home-indicator safe area, with a hairline (0.5px) separator on top. Icons are 26pt.
 - **Touch targets:** at least 44×44pt. List rows are at least 44pt tall.

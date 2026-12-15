@@ -473,7 +473,7 @@
     flex-direction: column;
     height: calc(100dvh - var(--tab-bar-height) - env(safe-area-inset-bottom));
     overflow: hidden;
-    padding: calc(env(safe-area-inset-top) + var(--top-bar-height) + var(--space-2)) env(safe-area-inset-right) var(--space-3)
+    padding: calc(env(safe-area-inset-top) + var(--top-bar-height) + var(--gap-group)) env(safe-area-inset-right) var(--gap-rows)
       env(safe-area-inset-left);
   }
 
@@ -483,16 +483,15 @@
 
   /* No clip yet: same layout as the other large-title screens (Setup, Clips). */
   .empty {
-    /* The screen already leaves room for the top bar: add 8pt more so the title lines up with Setup and Clips (16pt gap). */
-    padding: var(--space-2) var(--margin) 0;
+    padding: 0 var(--margin);
   }
 
   .empty h1 {
-    margin: 0 0 var(--space-2);
+    margin: 0 0 var(--gap-group); /* same as Clips */
   }
 
   .empty p {
-    margin: 0 0 var(--space-3);
+    margin: 0 0 var(--gap-related);
     max-width: 34em;
   }
 
@@ -546,10 +545,10 @@
   /* Keep and Share sit top-right, the same size as the pills on the left. */
   .actions {
     position: absolute;
-    top: var(--space-2);
-    right: var(--space-2);
+    top: var(--gap-related);
+    right: var(--gap-related);
     display: flex;
-    gap: var(--space-2);
+    gap: var(--gap-related);
   }
 
   .actions .pill {
@@ -580,16 +579,16 @@
 
   .zoom-badge {
     position: absolute;
-    right: var(--space-2);
-    bottom: var(--space-2);
+    right: var(--gap-related);
+    bottom: var(--gap-related);
     border-radius: var(--radius-pill);
   }
 
   .note {
     position: absolute;
-    left: var(--space-2);
-    bottom: var(--space-2);
-    max-width: calc(100% - 2 * var(--space-2));
+    left: var(--gap-related);
+    bottom: var(--gap-related);
+    max-width: calc(100% - 2 * var(--gap-related));
     white-space: normal;
   }
 
@@ -602,7 +601,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-1);
-    margin: var(--space-3) var(--margin) 0;
+    margin: var(--gap-group) var(--margin) 0;
     padding: var(--space-1);
     background: var(--surface-2);
     border-radius: var(--radius-pill);
@@ -653,12 +652,13 @@
   }
 
   .scrub {
-    margin: var(--space-3) var(--margin) 0;
+    margin: 0 var(--margin);
   }
 
+  /* The top padding is both the gap under the playback bar and room for the bounce pin, which touches the filmstrip. */
   .track {
     position: relative;
-    padding-top: 18px; /* room for the bounce pin */
+    padding-top: var(--gap-rows);
   }
 
   /* The filmstrip sits behind the scrubber; the scrubber's handle is a tall Accent bar over it. */
@@ -736,7 +736,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2);
+    gap: var(--gap-related);
+    margin-top: var(--gap-related);
   }
 
   .jump {
@@ -778,8 +779,8 @@
 
   .row {
     display: flex;
-    gap: var(--space-2);
-    margin: var(--space-3) var(--margin) 0;
+    gap: var(--gap-related);
+    margin: var(--gap-rows) var(--margin) 0;
   }
 
   .btn,
@@ -805,7 +806,7 @@
   }
 
   .calls {
-    margin-top: var(--space-4);
+    margin-top: var(--gap-rows);
   }
 
   /* Three equal outlined buttons; the chosen call fills with its color. */
@@ -840,8 +841,8 @@
   @media (orientation: landscape) and (max-height: 540px) {
     .screen {
       flex-direction: row;
-      gap: var(--space-3);
-      padding-bottom: var(--space-3);
+      gap: var(--gap-rows);
+      padding-bottom: var(--gap-rows);
     }
 
     .screen > :global(.video-area) {
@@ -849,7 +850,7 @@
     }
 
     .empty {
-      padding-top: var(--space-2);
+      padding-top: 0;
     }
 
     .panel {
@@ -862,11 +863,11 @@
     .bar,
     .scrub,
     .row {
-      margin: 0 0 var(--space-2);
+      margin: 0 0 var(--gap-rows);
     }
 
     .track {
-      padding-top: 14px;
+      padding-top: var(--gap-rows);
     }
 
     input[type='range'],
@@ -880,7 +881,7 @@
     }
 
     .calls {
-      margin-top: var(--space-1);
+      margin-top: 0;
     }
 
     .call {

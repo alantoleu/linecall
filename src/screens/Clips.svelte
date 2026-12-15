@@ -117,36 +117,42 @@
 <style>
   .screen {
     /* 16pt of room between the top bar and the large title (Alan, Dec 13). */
-    padding: calc(env(safe-area-inset-top) + var(--top-bar-height) + var(--space-4)) calc(env(safe-area-inset-right) + var(--margin))
-      var(--space-6) calc(env(safe-area-inset-left) + var(--margin));
+    padding: calc(env(safe-area-inset-top) + var(--top-bar-height) + var(--gap-group)) calc(env(safe-area-inset-right) + var(--margin))
+      var(--gap-section) calc(env(safe-area-inset-left) + var(--margin));
   }
 
   h1 {
-    margin: 0 0 var(--space-2); /* same as Setup and Replay */
+    margin: 0 0 var(--gap-group); /* same as Replay */
   }
 
   p {
-    margin: 0 0 var(--space-3);
+    margin: 0 0 var(--gap-related);
     max-width: 34em;
+  }
+
+  /* Footnotes sit just under the group they describe. */
+  .footnote {
+    margin-top: var(--gap-related);
   }
 
   /* iOS section header above each day's group. */
   .day {
-    margin: var(--space-4) 0 var(--space-2) var(--space-4);
+    margin: var(--gap-section) 0 var(--gap-related) var(--gap-group);
     font-size: var(--footnote-size);
     line-height: var(--footnote-leading);
     font-weight: 600;
     color: var(--label-secondary);
   }
 
-  h1 + .day {
+  /* The first day follows the title (or the install tip), which already leave room. */
+  .day:first-of-type {
     margin-top: 0;
   }
 
   /* iOS inset grouped list. */
   .list {
     list-style: none;
-    margin: 0 0 var(--space-3);
+    margin: 0;
     padding: 0;
     background: var(--surface-1);
     border-radius: var(--radius-md);
@@ -171,7 +177,7 @@
     align-items: center;
     gap: var(--space-3);
     min-height: 64px;
-    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--gap-group);
     border: 0;
     background: none;
     text-align: left;
