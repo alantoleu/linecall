@@ -89,6 +89,11 @@ Run 2 (Dec 12, 1:05 at 1080p60, with the rotation fix): 2 frames missing (0.05%)
 - **No temperature reading in any browser.** The measured frame rate is the only signal Linecall has for heat or a slow encoder.
 - **Low Power Mode:** WebKit caps `requestAnimationFrame` at 30 fps in Low Power Mode (https://bugs.webkit.org/show_bug.cgi?id=196214). We found no source on the camera. **Alan's iPhone test (Dec 15): with Low Power Mode on, Linecall still recorded at 60 fps.** So the health tip doesn't mention Low Power Mode.
 
+## Bluetooth remotes (December 15, 2026)
+
+- Page-turner remotes pair as keyboards and send Page Down / Page Up or arrow keys, which web pages receive as `keydown` events. Linecall treats them as Save.
+- Camera shutter remotes usually send Volume Up. We found no evidence that iPhone Safari passes hardware volume keys to web pages; apps that use them are native (e.g. https://npmjs.com/package/@capacitor-community/volume-buttons). A web report on Android found `keydown` never fired for volume-up: https://bugzilla.mozilla.org/show_bug.cgi?id=881071. **Not verified on iPhone: test before recommending a shutter remote.**
+
 ## Competitors (App Store / Play listings, December 2026)
 
 | App | What it does | Price | Traction |

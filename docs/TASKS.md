@@ -98,6 +98,8 @@ Build the smallest possible test. It doesn't need to look good.
   - Built Dec 15 on branch `phase-4-health` (on top of `phase-4-setup`): if frames stay under 85% of the camera's rate for 10 s, or the encoder keeps skipping frames, a glass tip says "Frames are dropping. Shade the phone from the sun, or let it cool. Pause, then Resume, to switch to 720p." The next camera start (Resume, or reopening) uses 720p for 3 hours. It never switches mid-recording, because that would throw away the kept video. PC-checked with a faked 60 fps camera that delivers 20. Needs phone test.
   - No battery tip on iPhone: Safari has no battery API (see RESEARCH.md). Battery and heat advice is in the tip above.
 - [ ] Keyboard Save trigger; **test with a real Bluetooth page-turner remote** and record the result
+  - Built Dec 15 on `phase-4-health`: on Live, while recording or paused, Page Down / Page Up, arrow keys, Space and Enter save (held keys and shortcuts are ignored; a focused Pause button can't steal the press). PC-checked with simulated key presses. **Real remote not tested: Alan has none yet (Dec 15).**
+  - Buy a **page-turner** (sends Page Down or arrow keys), not a camera shutter remote: shutter remotes usually send Volume Up, and we found no evidence that iPhone Safari passes volume keys to web pages (not verified).
 - [ ] PWA: manifest, icons, service worker, offline; install tip card
   - Also add `<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">` so Safari's Share sheet preview uses the big icon instead of the small favicon on a white tile (Alan saw this Dec 14). Not verified: check on iPhone after.
 

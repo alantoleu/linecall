@@ -5,6 +5,7 @@
   import { Capture, type CameraInfo, type SavedClip } from '../lib/capture/camera'
   import { qualityOrder, rememberLowerQuality, shouldLowerQuality, startBestQuality } from '../lib/capture/quality'
   import { HealthMonitor } from '../lib/capture/health'
+  import { isSaveKey } from '../lib/device/remoteKeys'
   import type { CaptureStats } from '../lib/capture/protocol'
   import { allowScreenOff, keepScreenOn } from '../lib/device/wakeLock'
   import DebugStats from '../components/DebugStats.svelte'
@@ -239,8 +240,19 @@
   }
   document.addEventListener('visibilitychange', onVisibility)
 
+  // A Bluetooth page-turner remote (or a keyboard) saves, like tapping Save. Only on Live, with something to save.
+  function onKey(e: KeyboardEvent) {
+    if (!visible || setupOpen || !(recording || paused) || !isSaveKey(e)) return
+    e.preventDefault()
+    // A focused button (Pause) would also react to Space or Enter when the key comes back up.
+    ;(document.activeElement as HTMLElement | null)?.blur?.()
+    save()
+  }
+  window.addEventListener('keydown', onKey)
+
   onDestroy(() => {
     document.removeEventListener('visibilitychange', onVisibility)
+    window.removeEventListener('keydown', onKey)
     capture?.dispose()
     allowScreenOff()
   })
