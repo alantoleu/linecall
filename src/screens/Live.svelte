@@ -13,6 +13,8 @@
   import chevronDown from '../icons/chevron-down-mini.svg?raw'
   // Heroicons (MIT)
   import saveIcon from '../icons/backward-solid.svg?raw'
+  import pauseIcon from '../icons/pause-solid.svg?raw'
+  import resumeIcon from '../icons/play-solid.svg?raw'
 
   const KEEP_SECONDS = 24
   const SAVE_SECONDS = 20
@@ -66,6 +68,11 @@
   let starting = $state(false)
   let saving = $state(false)
   let leftApp = $state(false)
+  /**
+   * Paused: not recording, but the last 20 s are still kept, so Save still works (Alan, Dec 12).
+   * Pause, locking the phone and switching apps all pause. Resume starts a fresh 20 s.
+   */
+  let paused = $state(false)
   let info = $state<CameraInfo | null>(null)
   let stats = $state<CaptureStats | null>(null)
   let clip = $state<SavedClip | null>(null)
@@ -140,6 +147,7 @@
   }
 
   function closeCamera() {
+    if (recording) pause()
     capture?.stop()
     cameraOn = false
     recording = false
@@ -151,6 +159,7 @@
     error = ''
     leftApp = false
     starting = true
+    paused = false
     try {
       const frameSource = await capture.startRecording(KEEP_SECONDS)
       if (info) info = { ...info, frameSource }
@@ -170,11 +179,14 @@
     return `The camera didn't start. ${e instanceof Error ? e.message : String(e)}`
   }
 
-  /** Stops recording. The preview stays on so you can still aim. */
-  function stop() {
-    capture?.stopRecording()
+  /**
+   * Stops recording but keeps what was recorded: the worker holds its buffer until the next start.
+   * The preview stays on so you can still aim. Stats stay too: Save needs the frame size to turn the clip upright.
+   */
+  function pause() {
+    capture?.stopRecording(stats?.width ?? 0, stats?.height ?? 0)
     recording = false
-    stats = null
+    paused = (stats?.bufferSeconds ?? 0) > 0.5
     allowScreenOff()
   }
 
@@ -233,7 +245,9 @@
       <!-- Framing guide: put the court line on it. Hidden while recording, so nothing covers the view. -->
       <div class="guide" aria-hidden="true"></div>
       <div class="pills">
-        <p class="pill glass" role="status">{leftApp ? 'Stopped when you left the app' : 'Not recording'}</p>
+        <p class="pill glass" role="status">
+          {leftApp ? 'Paused when you left the app' : paused ? `Paused · last ${SAVE_SECONDS} s kept` : 'Not recording'}
+        </p>
         <button type="button" class="pill glass line-btn" aria-label="Line: {lineLabel(setup.line) || 'not set'}. Open setup." onclick={() => (setupOpen = true)}>
           {lineLabel(setup.line) || 'Set up'}<span class="chev" aria-hidden="true">{@html chevronDown}</span>
         </button>
@@ -250,12 +264,24 @@
 
   <div class="actions">
     {#if error}<p class="error" role="alert">{error}</p>{/if}
-    {#if recording}
+    {#if recording || paused}
       <button type="button" class="save" onclick={save} disabled={saving} aria-label="Save last {SAVE_SECONDS} seconds">
         <span class="icon" aria-hidden="true">{@html saveIcon}</span>
         {saving ? 'Saving…' : `Save last ${SAVE_SECONDS} s`}
       </button>
-      <button type="button" class="secondary-btn" onclick={stop}>Stop</button>
+      {#if recording}
+        <button type="button" class="secondary-btn" onclick={pause}>
+          <span class="icon sm" aria-hidden="true">{@html pauseIcon}</span>Pause
+        </button>
+      {:else if cameraOn}
+        <button type="button" class="secondary-btn" onclick={start} disabled={starting}>
+          <span class="icon sm" aria-hidden="true">{@html resumeIcon}</span>{starting ? 'Starting…' : 'Resume recording'}
+        </button>
+      {:else}
+        <button type="button" class="secondary-btn" onclick={openCamera} disabled={opening}>
+          {opening ? 'Opening camera…' : 'Turn on camera'}
+        </button>
+      {/if}
     {:else if cameraOn}
       <button type="button" class="save" onclick={start} disabled={starting}>
         {starting ? 'Starting…' : 'Start recording'}
@@ -404,6 +430,10 @@
   }
 
   .secondary-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
     min-height: 50px;
     border: 0;
     border-radius: var(--radius-md);
@@ -434,6 +464,11 @@
     display: block;
     width: 22px;
     height: 22px;
+  }
+
+  .icon.sm {
+    width: 18px;
+    height: 18px;
   }
 
   .icon :global(svg) {

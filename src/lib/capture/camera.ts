@@ -50,6 +50,8 @@ export class Capture {
   private workerTrack: MediaStreamTrack | null = null
   private frameCallbackId = 0
   private video: HTMLVideoElement | null = null
+  /** The clip's turn, worked out when recording paused: a Save after the camera is off can't read it from the preview. */
+  private pausedRotation: Rotation | null = null
   private caps: Promise<{ trackProcessor: boolean; videoEncoder: boolean }>
 
   constructor(private readonly cb: CaptureCallbacks) {
@@ -121,6 +123,7 @@ export class Capture {
 
   /** Starts keeping the last `keepSeconds` of the open camera. */
   async startRecording(keepSeconds: number): Promise<CameraInfo['frameSource']> {
+    this.pausedRotation = null
     const track = this.stream?.getVideoTracks()[0]
     const video = this.video
     if (!track || !video) throw new Error('The camera is not on')
@@ -176,7 +179,8 @@ export class Capture {
    * @param encodedWidth @param encodedHeight size of the frames the encoder gets
    */
   save(seconds: number, encodedWidth: number, encodedHeight: number) {
-    this.send({ type: 'save', seconds, rotationHint: rotationHint(this.video, encodedWidth, encodedHeight) })
+    const live = this.video?.videoWidth ? rotationHint(this.video, encodedWidth, encodedHeight) : null
+    this.send({ type: 'save', seconds, rotationHint: live ?? this.pausedRotation ?? 0 })
   }
 
   /** True when the preview can be swapped for a new <video> (not in the fallback that reads frames from it). */
@@ -198,8 +202,12 @@ export class Capture {
     this.video = video
   }
 
-  /** Stops recording. The camera preview stays on. */
-  stopRecording() {
+  /**
+   * Stops recording. The camera preview stays on, and the worker keeps what it recorded, so Save still works.
+   * Pass the encoded frame size so a later Save can turn the clip upright even with the camera off.
+   */
+  stopRecording(encodedWidth = 0, encodedHeight = 0) {
+    if (encodedWidth && this.video?.videoWidth) this.pausedRotation = rotationHint(this.video, encodedWidth, encodedHeight)
     this.send({ type: 'stop' })
     if (this.video && this.frameCallbackId) this.video.cancelVideoFrameCallback(this.frameCallbackId)
     this.frameCallbackId = 0

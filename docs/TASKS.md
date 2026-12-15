@@ -86,7 +86,9 @@ Build the smallest possible test. It doesn't need to look good.
   - Layout built early on branch `live-screen-redesign`. ✅ Alan: looks right on iPhone, Dec 12. Not ticked: test a sideways clip with the phone turned both ways (left and right).
 - [ ] Wake lock (screen stays on); re-request on return. Already built in Phase 2 (`src/lib/device/wakeLock.ts`, on while recording). Needs the 45-minute phone test.
 - [ ] Interruptions: lock screen / app switch → "Recording paused. Tap to resume."
+  - Built Dec 15 (branch `phase-4-setup`): leaving the app pauses; back on Live the pill says "Paused when you left the app", Save still saves the 20 s before you left, and Resume recording starts again. PC-checked with a fake camera and a simulated app switch. Needs phone test (lock screen, app switch, phone call).
 - [ ] Pause instead of Stop: pausing keeps the last 20 s so you can still Save; Save never stops recording (Alan's feedback, Dec 12)
+  - Built Dec 15: Stop is now Pause. The capture worker already kept its buffer after stopping, so Save works while paused; the clip's turn is remembered at pause time so it stays upright even with the camera off. PC-checked. Needs phone test, incl. a portrait clip saved after locking the phone.
 - [ ] Live screen for players: no test stats, no resolution picker (auto 1080p, drop to 720p if frames drop); test stats move to a hidden debug view
   - Built early, Dec 12 (Alan's call-outs), branch `live-screen-redesign`: big Save with Stop stacked under it, glass "Keeping last 20 s" label, auto 1080p with 720p fallback at start, test numbers only with `?debug`. ✅ Alan checked on iPhone, Dec 12 (incl. the preview-shrink fix). Dropping to 720p while recording stays with the health monitor task.
 - [ ] Health monitor: auto-lower resolution if frames drop; heat/battery tips
