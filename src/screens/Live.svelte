@@ -272,7 +272,7 @@
       </div>
       {#if struggling}
         <p class="health glass" role="status">
-          <strong>Frames are dropping.</strong> Shade the phone from the sun and turn off Low Power Mode.{at720
+          <strong>Frames are dropping.</strong> Shade the phone from the sun, or let it cool.{at720
             ? ''
             : ' Pause, then Resume, to switch to 720p.'}
         </p>
