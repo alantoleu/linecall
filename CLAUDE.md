@@ -79,6 +79,7 @@ npm run check          # typecheck (svelte-check + tsc)
 npm test               # unit tests (Vitest)
 npm run build          # production build into dist/
 npm run preview        # serve the built dist/ locally
+npm run preview:phone  # build, then serve dist/ over HTTPS on Wi-Fi (service worker; Safari may refuse it on the self-signed certificate)
 gh auth status         # GitHub login check
 gh run list -R alantoleu/linecall --limit 5   # recent CI / deploy runs
 ```

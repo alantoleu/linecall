@@ -1,0 +1,137 @@
+<script lang="ts">
+  // "Add to Home Screen" card. Installed, Linecall opens full screen and Safari keeps its clips
+  // (Safari can clear a website's storage after 7 days without a visit; Home Screen apps are exempt).
+  import { hideTip, installKind, tipHidden } from '../lib/device/install'
+  import { installPrompt, promptInstall } from '../lib/device/installPrompt.svelte'
+  // Heroicons (MIT)
+  import phoneIcon from '../icons/device-phone-mobile.svg?raw'
+  import closeIcon from '../icons/x-mark.svg?raw'
+
+  const standalone =
+    matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
+  let hidden = $state(tipHidden())
+
+  const kind = $derived(
+    installPrompt.installed
+      ? 'installed'
+      : installKind({
+          userAgent: navigator.userAgent,
+          maxTouchPoints: navigator.maxTouchPoints,
+          standalone,
+          canPrompt: !!installPrompt.event,
+        }),
+  )
+
+  function close() {
+    hideTip()
+    hidden = true
+  }
+</script>
+
+{#if !hidden && (kind === 'ios' || kind === 'prompt')}
+  <section class="install-tip" aria-labelledby="install-title">
+    <span class="icon lead" aria-hidden="true">{@html phoneIcon}</span>
+    <div class="text">
+      <h2 id="install-title">Add Linecall to your Home Screen</h2>
+      <p>It opens full screen, and your clips are safer: Safari can clear a website's data after 7 days without a visit.</p>
+      {#if kind === 'ios'}
+        <ol>
+          <li>Tap <strong>•••</strong> next to the address, then <strong>Share</strong>.</li>
+          <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+        </ol>
+      {:else}
+        <button type="button" class="install" onclick={() => void promptInstall()}>Install app</button>
+      {/if}
+    </div>
+    <button type="button" class="close" aria-label="Hide this tip" onclick={close}>
+      <span class="icon" aria-hidden="true">{@html closeIcon}</span>
+    </button>
+  </section>
+{/if}
+
+<style>
+  .install-tip {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3);
+    background: var(--surface-1);
+    border-radius: var(--radius-md);
+  }
+
+  .text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  h2 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: 700;
+  }
+
+  p,
+  ol {
+    margin: 0;
+    font-size: var(--subhead-size);
+    line-height: var(--subhead-leading);
+    color: var(--label-secondary);
+  }
+
+  ol {
+    margin-top: var(--space-2);
+    padding-left: 1.25em;
+  }
+
+  strong {
+    color: var(--paper);
+    font-weight: 600;
+  }
+
+  .icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+
+  .icon :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .lead {
+    flex: none;
+    margin-top: 1px;
+    color: var(--accent);
+  }
+
+  .close {
+    flex: none;
+    margin: calc(-1 * var(--space-2)) 0 0;
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    border: 0;
+    background: none;
+    display: grid;
+    place-items: center;
+    color: var(--label-secondary);
+  }
+
+  .install {
+    margin-top: var(--space-3);
+    min-height: var(--touch-min);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  button:active {
+    opacity: 0.6;
+  }
+</style>

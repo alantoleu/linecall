@@ -1,12 +1,45 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import basicSsl from '@vitejs/plugin-basic-ssl'
+import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 // The site lives at https://alantoleu.github.io/linecall/
 export default defineConfig(({ mode }) => ({
   base: '/linecall/',
-  // `npm run dev:phone` uses HTTPS with a self-signed certificate, because the camera only works on HTTPS.
-  plugins: [svelte(), ...(mode === 'phone' ? [basicSsl()] : [])],
+  plugins: [
+    svelte(),
+    // Installable app + offline: a manifest and a service worker that keeps a copy of the app on the phone.
+    VitePWA({
+      // A new version waits until Linecall is fully closed, so an update can never reload the page mid-recording.
+      registerType: 'prompt',
+      injectRegister: 'script',
+      includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'Linecall',
+        short_name: 'Linecall',
+        description: 'Free instant replay for pickleball line calls.',
+        lang: 'en',
+        start_url: '/linecall/',
+        scope: '/linecall/',
+        display: 'standalone',
+        background_color: '#121314',
+        theme_color: '#121314',
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,woff2,svg,png,ico}'],
+        cleanupOutdatedCaches: true,
+        navigateFallback: '/linecall/index.html',
+      },
+    }),
+    // `npm run dev:phone` and `npm run preview:phone` use HTTPS with a self-signed certificate, because the camera only works on HTTPS.
+    ...(mode === 'phone' ? [basicSsl()] : []),
+  ],
   worker: { format: 'es' },
   test: {
     include: ['src/**/*.test.ts'],
