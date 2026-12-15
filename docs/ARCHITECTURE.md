@@ -12,7 +12,7 @@ A static web app. There is no server: GitHub Pages hosts the files, and everythi
 | Video encode/decode | **WebCodecs** (browser built-in) | Encodes camera frames as H.264 in real time |
 | MP4 files | **Mediabunny** (MPL-2.0) | Writes encoded video into a real `.mp4` file in the browser |
 | Storage | **IndexedDB** (browser built-in) | Stores clip files and their details on the phone |
-| Offline / install | Web app manifest + service worker (**vite-plugin-pwa**, MIT) | "Add to Home Screen" and offline use |
+| Offline / install | Web app manifest + service worker (**vite-plugin-pwa**, MIT) | "Add to Home Screen" and offline use. The service worker keeps a copy of every built file (about 580 KB). Updates use `registerType: 'prompt'` with no prompt: a new version waits until Linecall is fully closed, so it can never reload the page mid-recording (Dec 15). |
 | Icons | Heroicons SVGs copied into `src/icons/` (MIT) | No icon dependency at runtime |
 | Font | Plus Jakarta Sans woff2 in `src/fonts/` (OFL) | Self-hosted: no font CDN, works offline |
 | Unit tests | **Vitest** | Tests the logic, such as the ring buffer and clip store |
