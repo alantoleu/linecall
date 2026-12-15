@@ -190,6 +190,13 @@
     allowScreenOff()
   }
 
+  /** Throws the paused 20 s away and goes back to "Not recording". */
+  function discard() {
+    capture?.discard()
+    paused = false
+    leftApp = false
+  }
+
   function save() {
     if (!capture || saving) return
     saving = true
@@ -281,6 +288,9 @@
         <button type="button" class="secondary-btn" onclick={openCamera} disabled={opening}>
           {opening ? 'Opening camera…' : 'Turn on camera'}
         </button>
+      {/if}
+      {#if paused}
+        <button type="button" class="text-btn" onclick={discard} disabled={saving}>Discard last {SAVE_SECONDS} s</button>
       {/if}
     {:else if cameraOn}
       <button type="button" class="save" onclick={start} disabled={starting}>
@@ -464,6 +474,17 @@
     display: block;
     width: 22px;
     height: 22px;
+  }
+
+  /* Quiet third choice while paused, so it is never hit by mistake instead of Save. */
+  .text-btn {
+    min-height: 44px;
+    margin-top: calc(var(--space-1) * -1);
+    border: 0;
+    background: transparent;
+    color: var(--label-secondary);
+    font-size: var(--subhead-size);
+    font-weight: 600;
   }
 
   .icon.sm {

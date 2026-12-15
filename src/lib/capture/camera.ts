@@ -215,6 +215,12 @@ export class Capture {
     this.workerTrack = null
   }
 
+  /** Throws away the kept video. Only while paused: a running recording would just refill it. */
+  discard() {
+    this.send({ type: 'discard' })
+    this.pausedRotation = null
+  }
+
   /** Stops recording and turns the camera off. */
   stop() {
     this.stopRecording()

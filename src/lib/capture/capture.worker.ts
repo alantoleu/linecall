@@ -258,5 +258,9 @@ ctx.onmessage = (e) => {
     case 'stop':
       void stop()
       break
+    case 'discard':
+      buffer.clear()
+      decoderConfig = null
+      break
   }
 }
