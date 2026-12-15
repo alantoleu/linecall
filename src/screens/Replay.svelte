@@ -22,6 +22,8 @@
   import keepIcon from '../icons/bookmark.svg?raw'
   import keptIcon from '../icons/bookmark-solid.svg?raw'
   import shareIcon from '../icons/arrow-up-on-square.svg?raw'
+  import emptyIcon from '../icons/play-circle.svg?raw'
+  import EmptyState from '../components/EmptyState.svelte'
 
   let { onback }: { onback: () => void } = $props()
 
@@ -297,8 +299,13 @@
   {#if !clip}
     <div class="empty">
       <h1 class="large-title">Replay</h1>
-      <p class="body">No replay yet.</p>
-      <p class="body secondary">Open Live, start the camera, and tap Save after a close call. The replay opens here.</p>
+      <EmptyState
+        icon={emptyIcon}
+        title="No replay yet"
+        text="On Live, tap Save after a close call. The replay opens here."
+        action="Go to Live"
+        onaction={onback}
+      />
     </div>
   {:else}
     <h1 class="visually-hidden">Replay</h1>
@@ -488,17 +495,17 @@
   }
 
   /* No clip yet: same layout as the other large-title screens (Setup, Clips). */
-  .empty {
+  .screen > .empty {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
     padding: 0 var(--margin);
   }
 
   .empty h1 {
     margin: 0 0 var(--gap-group); /* same as Clips */
-  }
-
-  .empty p {
-    margin: 0 0 var(--gap-related);
-    max-width: 34em;
   }
 
   .stage {
