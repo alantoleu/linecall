@@ -114,7 +114,7 @@ Build the smallest possible test. It doesn't need to look good.
 - [x] App icon (all sizes, maskable): "Corner", Alan picked Dec 13. Favicon and iPhone icon linked in `index.html`; manifest icons wait for the PWA task. Needs a look on iPhone (Add to Home Screen).
 - [x] Empty states and first-run welcome. PR 14, merged Dec 15; Alan checked it on his iPhone (Dec 15).
 - [x] Privacy note in the app ("Video never leaves your phone"): a row on the welcome screen, plus the Live hint and the Clips footnote (PR 14).
-- [ ] README: real screenshots + "How it works" illustrations (Alan, Dec 16: illustrations instead of a demo GIF for now; the real GIF moves to LAUNCH.md for after a court day). Strip drawn Dec 16 (branch `readme`). Screens: real app UI with an illustrated camera picture (Alan, Dec 16), made by `scripts/readme-shots/` (headless Chrome + fake camera); waiting for Alan's OK.
+- [x] README: real screenshots + "How it works" illustrations (Alan, Dec 16: illustrations instead of a demo GIF for now; the real GIF moves to LAUNCH.md for after a court day). Strip drawn Dec 16 (branch `readme`). Screens: real app UI with an illustrated camera picture (Alan, Dec 16), made by `scripts/readme-shots/` (headless Chrome + fake camera). Merged Dec 16 (PR #15).
 
 ## Phase 6: Friend test
 - [ ] Run `docs/FRIEND-TEST.md` with 4–8 friends

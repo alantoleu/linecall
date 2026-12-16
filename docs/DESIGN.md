@@ -178,7 +178,7 @@ This is an approximation with CSS. It is not Apple's real material.
   - The chosen call shows as a pill next to it (In / Out / Replay, same pill size, filled Accent / Signal / Paper).
   - Top right of the video: a glass "Keep" pill (`bookmark`) and a square glass Share pill, same 36px size. Kept clips show "Kept" with a solid Accent bookmark; tap again to take it out of Clips. Only kept clips are stored; the next Save replaces an unkept clip. Alan chose Keep, Dec 12.
 - **Clips:**
-  - An iOS-style grouped list, one group per day ("Today", "Yesterday", "Dec 10" headers). Each row shows a thumbnail, time, call tag, length and size. The line name ("Baseline · 60 s") shows for clips saved after a line was picked.
+  - An iOS-style grouped list, one group per day ("Today", "Yesterday", "Dec 10" headers). Each row shows a thumbnail, the time with the call tag beside it, then length and size on the line below (the tag sits by the time so a wide tag like "Out" never pushes the facts to a new line). The line name ("Baseline · 60 s") shows for clips saved after a line was picked.
   - Tap a row to watch it in Replay. A footnote shows how much space Linecall uses.
   - Actions per row: Share and Delete (Delete asks for confirmation). A deleted clip also leaves Replay (Alan, Dec 12). Pause on Live does not clear Replay: a saved clip stays until the next Save.
 - **Setup (a sheet over Live, Dec 15):**

@@ -87,18 +87,20 @@
               {/if}
             </span>
             <span class="text">
-              <span class="title">{clipClock(c.createdAt)}</span>
-              <span class="sub">
+              <!-- The call sits beside the time, so the facts line has the whole width and doesn't wrap
+                   just because a tag ("Out") is wider. -->
+              <span class="head">
+                <span class="title">{clipClock(c.createdAt)}</span>
                 {#if c.call !== 'none'}
                   <span class="tag {c.call}">{callLabel[c.call]}</span>
                 {/if}
-                <!-- Each part stays on one line ("4 s", never "4" and "s"), so large text wraps between them. -->
-                <span>
-                  {#if c.line}<span class="part">{lineLabel(c.line)} ·</span> {/if}<span class="part"
-                    >{Math.round(c.durationSeconds)} s ·</span
-                  >
-                  <span class="part">{formatBytes(c.bytes)}</span>
-                </span>
+              </span>
+              <!-- Each part stays on one line ("4 s", never "4" and "s"), so large text wraps between them. -->
+              <span class="sub">
+                {#if c.line}<span class="part">{lineLabel(c.line)} ·</span> {/if}<span class="part"
+                  >{Math.round(c.durationSeconds)} s ·</span
+                >
+                <span class="part">{formatBytes(c.bytes)}</span>
               </span>
             </span>
           </button>
@@ -222,16 +224,19 @@
     flex-direction: column;
   }
 
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
   .title {
     font-weight: 600;
     overflow-wrap: anywhere;
   }
 
   .sub {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
     margin-top: 2px;
     font-size: var(--footnote-size);
     line-height: var(--footnote-leading);
