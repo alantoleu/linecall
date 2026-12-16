@@ -6,15 +6,32 @@
 
 Put your phone on the fence and open Linecall. It keeps only the last 60 seconds of video. Close call? Tap Save, then watch the bounce in slow motion, frame by frame, zoomed in on the line. Call it In, Out, or replay the point.
 
-> Status: in development. Early version (tab bar only) is live: https://alantoleu.github.io/linecall/
+<p align="center"><a href="https://alantoleu.github.io/linecall/"><b>Try it now: alantoleu.github.io/linecall</b></a><br>Open it on your phone. No install, no account.</p>
 
-<!-- Add a "Try it now" button and a short demo GIF here once recording works. -->
+> Status: in testing with friends. Works on iPhone (Safari) and Android (Chrome).
 
-## Planned for v1
+## How it works
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/step-1-fence.svg" width="240" alt="A pickleball court from above. A phone sits low on the back fence at the end of the sideline, looking along it."></td>
+    <td align="center" width="33%"><img src="docs/images/step-2-save.svg" width="240" alt="A phone showing Linecall while recording. A finger taps the big yellow Save button."></td>
+    <td align="center" width="33%"><img src="docs/images/step-3-call.svg" width="240" alt="The replay zoomed in on the line, frame by frame. The ball bounces touching the line, so the call is In."></td>
+  </tr>
+  <tr>
+    <td align="center"><b>1. Set it on the fence</b><br>Point the phone down a line. It keeps the last 60 seconds.</td>
+    <td align="center"><b>2. Tap Save after a close call</b><br>The replay opens right away. Recording keeps going.</td>
+    <td align="center"><b>3. Settle it frame by frame</b><br>Slow motion and zoom, mark the bounce, call it In or Out.</td>
+  </tr>
+</table>
+
+<!-- Screenshots from a real iPhone go here (Live recording, Replay zoomed with a call, Clips). -->
+
+## Features
 
 - **No install:** open a link on iPhone (Safari) or Android (Chrome). You can add it to your Home Screen.
-- **Rolling 20-second buffer:** records nonstop without filling your phone.
-- **Save without stopping:** tap Save, or use a Bluetooth remote (if it passes testing).
+- **Rolling 60-second buffer:** records nonstop without filling your phone.
+- **Save without stopping:** tap Save, or use a Bluetooth remote (still being tested).
 - **Replay tools:** slow motion, frame-by-frame stepping and pinch zoom.
 - **Make the call:** mark the bounce, then call it In / Out / Replay the point.
 - **Share:** send clips to the group chat or save them to Photos.
