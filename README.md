@@ -25,7 +25,24 @@ Put your phone on the fence and open Linecall. It keeps only the last 60 seconds
   </tr>
 </table>
 
-<!-- Screenshots from a real iPhone go here (Live recording, Replay zoomed with a call, Clips). -->
+## Screens
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/images/screens/setup.png" width="200" alt="Setup sheet: pick the line to film (Sideline, Baseline or Kitchen line), with a court diagram showing where to put the phone."></td>
+    <td align="center" width="25%"><img src="docs/images/screens/live.png" width="200" alt="Live screen while recording: Keeping last 60 s at 60 fps, the sideline running away from the camera, a ball in the air, and a big yellow Save last 60 s button."></td>
+    <td align="center" width="25%"><img src="docs/images/screens/replay.png" width="200" alt="Replay zoomed 2.5x on the bounce: the ball touches the line, the bounce is marked, and the call is In."></td>
+    <td align="center" width="25%"><img src="docs/images/screens/clips.png" width="200" alt="Clips list with two kept clips, one called Out and one called In."></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Set up</b></td>
+    <td align="center"><b>Live</b></td>
+    <td align="center"><b>Replay</b></td>
+    <td align="center"><b>Clips</b></td>
+  </tr>
+</table>
+
+<sub>Real app screens. The camera picture is an illustration, not a real court.</sub>
 
 ## Features
 
@@ -60,7 +77,7 @@ npm run dev
 
 The camera needs HTTPS when you test on a phone. See `docs/ARCHITECTURE.md` → "Testing on a real phone".
 
-## How it works
+## Under the hood
 
 Your browser encodes the camera feed in real time with WebCodecs and keeps the last ~64 seconds in memory. When you tap Save, the last 60 seconds become an MP4 file stored on your phone. Nothing is uploaded. See `docs/ARCHITECTURE.md`.
 
