@@ -34,6 +34,8 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,svg,png,ico}'],
+        // The link-preview picture is only for Messages and social apps, so the phone doesn't need an offline copy.
+        globIgnores: ['**/social-preview.png'],
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
       },
