@@ -116,6 +116,8 @@ Build the smallest possible test. It doesn't need to look good.
 - [x] Privacy note in the app ("Video never leaves your phone"): a row on the welcome screen, plus the Live hint and the Clips footnote (PR 14).
 - [x] README: real screenshots + "How it works" illustrations (Alan, Dec 16: illustrations instead of a demo GIF for now; the real GIF moves to LAUNCH.md for after a court day). Strip drawn Dec 16 (branch `readme`). Screens: real app UI with an illustrated camera picture (Alan, Dec 16), made by `scripts/readme-shots/` (headless Chrome + fake camera). Merged Dec 16 (PR #15).
 
+- [ ] Custom domain **linecall.live** (Alan bought it Dec 16, Squarespace). Branch `custom-domain`: Vite `base`, PWA `start_url`/`scope` and links moved from `/linecall/` to `/`. Still to do by Alan: Squarespace DNS, verify the domain on GitHub, set it in Settings > Pages, Enforce HTTPS. **Done when:** https://linecall.live opens on Alan's iPhone with the padlock, the camera works, and Add to Home Screen opens it full screen.
+
 ## Phase 6: Friend test
 - [ ] Run `docs/FRIEND-TEST.md` with 4–8 friends
 - [ ] Log issues with the label `friend-test`; fix the top 3

@@ -108,7 +108,8 @@ Keep `lib/` free of Svelte code, so the core logic can be tested without a UI.
   - On `visibilitychange` → hidden, or when the track ends or mutes: stop the encoder, keep the clips, and show "Recording paused. Tap to resume."
   - Re-request the wake lock when the app becomes visible again.
 - **HTTPS:** the camera only works on HTTPS. GitHub Pages provides it.
-- **Base path:** the site lives at `https://alantoleu.github.io/linecall/`, so set Vite `base: '/linecall/'`.
+- **Base path:** the site lives at the root of its own domain, `https://linecall.live/`, so Vite `base` is `'/'`. The domain is set in GitHub > Settings > Pages (DNS at Squarespace). The old `https://alantoleu.github.io/linecall/` address redirects there.
+- **Moving domains resets phone data:** clips, settings and the Home Screen app belong to one address (origin). After a move, friends must open the new link and add it to the Home Screen again; clips saved under the old address stay behind.
 
 ## Testing on a real phone from Windows
 

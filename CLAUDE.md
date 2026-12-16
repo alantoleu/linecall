@@ -36,7 +36,7 @@ It targets iPhone (Safari) first and Android (Chrome) at the same time. It is ho
 
 ## Tech stack
 
-- **App:** Svelte 5 + TypeScript + Vite. Static build deployed to GitHub Pages (`base: '/linecall/'`).
+- **App:** Svelte 5 + TypeScript + Vite. Static build deployed to GitHub Pages at https://linecall.live (`base: '/'`).
 - **Browser APIs:** getUserMedia, WebCodecs, IndexedDB, Web Share, Screen Wake Lock.
 - **MP4:** Mediabunny (MPL-2.0; don't modify its files).
 - **Tests:** Vitest (logic) and Playwright with Chromium's fake camera (flows).
@@ -73,8 +73,8 @@ Real scripts (from `package.json`, Phase 0):
 
 ```powershell
 npm install            # install dependencies
-npm run dev            # local dev server: http://localhost:5173/linecall/
-npm run dev:phone      # HTTPS dev server on Wi-Fi for phone testing: https://<PC-IP>:5173/linecall/
+npm run dev            # local dev server: http://localhost:5173/
+npm run dev:phone      # HTTPS dev server on Wi-Fi for phone testing: https://<PC-IP>:5173/
 npm run check          # typecheck (svelte-check + tsc)
 npm test               # unit tests (Vitest)
 npm run build          # production build into dist/
@@ -89,7 +89,7 @@ Not set up yet (Phase 1):
 
 **Deploy:** every push to `main` runs `.github/workflows/deploy.yml` and publishes to GitHub Pages. `.github/workflows/ci.yml` runs check, test and build on every push and pull request.
 
-Live site: https://alantoleu.github.io/linecall/
+Live site: https://linecall.live (custom domain, set in GitHub > Settings > Pages; DNS at Squarespace). The old address https://alantoleu.github.io/linecall/ redirects there.
 
 ## Definition of done (for any task)
 

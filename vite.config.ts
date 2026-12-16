@@ -3,9 +3,10 @@ import basicSsl from '@vitejs/plugin-basic-ssl'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
-// The site lives at https://alantoleu.github.io/linecall/
+// The site lives at the root of its own domain: https://linecall.live/
+// The domain is set in GitHub > Settings > Pages (a CNAME file is ignored when deploying with Actions).
 export default defineConfig(({ mode }) => ({
-  base: '/linecall/',
+  base: '/',
   plugins: [
     svelte(),
     // Installable app + offline: a manifest and a service worker that keeps a copy of the app on the phone.
@@ -19,8 +20,8 @@ export default defineConfig(({ mode }) => ({
         short_name: 'Linecall',
         description: 'Free instant replay for pickleball line calls.',
         lang: 'en',
-        start_url: '/linecall/',
-        scope: '/linecall/',
+        start_url: '/',
+        scope: '/',
         display: 'standalone',
         background_color: '#121314',
         theme_color: '#121314',
@@ -34,7 +35,7 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,svg,png,ico}'],
         cleanupOutdatedCaches: true,
-        navigateFallback: '/linecall/index.html',
+        navigateFallback: '/index.html',
       },
     }),
     // `npm run dev:phone` and `npm run preview:phone` use HTTPS with a self-signed certificate, because the camera only works on HTTPS.
