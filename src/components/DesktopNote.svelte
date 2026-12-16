@@ -3,7 +3,7 @@
   phone-width column (tokens.css) and this note sits to its left. Hidden on phones and tablets.
 -->
 <script lang="ts">
-  // The address of this page, without https:// or a trailing slash, e.g. alantoleu.github.io/linecall
+  // The address of this page, without https:// or a trailing slash, e.g. linecall.live
   const address = (location.host + import.meta.env.BASE_URL).replace(/\/$/, '')
 </script>
 

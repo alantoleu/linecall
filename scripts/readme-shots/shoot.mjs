@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url))
 const out = process.argv[2] ?? join(tmpdir(), 'linecall-readme-shots')
 mkdirSync(out, { recursive: true })
-const URL_ = 'http://localhost:5173/linecall/'
+const URL_ = 'http://localhost:5173/'
 const PORT = 9333
 const profile = join(tmpdir(), 'linecall-readme-shots-profile')
 rmSync(profile, { recursive: true, force: true })

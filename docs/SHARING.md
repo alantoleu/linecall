@@ -2,7 +2,7 @@
 
 There's no App Store and no TestFlight. You just send a link.
 
-**Link:** https://alantoleu.github.io/linecall/
+**Link:** https://linecall.live
 
 ## iPhone (Safari)
 
@@ -19,7 +19,7 @@ There's no App Store and no TestFlight. You just send a link.
 
 ## Message to send friends
 
-> Trying a free replay app I'm building for close line calls. Open this on your phone: https://alantoleu.github.io/linecall/
+> Trying a free replay app I'm building for close line calls. Open this on your phone: https://linecall.live
 > On iPhone: Share → Add to Home Screen. Video stays on your phone, and there's no account.
 
 ## Good to know
@@ -28,3 +28,4 @@ There's no App Store and no TestFlight. You just send a link.
 - **Keep the app open while recording.** Locking the phone or switching apps pauses recording.
 - **Save important clips to Photos:** in Clips, tap Share, then Save Video. Browsers can clear stored data, especially for sites that haven't been opened in a while.
 - **Clips are private.** They live only on the phone that recorded them.
+- **Moved to linecall.live (Dec 2026).** If you added the old `alantoleu.github.io/linecall` link to your Home Screen, save any clips you want to Photos, delete the old icon, then open https://linecall.live and add it again. Clips don't move to the new address.
