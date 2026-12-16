@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360" role="img" aria-label="A pickleball court from above. A phone sits low on the back fence at the end of the sideline, looking along it.">
+  <!-- Linecall README illustration 1 of 3. Four colors only: Ink #121314, Paper #F4F3EF, Accent #D4F03C, Signal #FF453A. -->
+  <rect width="360" height="360" rx="24" fill="#121314"/>
+  <!-- Half a court from above: net at the top, baseline at the bottom. -->
+  <g fill="none" stroke="#F4F3EF" stroke-opacity="0.6" stroke-width="3" stroke-linecap="square">
+    <path d="M80 44V292H280"/>
+    <path d="M80 124H280"/>
+    <path d="M180 124V292"/>
+  </g>
+  <path d="M64 44H296" stroke="#F4F3EF" stroke-opacity="0.3" stroke-width="3" stroke-dasharray="6 6"/>
+  <!-- The fence behind the baseline. -->
+  <path d="M40 324H320" stroke="#F4F3EF" stroke-opacity="0.3" stroke-width="2"/>
+  <g stroke="#F4F3EF" stroke-opacity="0.18" stroke-width="1.5">
+    <path d="M48 318l12 12M72 318l12 12M96 318l12 12M120 318l12 12M144 318l12 12M168 318l12 12M192 318l12 12M216 318l12 12M240 318l12 12M264 318l12 12M288 318l12 12"/>
+  </g>
+  <!-- What the camera sees: a soft wedge along the sideline. -->
+  <path d="M280 312L256 48H304Z" fill="#F4F3EF" fill-opacity="0.12"/>
+  <!-- The line to film, in Accent. -->
+  <path d="M280 44V292" stroke="#D4F03C" stroke-width="5" stroke-linecap="round"/>
+  <!-- A ball landing near the line. -->
+  <circle cx="290" cy="196" r="8" fill="#D4F03C"/>
+  <!-- The phone, low on the fence. -->
+  <rect x="270" y="310" width="20" height="30" rx="5" fill="#F4F3EF"/>
+  <circle cx="280" cy="316" r="2.5" fill="#121314"/>
+</svg>

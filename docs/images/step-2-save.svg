@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360" role="img" aria-label="A phone showing Linecall while recording. A finger taps the big yellow Save button.">
+  <!-- Linecall README illustration 2 of 3. Four colors only: Ink #121314, Paper #F4F3EF, Accent #D4F03C, Signal #FF453A. -->
+  <style>
+    .pulse { transform-origin: 214px 270px; animation: tap 2.4s ease-out infinite; }
+    @keyframes tap { 0% { transform: scale(0.5); opacity: 0; } 15% { opacity: 1; } 70%, 100% { transform: scale(1.4); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .pulse { animation: none; opacity: 0; } }
+  </style>
+  <rect width="360" height="360" rx="24" fill="#121314"/>
+  <!-- The phone. -->
+  <rect x="106" y="18" width="148" height="324" rx="26" fill="#121314" stroke="#F4F3EF" stroke-width="3"/>
+  <!-- Live: the camera view with the line and a ball. -->
+  <rect x="118" y="40" width="124" height="196" rx="10" fill="#F4F3EF" fill-opacity="0.06" stroke="#F4F3EF" stroke-opacity="0.18"/>
+  <path d="M190 41L204 235" stroke="#F4F3EF" stroke-opacity="0.85" stroke-width="7"/>
+  <circle cx="176" cy="150" r="8" fill="#D4F03C"/>
+  <!-- Recording pill: the red dot and "Keeping last 60 s". -->
+  <rect x="126" y="48" width="74" height="18" rx="9" fill="#F4F3EF" fill-opacity="0.12"/>
+  <circle cx="136" cy="57" r="4" fill="#FF453A"/>
+  <rect x="145" y="55" width="46" height="4" rx="2" fill="#F4F3EF" fill-opacity="0.6"/>
+  <!-- Save (Accent) with the Heroicons "backward" icon, then Pause. -->
+  <rect x="118" y="250" width="124" height="38" rx="10" fill="#D4F03C"/>
+  <path transform="translate(150 257) scale(1)" fill="#121314" d="M9.195 18.44c1.25.714 2.805-.189 2.805-1.629v-2.34l6.945 3.968c1.25.715 2.805-.188 2.805-1.628V8.69c0-1.44-1.555-2.343-2.805-1.628L12 11.029v-2.34c0-1.44-1.555-2.343-2.805-1.628l-7.108 4.061c-1.26.72-1.26 2.536 0 3.256l7.108 4.061Z"/>
+  <rect x="179" y="266" width="44" height="6" rx="3" fill="#121314"/>
+  <rect x="118" y="296" width="124" height="30" rx="10" fill="#F4F3EF" fill-opacity="0.12"/>
+  <!-- The tap: a soft dot where the finger is (like iOS screen recordings show touches), and a ring spreading out from it. -->
+  <circle cx="214" cy="270" r="13" fill="#121314" fill-opacity="0.35"/>
+  <circle class="pulse" cx="214" cy="270" r="26" fill="none" stroke="#D4F03C" stroke-opacity="0.5" stroke-width="2"/>
+</svg>
