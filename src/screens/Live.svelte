@@ -15,6 +15,7 @@
   import chevronDown from '../icons/chevron-down-mini.svg?raw'
   // Heroicons (MIT)
   import saveIcon from '../icons/backward-solid.svg?raw'
+  import savedIcon from '../icons/check-circle-solid.svg?raw'
   import pauseIcon from '../icons/pause-solid.svg?raw'
   import resumeIcon from '../icons/play-solid.svg?raw'
 
@@ -127,7 +128,8 @@
         onsaved(c) // opens the Replay tab; the Replay screen owns the clip from here
       },
       onError: (m) => {
-        error = m
+        // A failed Save takes back the "Saved" it showed, and says so.
+        error = saving ? `Could not save. ${m}` : m
         saving = false
       },
     })
@@ -222,7 +224,8 @@
 
   function save() {
     if (!capture || saving) return
-    saving = true
+    error = ''
+    saving = true // shows "Saved" now; see the Save button
     saveStartedAt = performance.now()
     capture.save(SAVE_SECONDS, stats?.width ?? 0, stats?.height ?? 0)
   }
@@ -320,9 +323,20 @@
   <div class="actions">
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#if recording || paused}
-      <button type="button" class="save" onclick={save} disabled={saving} aria-label="Save last {SAVE_SECONDS} seconds">
-        <span class="icon" aria-hidden="true">{@html saveIcon}</span>
-        {saving ? 'Saving…' : `Save last ${SAVE_SECONDS} s`}
+      <!--
+        Optimistic: "Saved" shows the moment you tap. The 60 s are taken from the buffer right away;
+        only turning them into an MP4 is still running. If that fails, the button goes back and the error shows above.
+        Not disabled while saving, so it doesn't dim; a second tap does nothing.
+      -->
+      <button
+        type="button"
+        class="save"
+        onclick={save}
+        aria-disabled={saving}
+        aria-label={saving ? 'Saved. Opening replay' : `Save last ${SAVE_SECONDS} seconds`}
+      >
+        <span class="icon" aria-hidden="true">{@html saving ? savedIcon : saveIcon}</span>
+        {saving ? 'Saved' : `Save last ${SAVE_SECONDS} s`}
       </button>
       {#if recording}
         <button type="button" class="secondary-btn" onclick={pause}>

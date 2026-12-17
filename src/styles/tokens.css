@@ -214,6 +214,23 @@ button {
   border: 0;
 }
 
+/*
+  Skeleton: a gray placeholder in the shape of what is loading (a thumbnail, a line of text).
+  It pulses gently so the screen looks alive. Paper at 12%, so still the four colors.
+  Reduce Motion (below) stops the pulse; the gray shape stays.
+*/
+.skeleton {
+  background: var(--fill);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+/* Only the gray pulses (not opacity), so a picture that arrives on top is never dimmed. */
+@keyframes skeleton-pulse {
+  50% {
+    background-color: var(--surface-1);
+  }
+}
+
 /* Reduce Motion: no movement. One play only, so a looping animation (the recording dot) doesn't flicker. */
 @media (prefers-reduced-motion: reduce) {
   *,

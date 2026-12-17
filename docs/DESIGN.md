@@ -114,6 +114,7 @@ Copy only the needed SVGs into `src/icons/`, with Heroicons' LICENSE file. Don't
 | Replay tab | `play-circle` |
 | Clips tab | `film` |
 | Save replay | `backward` |
+| Saved (Save button right after the tap) | `check-circle` solid |
 | Play / pause | `play` / `pause` |
 | Frame back / forward | `chevron-left` / `chevron-right` |
 | Mark bounce | `map-pin` |
@@ -128,6 +129,13 @@ Copy only the needed SVGs into `src/icons/`, with Heroicons' LICENSE file. Don't
 | Heat / battery | `fire` / `battery-50` |
 | Install | `device-phone-mobile` |
 | Privacy (welcome) | `lock-closed` |
+
+## Feels instant (Dec 17)
+
+- **Optimistic UI:** a tap shows its result at once, while the phone is still writing. Save shows "Saved", Keep shows "Kept", In/Out/Replay and the bounce mark change at once, and Delete removes the card at once. If the write fails, the change is undone and a note says why.
+- **Skeletons:** while something loads, show gray shapes the same size as the real thing (Paper 12%, gently pulsing; still with Reduce Motion). Used for the Clips list, clip thumbnails and the Replay filmstrip.
+- **No layout shift:** placeholders and real content take the same space, so nothing jumps when it arrives.
+- **Partial update:** changing or deleting one clip updates only its card, never the whole list.
 
 ## Glass (Liquid Glass–style controls)
 
