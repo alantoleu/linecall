@@ -4,6 +4,7 @@ import type { SavedClip } from '../capture/camera'
 import { setup } from '../setup/setup.svelte'
 import type { LineId } from '../setup/line'
 import { ClipStore, IdbBackend, requestPersist, storageInfo, type Call, type ClipMeta } from './clipStore'
+import { optimistic, withClip, withoutClip } from './optimistic'
 
 export type { Call }
 
@@ -65,7 +66,8 @@ export async function keepClip() {
   )
   c.keptId = meta.id
   void requestPersist().catch(() => false)
-  await refreshLibrary()
+  library.clips = withClip(library.clips, meta) // just this card, no full reload
+  void refreshUsage()
 }
 
 /** Takes the clip on Replay out of Clips. It stays on Replay until the next Save. */
@@ -73,22 +75,23 @@ export async function unkeepClip() {
   const c = replay.clip
   if (!c?.keptId) return
   await clipStore().delete(c.keptId)
+  library.clips = withoutClip(library.clips, c.keptId)
   c.keptId = null
-  await refreshLibrary()
+  void refreshUsage()
 }
 
-/** Saves a changed call or bounce mark for a kept clip. */
+/** Saves a changed call or bounce mark for a kept clip. Throws if it could not be saved. */
 export async function syncKept() {
   const c = replay.clip
   if (!c?.keptId) return
-  await clipStore().update(c.keptId, { call: c.call, bounceTime: c.bounceTime })
-  await refreshLibrary()
+  const next = await clipStore().update(c.keptId, { call: c.call, bounceTime: c.bounceTime })
+  if (next) library.clips = withClip(library.clips, next) // just this card, no full reload
 }
 
 export async function refreshLibrary() {
   try {
     library.clips = await clipStore().list()
-    library.usedBytes = (await storageInfo())?.usedBytes ?? null
+    await refreshUsage()
     library.error = ''
   } catch (e) {
     library.error = e instanceof Error ? e.message : String(e)
@@ -126,12 +129,28 @@ export async function getKeptVideo(id: string): Promise<Blob | undefined> {
   return (await clipStore().get(id))?.video
 }
 
+/** The "Linecall uses 120 MB" line under Clips. */
+async function refreshUsage() {
+  library.usedBytes = (await storageInfo().catch(() => null))?.usedBytes ?? null
+}
+
+/**
+ * Deletes a kept clip. Its card leaves the list right away, while the phone is still deleting the video.
+ * If the delete fails, the card comes back and the error is thrown.
+ */
 export async function deleteKept(id: string) {
-  await clipStore().delete(id)
+  const gone = library.clips.find((c) => c.id === id)
+  await optimistic(
+    () => {
+      library.clips = withoutClip(library.clips, id)
+      return () => gone && (library.clips = withClip(library.clips, gone))
+    },
+    () => clipStore().delete(id),
+  )
   // A deleted clip is gone everywhere, Replay included.
   if (replay.clip?.keptId === id) {
     URL.revokeObjectURL(replay.clip.url)
     replay.clip = null
   }
-  await refreshLibrary()
+  void refreshUsage()
 }

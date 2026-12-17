@@ -20,6 +20,8 @@
 
   /** Video URLs for the thumbnails, by clip id. */
   let thumbs = $state<Record<string, string>>({})
+  /** Thumbnails that show a picture. Until then the gray box pulses. */
+  let drawn = $state<Record<string, boolean>>({})
   let note = $state('')
 
   async function loadThumbs(clips: ClipMeta[]) {
@@ -56,7 +58,13 @@
 
   async function remove(c: ClipMeta) {
     if (!confirm(`Delete the clip from ${clipTime(c.createdAt)}? This can't be undone.`)) return
-    await deleteKept(c.id)
+    note = ''
+    try {
+      await deleteKept(c.id) // the card leaves at once; it comes back if the delete fails
+    } catch (e) {
+      note = 'Could not delete the clip. ' + (e instanceof Error ? e.message : '')
+      return
+    }
     if (thumbs[c.id]) {
       URL.revokeObjectURL(thumbs[c.id])
       delete thumbs[c.id]
@@ -68,7 +76,24 @@
   <h1 class="large-title">Clips</h1>
   <InstallTip />
 
-  {#if library.error}
+  {#if !library.loaded}
+    <!-- Skeleton: gray card shapes while the list loads, the same size as real cards, so nothing jumps. -->
+    <div class="day" aria-hidden="true"><span class="day-bar skeleton"></span></div>
+    <ul class="list" aria-hidden="true">
+      {#each [0, 1, 2] as i (i)}
+        <li class="row">
+          <span class="open">
+            <span class="thumb skeleton"></span>
+            <span class="text">
+              <span class="bar skeleton" style:width="40%"></span>
+              <span class="bar skeleton sub-bar" style:width="65%"></span>
+            </span>
+          </span>
+        </li>
+      {/each}
+    </ul>
+    <p class="visually-hidden" role="status">Loading clips</p>
+  {:else if library.error}
     <p class="body">Could not open your clips. {library.error}</p>
   {:else if isEmpty}
     <EmptyState icon={emptyIcon} title="No clips yet" text="In Replay, tap Keep to save a clip here. Clips stay on this phone." />
@@ -79,10 +104,16 @@
       {#each g.clips as c (c.id)}
         <li class="row">
           <button type="button" class="open" onclick={() => open(c.id)} aria-label="Watch the clip from {clipTime(c.createdAt)}">
-            <span class="thumb" aria-hidden="true">
+            <span class="thumb" class:skeleton={!drawn[c.id]} aria-hidden="true">
               {#if thumbs[c.id]}
                 <!-- svelte-ignore a11y_media_has_caption -->
-                <video src="{thumbs[c.id]}#t={thumbTime(c.durationSeconds, c.bounceTime)}" muted playsinline preload="metadata"
+                <video
+                  src="{thumbs[c.id]}#t={thumbTime(c.durationSeconds, c.bounceTime)}"
+                  muted
+                  playsinline
+                  preload="metadata"
+                  onloadeddata={() => (drawn[c.id] = true)}
+                  onseeked={() => (drawn[c.id] = true)}
                 ></video>
               {/if}
             </span>
@@ -207,6 +238,26 @@
     border-radius: var(--radius-sm);
     background: var(--fill);
     overflow: hidden;
+  }
+
+  /* Skeleton text lines: the height of one line of text, so the real text takes the same space. */
+  .bar {
+    display: block;
+    height: 0.8em;
+    margin: 0.35em 0;
+    border-radius: var(--radius-sm);
+  }
+
+  .sub-bar {
+    height: 0.65em;
+  }
+
+  .day-bar {
+    display: inline-block;
+    width: 3.5em;
+    height: 0.9em;
+    vertical-align: middle;
+    border-radius: var(--radius-sm);
   }
 
   .thumb video {

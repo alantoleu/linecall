@@ -110,7 +110,7 @@
     // Made after the clip starts playing, so it never slows the replay opening.
     makeFilmstrip(c.video, c.durationSeconds, STRIP_COUNT)
       .then((urls) => current && (strip = urls))
-      .catch(() => {}) // no strip: the scrubber still works
+      .catch(() => current && (strip = Array(STRIP_COUNT).fill(null))) // no strip: the scrubber still works; the pulse stops
     return () => (current = false)
   })
 
@@ -145,10 +145,23 @@
 
   // ---------- bounce mark and call ----------
 
+  /**
+   * The mark and the call change on screen at once; a kept clip is saved to the phone behind it.
+   * If that save fails, the change is undone and a note says so.
+   */
+  function saveChange(undo: () => void) {
+    syncKept().catch((e) => {
+      undo()
+      note = 'Could not save the change. ' + (e instanceof Error ? e.message : '')
+    })
+  }
+
   function markBounce() {
-    if (!clip) return
-    clip.bounceTime = onMark ? null : times[frame] // tapping again on the marked frame removes the mark
-    void syncKept()
+    const c = clip
+    if (!c) return
+    const before = c.bounceTime
+    c.bounceTime = onMark ? null : times[frame] // tapping again on the marked frame removes the mark
+    saveChange(() => (c.bounceTime = before))
   }
 
   function jumpToMark() {
@@ -165,28 +178,34 @@
     view = next ? zoomAt(view, next, { x: width / 2, y: height / 2 }, width, height, content) : RESET
   }
 
-  function setCall(c: Call) {
-    if (!clip) return
-    clip.call = clip.call === c ? 'none' : c
-    void syncKept()
+  function setCall(call: Call) {
+    const c = clip
+    if (!c) return
+    const before = c.call
+    c.call = c.call === call ? 'none' : call
+    saveChange(() => (c.call = before))
   }
 
   // ---------- keep and share ----------
 
-  let busy = $state(false)
   let note = $state('')
+  /** What Keep shows while the phone is still writing: the tap's result, at once. Null when nothing is pending. */
+  let pendingKept = $state<boolean | null>(null)
+  const kept = $derived(pendingKept ?? !!clip?.keptId)
 
   async function toggleKeep() {
-    if (!clip || busy) return
-    busy = true
+    if (!clip || pendingKept !== null) return
+    const keep = !clip.keptId
+    pendingKept = keep // "Kept" shows now; storing a 60 s video can take a moment
     note = ''
     try {
-      if (clip.keptId) await unkeepClip()
-      else await keepClip()
+      if (keep) await keepClip()
+      else await unkeepClip()
     } catch (e) {
-      note = 'Could not keep this clip. ' + (e instanceof Error ? e.message : '')
+      // Back to how it was, and say why.
+      note = (keep ? 'Could not keep this clip. ' : 'Could not remove this clip. ') + (e instanceof Error ? e.message : '')
     } finally {
-      busy = false
+      pendingKept = null
     }
   }
 
@@ -353,14 +372,11 @@
           <button
             type="button"
             class="pill glass keep"
-            class:kept={clip.keptId}
-            aria-label={clip.keptId ? 'Kept in Clips. Remove from Clips' : 'Keep in Clips'}
-            disabled={busy}
+            class:kept
+            aria-label={kept ? 'Kept in Clips. Remove from Clips' : 'Keep in Clips'}
             onclick={toggleKeep}
           >
-            <span class="icon sm" aria-hidden="true">{@html clip.keptId ? keptIcon : keepIcon}</span>{clip.keptId
-              ? 'Kept'
-              : 'Keep'}
+            <span class="icon sm" aria-hidden="true">{@html kept ? keptIcon : keepIcon}</span>{kept ? 'Kept' : 'Keep'}
           </button>
           <button type="button" class="pill glass square" aria-label="Share or save to Photos" onclick={share}>
             <span class="icon sm" aria-hidden="true">{@html shareIcon}</span>
@@ -412,6 +428,9 @@
         <div class="strip" aria-hidden="true">
           {#each strip as src, i (i)}
             {#if src}<img {src} alt="" />{:else}<span></span>{/if}
+          {:else}
+            <!-- Skeleton: gray frames pulse until the real pictures are ready. -->
+            {#each { length: STRIP_COUNT } as _, i (i)}<span class="skeleton"></span>{/each}
           {/each}
         </div>
         {#if bounceFrame !== null}
