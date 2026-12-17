@@ -25,7 +25,7 @@
   import emptyIcon from '../icons/play-circle.svg?raw'
   import EmptyState from '../components/EmptyState.svelte'
 
-  let { onback }: { onback: () => void } = $props()
+  let { onback, visible = true }: { onback: () => void; visible?: boolean } = $props()
 
   const SPEEDS = [0.25, 0.5, 1]
   /** The bounce usually happens a few seconds before Save, so playback starts here (seconds before the end). */
@@ -142,6 +142,24 @@
   }
 
   onDestroy(() => video?.cancelVideoFrameCallback?.(frameHandle))
+
+  // The tab stays built while you're on another tab. The video pauses there, and plays on when you come back.
+  let playOnReturn = false
+  /** The clip whose first picture is on screen. A new clip fades in then, instead of popping in after a blank frame. */
+  let drawnUrl = $state('')
+  $effect(() => {
+    const shown = visible
+    untrack(() => {
+      if (!video) return
+      if (!shown) {
+        playOnReturn = !video.paused
+        video.pause()
+      } else if (playOnReturn) {
+        playOnReturn = false
+        void video.play().catch(() => {})
+      }
+    })
+  })
 
   // ---------- bounce mark and call ----------
 
@@ -354,9 +372,15 @@
             loop
             preload="auto"
             disablepictureinpicture
+            class:drawn={drawnUrl === clip.url}
             onloadedmetadata={onLoaded}
+            onloadeddata={() => (drawnUrl = clip?.url ?? '')}
+            onplaying={() => (drawnUrl = clip?.url ?? '')}
             ontimeupdate={onTime}
-            onseeked={() => video?.paused && (frame = frameAt(times, video.currentTime))}
+            onseeked={() => {
+              drawnUrl = clip?.url ?? ''
+              if (video?.paused) frame = frameAt(times, video.currentTime)
+            }}
           ></video>
         </div>
       </div>
@@ -365,7 +389,9 @@
           <span class="icon sm" aria-hidden="true">{@html backIcon}</span>Live
         </button>
         {#if clip.call !== 'none'}
-          <p class="pill verdict {clip.call}" role="status">{verdicts[clip.call]}</p>
+          {#key clip.call}
+            <p class="pill verdict {clip.call}" role="status">{verdicts[clip.call]}</p>
+          {/key}
         {/if}
         </div>
         <div class="actions">
@@ -376,7 +402,7 @@
             aria-label={kept ? 'Kept in Clips. Remove from Clips' : 'Keep in Clips'}
             onclick={toggleKeep}
           >
-            <span class="icon sm" aria-hidden="true">{@html kept ? keptIcon : keepIcon}</span>{kept ? 'Kept' : 'Keep'}
+            {#key kept}<span class="icon sm pop" aria-hidden="true">{@html kept ? keptIcon : keepIcon}</span>{/key}{kept ? 'Kept' : 'Keep'}
           </button>
           <button type="button" class="pill glass square" aria-label="Share or save to Photos" onclick={share}>
             <span class="icon sm" aria-hidden="true">{@html shareIcon}</span>
@@ -545,6 +571,12 @@
 
   video {
     pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease);
+  }
+
+  video.drawn {
+    opacity: 1;
   }
 
   .back {
@@ -560,6 +592,12 @@
 
   .verdict {
     color: var(--ink);
+    animation: pop var(--duration) var(--ease-spring);
+  }
+
+  /* The Keep icon pops a little when it changes, so the tap feels answered. */
+  .keep .pop {
+    animation: pop var(--duration) var(--ease-spring);
   }
 
   .verdict.in {
@@ -617,6 +655,7 @@
   }
 
   .note {
+    animation: fade-in var(--duration) var(--ease);
     position: absolute;
     left: var(--gap-related);
     bottom: var(--gap-related);
@@ -708,6 +747,10 @@
     border-radius: var(--radius-sm);
     background: var(--surface-1);
     box-shadow: inset 0 0 0 1px var(--separator);
+  }
+
+  .strip img {
+    animation: fade-in var(--duration) var(--ease);
   }
 
   .strip img,

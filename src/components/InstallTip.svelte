@@ -2,6 +2,7 @@
   // "Add to Home Screen" card. Installed, Linecall opens full screen and Safari keeps its clips
   // (Safari can clear a website's storage after 7 days without a visit; Home Screen apps are exempt).
   import { hideTip, installKind, tipHidden } from '../lib/device/install'
+  import { collapse } from '../lib/motion'
   import { installPrompt, promptInstall } from '../lib/device/installPrompt.svelte'
   // Heroicons (MIT)
   import phoneIcon from '../icons/device-phone-mobile.svg?raw'
@@ -30,7 +31,7 @@
 </script>
 
 {#if !hidden && (kind === 'ios' || kind === 'prompt')}
-  <section class="install-tip" aria-labelledby="install-title">
+  <section class="install-tip" aria-labelledby="install-title" out:collapse>
     <span class="icon lead" aria-hidden="true">{@html phoneIcon}</span>
     <div class="text">
       <h2 id="install-title">Add Linecall to your Home Screen</h2>

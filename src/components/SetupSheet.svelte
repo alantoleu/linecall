@@ -6,6 +6,9 @@
   import { MOUNT_TIP } from '../lib/setup/court'
   import { pickLine, setup } from '../lib/setup/setup.svelte'
   import { rovingTarget } from '../lib/a11y/roving'
+  import { duration } from '../lib/motion'
+  import { untrack } from 'svelte'
+  import { shouldDismiss } from '../lib/setup/sheetDrag'
   // Heroicons (MIT)
   import closeIcon from '../icons/x-mark.svg?raw'
 
@@ -14,14 +17,92 @@
   let dialog = $state<HTMLDialogElement>()
   let sheet = $state<HTMLDivElement>()
 
+  // Like an iOS sheet (Alan, Dec 17): it slides down when it closes (X, Done, a tap above it, Escape),
+  // and it can be dragged down with a finger. Let go far enough, or fast enough, and it closes; otherwise it springs back.
+  const SLIDE_MS = 300
+  /** How far the sheet is dragged down, in px. */
+  let dragY = $state(0)
+  let dragging = $state(false)
+  let closing = $state(false)
+  let closeTimer = 0
+
   $effect(() => {
-    if (!dialog) return
-    if (open && !dialog.open) {
-      dialog.showModal()
-      // showModal() focuses the X, and iPhone Safari then draws a focus ring around it. Focus the sheet instead:
-      // nothing is highlighted, and keyboard users still Tab to the X first.
-      sheet?.focus({ preventScroll: true })
-    } else if (!open && dialog.open) dialog.close()
+    const d = dialog
+    const shouldOpen = open
+    if (!d) return
+    untrack(() => {
+      if (shouldOpen) {
+        if (closing) {
+          clearTimeout(closeTimer) // opened again while sliding down
+          closing = false
+        }
+        if (!d.open) {
+          dragY = 0
+          d.showModal()
+          // showModal() focuses the X, and iPhone Safari then draws a focus ring around it. Focus the sheet instead:
+          // nothing is highlighted, and keyboard users still Tab to the X first.
+          sheet?.focus({ preventScroll: true })
+        }
+      } else if (d.open && !closing) {
+        closing = true // CSS slides it down from where it is
+        closeTimer = window.setTimeout(() => {
+          closing = false
+          dragY = 0
+          d.close()
+        }, duration(SLIDE_MS))
+      }
+    })
+  })
+
+  // Touch drag. Svelte makes touch handlers passive, so these are added by hand: a drag must stop the page from scrolling.
+  $effect(() => {
+    const d = dialog
+    if (!d) return
+    let startY = 0
+    let lastY = 0
+    let lastT = 0
+    let velocity = 0
+    let tracking = false
+
+    const start = (e: TouchEvent) => {
+      tracking = e.touches.length === 1 && !closing && d.scrollTop <= 0
+      startY = lastY = e.touches[0]?.clientY ?? 0
+      lastT = e.timeStamp
+      velocity = 0
+    }
+    const move = (e: TouchEvent) => {
+      if (!tracking) return
+      const y = e.touches[0].clientY
+      const dy = y - startY
+      if (!dragging) {
+        if (dy < -4 || d.scrollTop > 0) tracking = false // moving up: the sheet's own content scrolls
+        if (!tracking || dy <= 4) return
+        dragging = true
+      }
+      e.preventDefault()
+      dragY = Math.max(0, dy) // never above its place
+      velocity = (y - lastY) / Math.max(1, e.timeStamp - lastT)
+      lastY = y
+      lastT = e.timeStamp
+    }
+    const end = () => {
+      tracking = false
+      if (!dragging) return
+      dragging = false
+      if (shouldDismiss(dragY, d.offsetHeight, velocity)) onclose()
+      else dragY = 0 // springs back
+    }
+
+    d.addEventListener('touchstart', start, { passive: true })
+    d.addEventListener('touchmove', move, { passive: false })
+    d.addEventListener('touchend', end)
+    d.addEventListener('touchcancel', end)
+    return () => {
+      d.removeEventListener('touchstart', start)
+      d.removeEventListener('touchmove', move)
+      d.removeEventListener('touchend', end)
+      d.removeEventListener('touchcancel', end)
+    }
   })
 
   // Keyboard: like radio buttons, the line picker is one Tab stop and the arrow keys pick the next line.
@@ -39,8 +120,21 @@
   }
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="setup-title" {onclick} onclose={() => open && onclose()}>
+<dialog
+  bind:this={dialog}
+  aria-labelledby="setup-title"
+  class:dragging
+  class:closing
+  style:--drag="{dragY}px"
+  {onclick}
+  oncancel={(e) => {
+    e.preventDefault() // Escape: slide down instead of vanishing
+    onclose()
+  }}
+  onclose={() => open && onclose()}
+>
   <div class="sheet" bind:this={sheet} tabindex="-1">
+    <div class="grabber" aria-hidden="true"></div>
     <header>
       <h2 id="setup-title" class="title">Set up</h2>
       <button type="button" class="close" aria-label="Close" onclick={onclose}>
@@ -96,25 +190,60 @@
     overscroll-behavior: none;
   }
 
+  /* iOS sheet curve: quick start, long soft landing. */
+  dialog {
+    --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+    transform: translateY(var(--drag, 0px));
+    transition: transform 0.3s var(--ease-sheet);
+  }
+
+  /* Under the finger: follow it exactly. */
+  dialog.dragging {
+    transition: none;
+  }
+
+  dialog.closing {
+    transform: translateY(100%);
+  }
+
   dialog::backdrop {
     background: rgb(18 19 20 / 0.45);
+    transition: opacity 0.3s var(--ease-sheet);
+  }
+
+  dialog.closing::backdrop {
+    opacity: 0;
   }
 
   dialog[open] {
-    animation: rise 0.25s var(--ease);
+    animation: rise 0.35s var(--ease-sheet);
+  }
+
+  dialog[open]::backdrop {
+    animation: fade-in 0.3s var(--ease);
   }
 
   @keyframes rise {
     from {
-      transform: translateY(24px);
-      opacity: 0;
+      transform: translateY(100%);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    dialog[open] {
+    dialog[open],
+    dialog[open]::backdrop {
       animation: none;
     }
+  }
+
+  /* The handle at the top says "drag me down". */
+  .grabber {
+    flex: none;
+    width: 36px;
+    height: 5px;
+    margin: 0 auto var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--label-tertiary);
   }
 
   .sheet:focus {

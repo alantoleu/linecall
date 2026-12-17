@@ -282,6 +282,11 @@
     ></video>
     {/key}
 
+    <!--
+      The pills and the guide wait for the camera picture and fade in with it, so the box, the pills and the picture
+      show up together instead of one after another (Alan, Dec 17).
+    -->
+    <div class="overlay" class:ready={previewReady || !cameraOn}>
     {#if recording}
       <div class="pills">
         <!-- The frame rate changes every second: kept out of what a screen reader announces. -->
@@ -317,6 +322,7 @@
         <p class="secondary">Linecall keeps the last {SAVE_SECONDS} seconds. Video never leaves your phone.</p>
       </div>
     {/if}
+    </div>
   </div>
   </div>
 
@@ -402,6 +408,20 @@
 
   .video-frame video.ready {
     opacity: 1;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s var(--ease);
+  }
+
+  .overlay.ready {
+    opacity: 1;
+    visibility: visible;
   }
 
   /* A thin dashed Paper line down the middle (DESIGN.md: framing guide). */

@@ -137,6 +137,20 @@ Copy only the needed SVGs into `src/icons/`, with Heroicons' LICENSE file. Don't
 - **No layout shift:** placeholders and real content take the same space, so nothing jumps when it arrives.
 - **Partial update:** changing or deleting one clip updates only its card, never the whole list.
 
+## Motion (Dec 17)
+
+Short and quiet, like iOS: 150–350 ms, ease-out. **Reduce Motion turns all of it off.**
+
+- **Tabs stay built.** A tab is built the first time it opens and then kept, hidden. Coming back shows it as you left it: no reload, no blink. The Replay video pauses while you're away and plays on when you return.
+- **Tab switch:** a 150 ms cross-fade from the old tab to the new one. The tab icon you pick pops a little.
+- **Buttons** press in slightly (97%) under the finger; color changes ease instead of jumping.
+- **Pop-ins:** the verdict pill (In / Out / Replay) and the Keep icon pop in with a small overshoot.
+- **Fade-ins:** a new replay video, filmstrip pictures, notes and empty states fade in.
+- **Delete:** the clip's card fades and folds away; the clips below slide up. The install tip closes the same way.
+- **Live:** the pills and the guide wait for the camera picture and fade in with it, so everything appears together.
+- **Setup sheet:** slides up from the bottom and slides down to close (X, Done, a tap above it, Escape). It has a grabber and can be dragged down: past a quarter of its height, or a quick flick, closes it; otherwise it springs back.
+- **Welcome:** Continue fades it away.
+
 ## Glass (Liquid Glass–style controls)
 
 This is an approximation with CSS. It is not Apple's real material.
@@ -190,7 +204,7 @@ This is an approximation with CSS. It is not Apple's real material.
   - Tap a row to watch it in Replay. A footnote shows how much space Linecall uses.
   - Actions per row: Share and Delete (Delete asks for confirmation). A deleted clip also leaves Replay (Alan, Dec 12). Pause on Live does not clear Replay: a saved clip stays until the next Save.
 - **Setup (a sheet over Live, Dec 15):**
-  - A bottom sheet (native `<dialog>`, Ink, 20 top corners, dimmed camera behind, round X close). Opens by itself until a line is picked; the glass line pill on Live ("Baseline ▾") opens it again.
+  - A bottom sheet (native `<dialog>`, Ink, 20 top corners, grabber on top, dimmed camera behind, round X close). Drag it down or tap above it to close (Dec 17). Opens by itself until a line is picked; the glass line pill on Live ("Baseline ▾") opens it again.
   - Line picker (segmented control; the picked line uses Accent). The pick is remembered and names new clips.
   - A court seen from above: lines in Paper 60%, the chosen line in Accent, a Paper phone on the fence with a soft wedge for what it sees. One bold mount tip under it, then "Mount it low…" in secondary text. Accent Done button.
   - On Live, while not recording: a thin dashed Paper guide line down the middle and a glass tip "Put the baseline on the guide". Hidden while recording.
