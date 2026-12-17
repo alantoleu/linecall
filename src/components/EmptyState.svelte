@@ -23,6 +23,7 @@
 
 <style>
   .empty {
+    animation: fade-in var(--duration) var(--ease);
     flex: 1;
     display: flex;
     flex-direction: column;

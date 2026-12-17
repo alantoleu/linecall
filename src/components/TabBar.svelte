@@ -42,7 +42,9 @@
         onclick={() => onselect(tab.id)}
         {onkeydown}
       >
-        <span class="icon" aria-hidden="true">{@html selected ? icons[tab.id].solid : icons[tab.id].outline}</span>
+        {#key selected}
+          <span class="icon" class:pop={selected} aria-hidden="true">{@html selected ? icons[tab.id].solid : icons[tab.id].outline}</span>
+        {/key}
         <span class="label">{tab.label}</span>
       </button>
     {/each}
@@ -54,6 +56,7 @@
   .tab-bar {
     position: fixed;
     inset: auto 0 0 0;
+    z-index: 10; /* above the tabs, which sit in their own layers (App.svelte) */
     background: var(--ink);
     border-top: 0.5px solid var(--separator);
     padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -97,6 +100,11 @@
     display: block;
     width: var(--tab-icon-size);
     height: var(--tab-icon-size);
+  }
+
+  /* The tab you pick pops a little, like iOS tab icons. */
+  .icon.pop {
+    animation: pop var(--duration) var(--ease-spring);
   }
 
   .icon :global(svg) {

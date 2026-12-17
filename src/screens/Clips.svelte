@@ -1,6 +1,7 @@
 <script lang="ts">
   // Clips: the replays you kept. Tap one to watch it in Replay. Share or delete each one.
   import { onDestroy, onMount } from 'svelte'
+  import { collapse } from '../lib/motion'
   import { deleteKept, getKeptVideo, library, openKept, refreshLibrary } from '../lib/clips/current.svelte'
   import { formatBytes, type ClipMeta } from '../lib/clips/clipStore'
   import { clipClock, clipTime, groupByDay, thumbTime } from '../lib/clips/format'
@@ -102,7 +103,8 @@
     <h2 class="day">{g.day}</h2>
     <ul class="list" aria-label="Clips from {g.day}">
       {#each g.clips as c (c.id)}
-        <li class="row">
+        <!-- A deleted clip folds away, and the clips below slide up into its place. -->
+        <li class="row" out:collapse>
           <button type="button" class="open" onclick={() => open(c.id)} aria-label="Watch the clip from {clipTime(c.createdAt)}">
             <span class="thumb" class:skeleton={!drawn[c.id]} aria-hidden="true">
               {#if thumbs[c.id]}
