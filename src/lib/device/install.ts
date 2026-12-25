@@ -1,8 +1,8 @@
 // Add to Home Screen. iPhone Safari has no install button for web pages, so we explain the steps;
-// Chrome on Android gives us an install prompt we can open from a button.
+// Chrome on Android usually gives us an install prompt we can open from a button. When it doesn't, we explain the steps there too.
 // Pure logic, unit-tested.
 
-export type InstallKind = 'installed' | 'ios' | 'prompt' | 'other'
+export type InstallKind = 'installed' | 'ios' | 'prompt' | 'android' | 'other'
 
 export interface InstallEnv {
   userAgent: string
@@ -18,10 +18,19 @@ export function isIos(userAgent: string, maxTouchPoints: number): boolean {
   return /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)
 }
 
+/**
+ * Chrome on Android, where the menu has "Install and create shortcut".
+ * Not Samsung Internet, Edge, Opera or Firefox (their menus differ), and not the browser inside another app ("wv"), which can't install.
+ */
+export function isAndroidChrome(userAgent: string): boolean {
+  return /Android/.test(userAgent) && /Chrome\//.test(userAgent) && !/SamsungBrowser|EdgA|OPR|; wv\)/.test(userAgent)
+}
+
 export function installKind(env: InstallEnv): InstallKind {
   if (env.standalone) return 'installed'
   if (isIos(env.userAgent, env.maxTouchPoints)) return 'ios'
   if (env.canPrompt) return 'prompt'
+  if (isAndroidChrome(env.userAgent)) return 'android'
   return 'other'
 }
 

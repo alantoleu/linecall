@@ -18,11 +18,21 @@ export function listenForInstallPrompt(): void {
   })
 }
 
+let asking = false
+
 /** Opens Chrome's install dialog. True if the person installed it. */
 export async function promptInstall(): Promise<boolean> {
   const e = installPrompt.event
-  if (!e) return false
-  installPrompt.event = null // a prompt can only be used once
-  await e.prompt()
-  return (await e.userChoice).outcome === 'accepted'
+  if (!e || asking) return false
+  asking = true
+  try {
+    await e.prompt()
+    const accepted = (await e.userChoice).outcome === 'accepted'
+    if (accepted) installPrompt.installed = true
+    return accepted
+  } finally {
+    // A prompt can only be used once. Cleared after the answer, so the card doesn't change behind the dialog.
+    installPrompt.event = null
+    asking = false
+  }
 }

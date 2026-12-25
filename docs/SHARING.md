@@ -14,7 +14,7 @@ There's no App Store and no TestFlight. You just send a link.
 ## Android (Chrome)
 
 1. Open the link in **Chrome**.
-2. Tap the menu (⋮), then **Install app** (or **Add to Home screen**).
+2. Tap the menu (⋮), then **Install and create shortcut** (on some phones it's **Add to Home screen**), then **Install**. Or open **Clips** in Linecall and tap **Install app**, if it's there.
 3. Open it from the Home screen and allow the camera.
 
 ## Message to send friends
