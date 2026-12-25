@@ -1,15 +1,16 @@
 // Add to Home Screen. iPhone Safari has no install button for web pages, so we explain the steps;
-// Chrome on Android usually gives us an install prompt we can open from a button. When it doesn't, we explain the steps there too.
+// Chrome and Samsung Internet on Android usually give us an install prompt we can open from a button.
+// When they don't, we explain the steps there too.
 // Pure logic, unit-tested.
 
-export type InstallKind = 'installed' | 'ios' | 'prompt' | 'android' | 'other'
+export type InstallKind = 'installed' | 'ios' | 'prompt' | 'chrome' | 'samsung' | 'other'
 
 export interface InstallEnv {
   userAgent: string
   maxTouchPoints: number
   /** True when opened from the Home Screen. */
   standalone: boolean
-  /** True when Chrome offered an install prompt (beforeinstallprompt). */
+  /** True when the browser offered an install prompt (beforeinstallprompt). */
   canPrompt: boolean
 }
 
@@ -19,19 +20,19 @@ export function isIos(userAgent: string, maxTouchPoints: number): boolean {
 }
 
 /**
- * Chrome on Android, where the menu has "Install and create shortcut".
- * Not Samsung Internet, Edge, Opera or Firefox (their menus differ), and not the browser inside another app ("wv"), which can't install.
+ * The two browsers Android phones come with, which install Linecall as a full-screen app: Chrome, and Samsung Internet on Galaxy phones.
+ * Null for the rest: Edge, Opera and Firefox may only add a shortcut, and the browser inside another app ("wv") can't install.
  */
-export function isAndroidChrome(userAgent: string): boolean {
-  return /Android/.test(userAgent) && /Chrome\//.test(userAgent) && !/SamsungBrowser|EdgA|OPR|; wv\)/.test(userAgent)
+export function androidBrowser(userAgent: string): 'chrome' | 'samsung' | null {
+  if (!/Android/.test(userAgent) || !/Chrome\//.test(userAgent) || /EdgA|OPR|; wv\)/.test(userAgent)) return null
+  return /SamsungBrowser/.test(userAgent) ? 'samsung' : 'chrome' // Samsung Internet's name also says "Chrome"
 }
 
 export function installKind(env: InstallEnv): InstallKind {
   if (env.standalone) return 'installed'
   if (isIos(env.userAgent, env.maxTouchPoints)) return 'ios'
   if (env.canPrompt) return 'prompt'
-  if (isAndroidChrome(env.userAgent)) return 'android'
-  return 'other'
+  return androidBrowser(env.userAgent) ?? 'other'
 }
 
 const HIDE_KEY = 'linecall.installTipHidden'

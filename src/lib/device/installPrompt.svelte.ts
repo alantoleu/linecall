@@ -1,4 +1,4 @@
-// Chrome (Android, desktop) fires beforeinstallprompt once, early. Keep it so a button can open it later.
+// Chrome (Android, desktop) and Samsung Internet fire beforeinstallprompt once, early. Keep it so a button can open it later.
 // Not in TypeScript's DOM types yet.
 interface InstallPromptEvent extends Event {
   prompt(): Promise<void>
@@ -9,7 +9,7 @@ export const installPrompt = $state<{ event: InstallPromptEvent | null; installe
 
 export function listenForInstallPrompt(): void {
   window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault() // we show our own card instead of Chrome's mini bar
+    e.preventDefault() // we show our own card instead of the browser's mini bar
     installPrompt.event = e as InstallPromptEvent
   })
   window.addEventListener('appinstalled', () => {
@@ -20,7 +20,7 @@ export function listenForInstallPrompt(): void {
 
 let asking = false
 
-/** Opens Chrome's install dialog. True if the person installed it. */
+/** Opens the browser's install dialog. True if the person installed it. */
 export async function promptInstall(): Promise<boolean> {
   const e = installPrompt.event
   if (!e || asking) return false
