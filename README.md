@@ -44,16 +44,18 @@ Put your phone on the fence and open Linecall. It keeps only the last 60 seconds
 
 <sub>Real app screens. The camera picture is an illustration, not a real court.</sub>
 
+## Why I built this
+
+I'm Alan, a product designer and a semi-pro pickleball player. I wanted to contribute to the game in some way, and doing both gave me the idea for Linecall. I also always wanted to create something personal, something that I own.
+
+Other pickleball apps charge for small, useful features. I find that frustrating, because those features could benefit the sport if everyone could use them. So Linecall is free, with no subscription and no ads.
+
 ## Features
 
-- **No install:** open a link on iPhone (Safari) or Android (Chrome). You can add it to your Home Screen.
-- **Rolling 60-second buffer:** records nonstop without filling your phone.
-- **Save without stopping:** tap Save, or use a Bluetooth remote (still being tested).
-- **Replay tools:** slow motion, frame-by-frame stepping and pinch zoom.
-- **Make the call:** mark the bounce, then call it In / Out / Replay the point.
-- **Share:** send clips to the group chat or save them to Photos.
-- **Private by design:** no account, no uploads and no tracking. Video never leaves your phone.
-- **Free:** no subscription and no ads.
+- Video never leaves your phone. There are no uploads and no tracking.
+- Send clips to the group chat or save them to Photos.
+- You can add Linecall to your Home Screen.
+- You can also save with a Bluetooth remote (still being tested).
 
 ## Requirements
 
