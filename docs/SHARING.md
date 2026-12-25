@@ -11,10 +11,12 @@ There's no App Store and no TestFlight. You just send a link.
 3. Open Linecall from the Home Screen icon. It runs full-screen and keeps clips more reliably than a normal browser tab. (Offline use comes in a later version.)
 4. The first time, tap **Allow** for the camera.
 
-## Android (Chrome)
+## Android (Chrome or Samsung Internet)
 
-1. Open the link in **Chrome**.
-2. Tap the menu (⋮), then **Install app** (or **Add to Home screen**).
+1. Open the link in **Chrome**, or in **Samsung Internet** on a Galaxy phone.
+2. In Linecall, open **Clips** and tap **Install app**. If there's no button:
+   - **Chrome:** tap the menu (⋮), then **Install and create shortcut** (on some phones it's **Add to Home screen**), then **Install**.
+   - **Samsung Internet:** tap the menu (☰), then **Add page to**, then **Home screen**, then **Add**.
 3. Open it from the Home screen and allow the camera.
 
 ## Message to send friends

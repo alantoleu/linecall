@@ -59,6 +59,11 @@ Alan develops on a **Windows PC**, and native iOS apps need Xcode, which only ru
 | Sharing files via navigator.share on Safari iOS 14+ | https://caniuse.com/mdn-api_navigator_canshare_data_files_parameter |
 | iPhone browser camera may be capped at 60 fps (user reports, not official) | https://www2.webkit.org/show_bug.cgi?id=272393 |
 | Storage: persist() granted by heuristics such as Home Screen use (Safari 17+); Safari may delete script data for sites unused for 7 days | https://webkit.org/?p=14403, https://developer.mozilla.org/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria |
+| Chrome on Android: the menu item is now "Install and create shortcut", then Install (checked Dec 24, 2026). It was "Add to Home screen" before, and the new name is still rolling out | https://support.google.com/chrome/answer/9658361, https://piunikaweb.com/2026/07/09/chrome-android-menu-redesign-back-button/ |
+| Samsung Internet: menu → Add page to → Home screen → Add (Dec 2026 guide; no current Samsung page found) | https://thedroidguy.com/add-website-shortcut-phone-home-screen-iphone-android-1309968 |
+| Samsung Internet has the install prompt (8.0+) and the video encoder Linecall needs (17.0+); Firefox for Android has neither. Not tested on a real phone | https://github.com/mdn/browser-compat-data |
+| Chrome, and Samsung Internet on Samsung phones, install web apps as real apps; Firefox, Edge and Opera only add shortcuts | https://web.dev/learn/pwa/installation |
+| Chrome clears site data only when space runs low, least recently used first; an installed site is more likely to get persistent storage | https://web.dev/articles/persistent-storage |
 | Mediabunny: MPL-2.0, writes MP4 in the browser; mp4-muxer is deprecated in its favor | https://github.com/Vanilagy/mediabunny, https://github.com/Vanilagy/mp4-muxer |
 | Phosphor icons: MIT (no longer used) | https://raw.githubusercontent.com/phosphor-icons/core/main/README.md |
 | Heroicons: MIT | https://github.com/tailwindlabs/heroicons/blob/master/LICENSE |
