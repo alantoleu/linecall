@@ -6,7 +6,7 @@ Only start this once friends are using the app in real sessions.
 
 - [ ] Final name chosen. A web search and GitHub show no conflicting pickleball or sports app.
 - [ ] README has a **"Try it now"** link at the top, real iPhone screenshots and the "How it works" illustrations (Alan, Dec 16: illustrations instead of a video for now).
-- [ ] A 10–20 second demo GIF of a real close call, filmed on a court day. Real footage is the best proof for Show HN and Reddit.
+- [ ] A 10–20 second demo GIF of the real app with the illustrated court, like the README screens: a close call, Save, slow motion, zoom, In (Alan, Dec 24: no real court footage for now). Say next to it that the court is an illustration.
 - [ ] Repo description: "Free, open-source web app to settle pickleball line calls with instant slow-motion replay. Works on iPhone and Android, no install."
 - [ ] Repo website field set to the live link.
 - [ ] Topics: `pickleball`, `instant-replay`, `slow-motion`, `pwa`, `webcodecs`, `svelte`, `sports`, `open-source`
