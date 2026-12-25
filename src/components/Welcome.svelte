@@ -15,8 +15,8 @@
   const rows = [
     { icon: cameraIcon, title: 'Set your phone on the fence', text: 'Point it at a line. It keeps the last 60 seconds of video.' },
     { icon: saveIcon, title: 'Tap Save after a close call', text: 'The replay opens right away.' },
-    { icon: zoomIcon, title: 'Settle it frame by frame', text: 'Slow motion and zoom, then call it In or Out.' },
-    { icon: lockIcon, title: 'Video never leaves your phone', text: 'No account and no uploads. Clips stay on this phone.' },
+    { icon: zoomIcon, title: 'Settle it frame by frame', text: 'Zoom in and watch the bounce in slow motion, then call it In or Out.' },
+    { icon: lockIcon, title: 'Video never leaves your phone', text: "You don't need an account, and nothing is uploaded." },
   ]
 </script>
 
