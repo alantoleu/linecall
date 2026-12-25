@@ -4,9 +4,9 @@
 
 **Settle the line call in ten seconds.** It's a free, open-source replay app for pickleball, and it runs in your phone's browser.
 
-Put your phone on the fence and open Linecall. It keeps only the last 60 seconds of video. Close call? Tap Save, then watch the bounce in slow motion, frame by frame, zoomed in on the line. Call it In, Out, or replay the point.
+Put your phone on the fence and open Linecall. It keeps only the last 60 seconds of video. After a close call, tap Save and watch the bounce again in slow motion, zoomed in on the line. Then call it In or Out, or replay the point.
 
-<p align="center"><a href="https://linecall.live"><b>Try it now: linecall.live</b></a><br>Open it on your phone. No install, no account.</p>
+<p align="center"><a href="https://linecall.live"><b>Try it now: linecall.live</b></a><br>Open it on your phone. You don't need to install anything or make an account.</p>
 
 > Status: in testing with friends. Works on iPhone (Safari) and Android (Chrome).
 
@@ -19,9 +19,9 @@ Put your phone on the fence and open Linecall. It keeps only the last 60 seconds
     <td align="center" width="33%"><img src="docs/images/step-3-call.svg" width="240" alt="The replay zoomed in on the line, frame by frame. The ball bounces touching the line, so the call is In."></td>
   </tr>
   <tr>
-    <td align="center"><b>1. Set it on the fence</b><br>Point the phone down a line. It keeps the last 60 seconds.</td>
+    <td align="center"><b>1. Set it on the fence</b><br>Point the phone down a line and tap Start recording.</td>
     <td align="center"><b>2. Tap Save after a close call</b><br>The replay opens right away. Recording keeps going.</td>
-    <td align="center"><b>3. Settle it frame by frame</b><br>Slow motion and zoom, mark the bounce, call it In or Out.</td>
+    <td align="center"><b>3. Settle it frame by frame</b><br>Mark where the ball bounced, then call it In or Out.</td>
   </tr>
 </table>
 
@@ -64,7 +64,7 @@ Other pickleball apps charge for small, useful features. I find that frustrating
 
 ## Use it
 
-See [`docs/SHARING.md`](docs/SHARING.md) for the steps on iPhone and Android.
+The steps for iPhone and Android are in [`docs/SHARING.md`](docs/SHARING.md).
 
 ## Run it locally
 
@@ -77,15 +77,15 @@ npm install
 npm run dev
 ```
 
-The camera needs HTTPS when you test on a phone. See `docs/ARCHITECTURE.md` → "Testing on a real phone".
+The camera needs HTTPS when you test on a phone. The steps are in `docs/ARCHITECTURE.md`, under "Testing on a real phone from Windows".
 
 ## Under the hood
 
-Your browser encodes the camera feed in real time with WebCodecs and keeps the last ~64 seconds in memory. When you tap Save, the last 60 seconds become an MP4 file stored on your phone. Nothing is uploaded. See `docs/ARCHITECTURE.md`.
+Your browser encodes the camera feed in real time with WebCodecs and keeps the last ~64 seconds in memory. When you tap Save, the last 60 seconds become an MP4 file stored on your phone. There is more detail in `docs/ARCHITECTURE.md`.
 
-## Line calls are friendly, not official
+## For friendly games
 
-One phone shows one line from one angle. Use replays to settle friendly disagreements; tournament rules and officials still apply.
+One phone shows one line from one angle, so use replays to settle disagreements between friends. In a tournament, the rules and the officials decide.
 
 ## Contributing
 
